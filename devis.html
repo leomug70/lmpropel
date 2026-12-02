@@ -309,16 +309,38 @@ function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setM
 `; }
 function status(t, kind, link) { const s = $('status'); s.hidden = false; s.className = 'st ' + kind; s.textContent = t; if (link) { const a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = ' Ouvrir dans Drive ↗'; s.appendChild(a); } if (kind === 'ok') setTimeout(() => { s.hidden = true; }, 9000); }
 let libP = null;
-function lib() { return libP || (libP = new Promise((res, rej) => { if (window.html2pdf) return res(); const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'; sc.onload = () => res(); sc.onerror = () => { libP = null; rej(new Error('outil PDF non chargé')); }; document.head.appendChild(sc); })); }
+function loadScript(src) { return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = () => res(); sc.onerror = () => rej(new Error('outil PDF non chargé')); document.head.appendChild(sc); }); }
+function lib() {
+  return libP || (libP = Promise.all([
+    window.html2canvas ? 0 : loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),
+    (window.jspdf && window.jspdf.jsPDF) ? 0 : loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')
+  ]).catch((e) => { libP = null; throw e; }));
+}
 async function makePdf() {
   await lib();
-  const el = $('paper'); const y = window.scrollY;
-  el.classList.add('pdfmode'); const blanks = [...el.querySelectorAll('.blank')]; blanks.forEach((b) => { b.style.color = 'inherit'; });
+  const y = window.scrollY, x = window.scrollX;
+  // Cadre fixe en haut à gauche : la capture ne dépend plus de la taille de la fenêtre
+  const ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:hidden;background:#fff;z-index:99999';
+  const msg = document.createElement('p'); msg.textContent = 'Création du PDF…';
+  msg.style.cssText = 'position:fixed;right:20px;bottom:20px;margin:0;padding:10px 16px;border-radius:10px;background:#0F172A;color:#fff;font:600 14px Inter,sans-serif;z-index:100000';
+  const el = $('paper').cloneNode(true); el.removeAttribute('id'); el.classList.add('pdfmode');
+  el.style.cssText = 'position:absolute;left:0;top:0;margin:0;width:794px;max-width:none;box-shadow:none;border-radius:0;padding:40px 46px';
+  el.querySelectorAll('.blank').forEach((b) => { b.style.color = 'inherit'; });
+  ov.appendChild(el); document.body.appendChild(ov); document.body.appendChild(msg);
   window.scrollTo(0, 0);
   try {
-    const uri = await window.html2pdf().set({ margin: [8, 8, 8, 8], image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0, windowWidth: 1280 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: ['css', 'avoid-all'] } }).from(el).outputPdf('datauristring');
+    await (document.fonts ? document.fonts.ready : Promise.resolve());
+    const h = el.scrollHeight;
+    const canvas = await window.html2canvas(el, { scale: 2, backgroundColor: '#ffffff', x: 0, y: 0, width: 794, height: h, windowWidth: 794, windowHeight: h, scrollX: 0, scrollY: 0, useCORS: true, logging: false });
+    const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+    const m = 8, pw = 210 - 2 * m, ph = 297 - 2 * m;
+    let w = pw, hh = canvas.height * pw / canvas.width;
+    if (hh > ph) { hh = ph; w = canvas.width * ph / canvas.height; }
+    pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', m + (pw - w) / 2, m, w, hh);
+    const uri = pdf.output('datauristring');
     return uri.slice(uri.indexOf(',') + 1);
-  } finally { el.classList.remove('pdfmode'); blanks.forEach((b) => { b.style.color = ''; }); window.scrollTo(0, y); }
+  } finally { ov.remove(); msg.remove(); window.scrollTo(x, y); }
 }
 async function toDrive() {
   const c = cfg(); if (!c.url) { $('dDrive').open = true; status("Règle d'abord l'envoi vers Google Drive (panneau à gauche).", 'err'); return; }
