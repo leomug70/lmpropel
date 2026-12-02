@@ -167,7 +167,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":5360}}'>
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { openQ: 0, base: 0, pages: 0, autos: 0, opts: [false, false, false, false, false], sub: 1, launch: false }; }
+  constructor(props) { super(props); this.state = { openQ: 0, base: 0, pages: 0, autos: 0, opts: [false, false, false, false, false, false], sub: 1, launch: false }; }
   renderVals() {
     const plain = { border: '1px solid #E2E8F0', btnBg: '#FFFFFF', btnFg: '#2F5BEA', popular: false, glow: '' };
     const faqData = [
@@ -181,7 +181,7 @@ class Component extends DCLogic {
     const openQ = this.state.openQ;
     const S = this.state;
     const bases = [{ name: 'Site vitrine', p: 390 }, { name: 'Site + Automatisation', p: 850 }];
-    const optDefs = [{ name: 'Inscriptions et paiements en ligne', p: 150 }, { name: 'Réservation en ligne', p: 150 }, { name: 'Espace admin', p: 50 }, { name: 'QR code et flyer', p: 40 }, { name: 'Photos sur place', p: 80 }];
+    const optDefs = [{ name: 'Inscriptions et paiements en ligne', p: 150 }, { name: 'Réservation en ligne', p: 150 }, { name: 'Espace admin', p: 50 }, { name: 'QR code et flyer', p: 40 }, { name: 'Photos sur place', p: 80 }, { name: 'Référencement local Google', p: 100 }];
     const subs = [{ name: 'Sans abonnement', p: 0 }, { name: 'Essentiel · 29 €/mois', p: 29 }, { name: 'Pro · 49 €/mois', p: 49 }];
     const eur = (n) => n.toLocaleString('fr-FR') + ' €';
     const lines = [{ label: bases[S.base].name, amount: eur(bases[S.base].p) }, { label: 'Formation en ligne 1 h', amount: 'incluse' }];
@@ -217,6 +217,7 @@ class Component extends DCLogic {
         { label: 'Espace admin : modifiez vous-même votre site', price: '50 €' },
         { label: 'QR code et flyer vers le site', price: '40 €' },
         { label: 'Photos prises sur place', price: '80 €' },
+        { label: 'Référencement local : fiche Google, Search Console, pages optimisées pour votre ville', price: '100 €' },
         { label: 'Heure de formation en plus', price: '40 €' },
         { label: 'Modification hors abonnement', price: '30 € / h' }
       ],
