@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Générateur de devis – LM Propel</title>
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: outil de travail net et rassurant, comme un carnet de devis pro
+   IDEA: la feuille A4 du devis se remplit en direct à côté du formulaire
+   PICTURE: la feuille elle-même, à droite, grande
+   COLOUR and TYPE: bleu LM Propel #2F5BEA, encre #0F172A, Space Grotesk + Inter
+   LAYOUT: formulaire en colonne à gauche, feuille A4 à droite ; empilé sur téléphone */
+:root{--blue:#2F5BEA;--ink:#0F172A;--txt:#334155;--mut:#64748B;--line:#E2E8F0;--bg:#EEF2F7}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif;color:var(--ink);margin:0}
+button,input,select,textarea{font:inherit}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 18px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top h1{font-size:19px;margin-right:auto}
+.btn{border:1.5px solid #CBD5E1;background:#fff;color:var(--ink);border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;min-height:42px}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.btn.p{background:var(--blue);border-color:var(--blue);color:#fff}
+.wrap{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:22px;padding:18px;max-width:1400px;margin:0 auto;align-items:start}
+.form{display:flex;flex-direction:column;gap:14px}
+details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+summary{font-weight:700;color:var(--ink);cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:16px}
+details[open] summary{margin-bottom:10px}
+label{display:block;font-size:13px;font-weight:600;color:var(--ink);margin:8px 0 4px}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;border:1.5px solid #CBD5E1;border-radius:9px;padding:9px 10px;font-size:16px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,91,234,.15)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{display:grid;grid-template-columns:22px minmax(0,1fr) 62px 86px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #F1F5F9}
+.item:first-of-type{border-top:0}
+.item input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue)}
+.item .nm{font-size:14px;color:var(--ink)}
+.item .nm small{display:block;color:var(--mut)}
+.item input[type=number]{padding:7px 6px;text-align:right}
+.item .sub{grid-column:2/5}
+.chk{display:flex;gap:10px;align-items:center;font-weight:600;color:var(--ink);margin-top:10px}
+.chk input{width:20px;height:20px;accent-color:#E8590C}
+.hint{font-size:12px;color:var(--mut)}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid #F1F5F9;font-size:14px}
+.hist li:first-child{border-top:0}
+.hist .b{display:flex;gap:6px;flex-wrap:wrap}.hist button{padding:5px 9px;min-height:34px;font-size:13px}
+/* Feuille A4 */
+.paperbox{position:sticky;top:76px}
+.paper{background:#fff;width:100%;max-width:794px;margin:0 auto;padding:44px 48px;box-shadow:0 20px 50px rgba(15,23,42,.15);border-radius:4px;color:#1E293B;font-size:12.5px;line-height:1.45}
+.ph{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;border-bottom:3px solid var(--blue);padding-bottom:14px}
+.brand{display:flex;gap:10px;align-items:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;color:var(--ink)}
+.brand b{color:var(--blue)}
+.dn{text-align:right}.dn h2{font-size:24px;color:var(--blue)}
+.parties{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px}
+.parties div{background:#F8FAFC;border-radius:8px;padding:10px 12px}
+.parties h3{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-family:Inter,sans-serif;margin-bottom:4px}
+.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.meta div{border:1px solid var(--line);border-radius:8px;padding:6px 10px}.meta small{display:block;color:var(--mut);font-size:10.5px}
+.obj{margin-top:12px}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th{background:var(--ink);color:#fff;text-align:left;font-weight:600;padding:7px 8px;font-size:11.5px}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.n{text-align:right;white-space:nowrap}
+tr.rem td{color:#C2410C}
+tr.tot td{font-weight:700;color:var(--ink);border-bottom:0;font-size:13.5px}
+.pay{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.box{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.box h3{font-size:12px;margin-bottom:6px}
+.cond{margin-top:12px;font-size:11px;color:#475569}.cond p{margin:3px 0}
+.sign{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.sign div{border:1px dashed #94A3B8;border-radius:8px;padding:10px 12px;min-height:110px}
+.blank{color:#B45309}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}.paperbox{position:static}}
+@media(max-width:600px){.paper{padding:22px 18px;font-size:11.5px}.parties,.pay,.sign,.meta{grid-template-columns:1fr}}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff}.top,.form{display:none!important}
+  .wrap{display:block;padding:0}.paperbox{position:static}
+  .paper{box-shadow:none;max-width:none;padding:0;border-radius:0}
+  .blank{color:inherit}
+  tr{break-inside:avoid}.sign,.pay{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Générateur de devis</h1>
+  <button class="btn" type="button" id="bNew">Nouveau devis</button>
+  <button class="btn" type="button" id="bSave">Enregistrer</button>
+  <button class="btn p" type="button" id="bPrint">Imprimer / PDF</button>
+</div>
+<div class="wrap">
+<div class="form">
+  <details open><summary>Client</summary>
+    <label for="cName">Nom de la structure</label><input type="text" id="cName" placeholder="Boulangerie des Remparts">
+    <div class="row"><div><label for="cContact">Contact</label><input type="text" id="cContact"></div><div><label for="cSiren">SIREN (si pro)</label><input type="text" id="cSiren"></div></div>
+    <label for="cAddr">Adresse</label><input type="text" id="cAddr">
+    <label for="cMail">E-mail / téléphone</label><input type="text" id="cMail">
+    <label for="obj">Objet</label><input type="text" id="obj" placeholder="création du site internet de …">
+  </details>
+
+  <details open><summary>Devis</summary>
+    <div class="row"><div><label for="num">Numéro</label><input type="text" id="num"></div><div><label for="date">Date</label><input type="date" id="date"></div></div>
+    <div class="row"><div><label for="valid">Validité (jours)</label><input type="number" id="valid" min="1" value="30"></div><div><label for="delai">Délai</label><input type="text" id="delai" value="1 à 3 semaines après réception des contenus"></div></div>
+  </details>
+
+  <details open><summary>Formule et options</summary>
+    <div id="items"></div>
+    <label class="chk"><input type="checkbox" id="launch"> Offre de lancement (-50 % sur la création du site)</label>
+    <label for="custD">Ligne libre (facultatif)</label>
+    <div class="row"><input type="text" id="custD" placeholder="Description"><input type="number" id="custP" placeholder="Prix €" step="0.01"></div>
+  </details>
+
+  <details open><summary>Abonnement</summary>
+    <div class="row">
+      <div><label for="sub">Formule</label><select id="sub"><option value="none">Sans abonnement</option><option value="ess">Essentiel</option><option value="pro">Pro</option></select></div>
+      <div><label for="per">Paiement</label><select id="per"><option value="m">Au mois</option><option value="y">À l'année (2 mois offerts)</option></select></div>
+    </div>
+  </details>
+
+  <details id="dPresta"><summary>Mes infos (prestataire)</summary>
+    <label for="pName">Nom</label><input type="text" id="pName" value="Léo Mugnier">
+    <label for="pAddr">Adresse</label><input type="text" id="pAddr">
+    <div class="row"><div><label for="pSiret">SIRET</label><input type="text" id="pSiret"></div><div><label for="pTel">Téléphone</label><input type="text" id="pTel" value="06 31 98 03 68"></div></div>
+    <label for="pMail">E-mail</label><input type="text" id="pMail" value="Leomug70@gmail.com">
+    <label for="pIban">IBAN</label><input type="text" id="pIban">
+    <p class="hint">Gardé uniquement dans ce navigateur, jamais publié sur le site.</p>
+  </details>
+
+  <details><summary>Devis enregistrés</summary><ul class="hist" id="hist"></ul></details>
+</div>
+
+<div class="paperbox"><div class="paper" id="paper"></div></div>
+</div>
+
+<script>
+{
+const CAT = [
+  { id: 'site', name: 'Site vitrine', desc: "Jusqu'à 5 pages adaptées au téléphone, formulaire de contact, mise en ligne, mentions légales, 3 séries de retouches, formation en ligne d'1 h", p: 390, base: true },
+  { id: 'auto', name: 'Site + Automatisation', desc: 'Site vitrine + une automatisation au choix', p: 850, base: true, sub: 'Quelle automatisation ?' },
+  { id: 'page', name: 'Page supplémentaire', p: 50, qty: true },
+  { id: 'autoSup', name: 'Automatisation supplémentaire', p: 150, qty: true, editP: true, sub: 'Laquelle ?' },
+  { id: 'insc', name: 'Inscriptions et paiements en ligne', p: 150 },
+  { id: 'resa', name: 'Réservation ou prise de rendez-vous en ligne', p: 150 },
+  { id: 'shop', name: 'Petite boutique ou click & collect', p: 300, editP: true },
+  { id: 'admin', name: 'Espace admin (modification du site par le client)', p: 50 },
+  { id: 'qr', name: 'QR code et flyer', p: 40 },
+  { id: 'photo', name: 'Photos prises sur place', p: 80 },
+  { id: 'form', name: 'Heure de formation supplémentaire', p: 40, qty: true }
+];
+const SUBS = { ess: { n: 'Essentiel', d: 'hébergement, nom de domaine, HTTPS, sauvegardes, corrections', m: 29, y: 290 }, pro: { n: 'Pro', d: "tout l'Essentiel + 1 h de modifications par mois + réponse sous 48 h", m: 49, y: 490 } };
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const eur = (n) => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const frDate = (iso) => { if (!iso) return '…'; const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('fr-FR'); };
+const addDays = (iso, n) => { const [y, m, d] = iso.split('-').map(Number); const t = new Date(y, m - 1, d + n); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
+
+$('items').innerHTML = CAT.map((c) => `<div class="item">
+  <input type="checkbox" id="on_${c.id}" aria-label="${esc(c.name)}">
+  <label for="on_${c.id}" class="nm" style="margin:0;font-weight:500">${esc(c.name)}${c.base ? '<small>formule</small>' : ''}</label>
+  <input type="number" id="q_${c.id}" min="1" value="1" aria-label="Quantité" ${c.qty ? '' : 'disabled'}>
+  <input type="number" id="p_${c.id}" step="0.01" value="${c.p}" aria-label="Prix unitaire" ${c.editP ? '' : 'disabled'}>
+  ${c.sub ? `<input class="sub" type="text" id="s_${c.id}" placeholder="${esc(c.sub)}">` : ''}
+</div>`).join('');
+
+const PFIELDS = ['pName', 'pAddr', 'pSiret', 'pTel', 'pMail', 'pIban'];
+const DFIELDS = ['cName', 'cContact', 'cSiren', 'cAddr', 'cMail', 'obj', 'num', 'date', 'valid', 'delai', 'custD', 'custP', 'sub', 'per'];
+
+function nextNum() { const y = new Date().getFullYear(); const c = ls.get('lmp_counter', {}); const n = (c[y] || 0) + 1; return { y, n, s: 'D-' + y + '-' + String(n).padStart(3, '0') }; }
+function read() {
+  const d = {}; DFIELDS.forEach((k) => d[k] = $(k).value); d.launch = $('launch').checked; d.items = {};
+  CAT.forEach((c) => { d.items[c.id] = { on: $('on_' + c.id).checked, q: +$('q_' + c.id).value || 1, p: +$('p_' + c.id).value || 0, s: $('s_' + c.id) ? $('s_' + c.id).value : '' }; });
+  return d;
+}
+function fill(d) {
+  DFIELDS.forEach((k) => { if (d[k] !== undefined) $(k).value = d[k]; }); $('launch').checked = !!d.launch;
+  CAT.forEach((c) => { const it = (d.items || {})[c.id] || {}; $('on_' + c.id).checked = !!it.on; $('q_' + c.id).value = it.q || 1; $('p_' + c.id).value = it.p ?? c.p; if ($('s_' + c.id)) $('s_' + c.id).value = it.s || ''; });
+}
+function compute(d) {
+  const lines = []; let base = 0;
+  CAT.forEach((c) => { const it = d.items[c.id]; if (!it.on) return;
+    const q = c.qty ? it.q : 1; const tot = q * it.p; if (c.base) base += it.p;
+    lines.push({ name: c.name + (it.s ? ' : ' + it.s : ''), desc: c.desc || '', q, pu: it.p, tot }); });
+  const cp = parseFloat(String(d.custP).replace(',', '.'));
+  if (d.custD && !isNaN(cp)) lines.push({ name: d.custD, desc: '', q: 1, pu: cp, tot: cp });
+  if (d.launch && base) lines.push({ name: 'Remise offre de lancement (-50 % sur la création du site)', desc: '', q: 1, pu: -base / 2, tot: -base / 2, rem: true });
+  const total = Math.round(lines.reduce((s, l) => s + l.tot, 0) * 100) / 100;
+  const acompte = Math.round(total * 30) / 100;
+  return { lines, total, acompte, solde: Math.round((total - acompte) * 100) / 100 };
+}
+const B = (v, ph) => v ? esc(v) : `<span class="blank">${ph || '…'}</span>`;
+function render() {
+  const d = read(); const p = {}; PFIELDS.forEach((k) => p[k] = $(k).value); const r = compute(d);
+  const sub = SUBS[d.sub];
+  const subTxt = sub ? `${sub.n} (${sub.d}) : ${d.per === 'y' ? eur(sub.y) + ' par an, 2 mois offerts' : eur(sub.m) + ' par mois'}, sans engagement, facturé à partir de la mise en ligne.` : 'Sans abonnement : hébergement et nom de domaine à la charge du client.';
+  $('paper').innerHTML = `
+  <div class="ph"><div><div class="brand"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#2F5BEA"/><path d="M26 47 H15 V19 L28 34 L44 15" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 15 H44 V25" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="47" cy="46" r="4" fill="#FF8A3D"/></svg><span>LM<b> Propel</b></span></div>
+    <div style="margin-top:6px;color:#64748B">Création de sites web et automatisations</div></div>
+    <div class="dn"><h2>Devis</h2><div>N° ${B(d.num)}</div></div></div>
+  <div class="parties">
+    <div><h3>Prestataire</h3><strong>${B(p.pName)}, EI</strong> – LM Propel<br>${B(p.pAddr, 'Adresse à compléter')}<br>SIRET : ${B(p.pSiret, 'à compléter')}<br>${B(p.pMail)} · ${B(p.pTel)}</div>
+    <div><h3>Client</h3><strong>${B(d.cName, 'Nom du client')}</strong><br>${d.cContact ? esc(d.cContact) + '<br>' : ''}${B(d.cAddr, 'Adresse')}<br>${d.cMail ? esc(d.cMail) + '<br>' : ''}${d.cSiren ? 'SIREN : ' + esc(d.cSiren) : ''}</div>
+  </div>
+  <div class="meta"><div><small>Date du devis</small>${frDate(d.date)}</div><div><small>Valable jusqu'au</small>${d.date ? frDate(addDays(d.date, +d.valid || 30)) : '…'}</div><div><small>Délai de réalisation</small>${B(d.delai)}</div></div>
+  <p class="obj"><strong>Objet :</strong> ${B(d.obj, 'création du site internet de …')}</p>
+  <table><thead><tr><th>Prestation</th><th class="n">Qté</th><th class="n">Prix unitaire</th><th class="n">Total</th></tr></thead><tbody>
+  ${r.lines.length ? r.lines.map((l) => `<tr${l.rem ? ' class="rem"' : ''}><td><strong>${esc(l.name)}</strong>${l.desc ? '<br><span style="color:#64748B">' + esc(l.desc) + '</span>' : ''}</td><td class="n">${l.q}</td><td class="n">${eur(l.pu)}</td><td class="n">${eur(l.tot)}</td></tr>`).join('') : '<tr><td colspan="4" class="blank">Cochez une formule ou une option à gauche.</td></tr>'}
+  <tr class="tot"><td>Total création</td><td></td><td></td><td class="n">${eur(r.total)}</td></tr></tbody></table>
+  <div class="pay">
+    <div class="box"><h3>Paiement</h3>Acompte de 30 % à la signature : <strong>${eur(r.acompte)}</strong><br>Solde à la mise en ligne, sous 15 jours : <strong>${eur(r.solde)}</strong><br>Par virement – IBAN : ${B(p.pIban, 'à compléter')}</div>
+    <div class="box"><h3>Hébergement et suivi</h3>${esc(subTxt)}</div>
+  </div>
+  <div class="cond">
+    <p>Les travaux commencent à réception du devis signé et de l'acompte. Textes et photos fournis par le client. Trois séries de retouches incluses ; au-delà, 30 € de l'heure après accord.</p>
+    <p>Escompte pour paiement anticipé : néant. En cas de retard de paiement : pénalités au taux de 3 fois le taux d'intérêt légal et, pour un client professionnel, indemnité forfaitaire de 40 € pour frais de recouvrement.</p>
+    <p>Conditions générales de vente : leomug70.github.io/lmpropel/CGV.dc.html · TVA non applicable, art. 293 B du CGI.</p>
+  </div>
+  <div class="sign"><div><strong>Pour LM Propel</strong><br>${B(p.pName)}<br>Date :</div><div><strong>Pour le client – « Bon pour accord »</strong><br>Mention manuscrite : « Devis reçu avant l'exécution des travaux, lu et accepté »<br>Nom, date et signature :</div></div>`;
+  ls.set('lmp_draft', d);
+}
+function hist() {
+  const all = ls.get('lmp_devis', {}); const ks = Object.keys(all).sort().reverse();
+  $('hist').innerHTML = ks.length ? ks.map((k) => { const d = all[k]; const t = compute(d).total; return `<li><span><strong>${esc(k)}</strong> · ${esc(d.cName || 'sans nom')} · ${eur(t)}</span><span class="b"><button class="btn" type="button" data-open="${esc(k)}">Ouvrir</button><button class="btn" type="button" data-dup="${esc(k)}">Dupliquer</button><button class="btn" type="button" data-del="${esc(k)}">Suppr.</button></span></li>`; }).join('') : '<li class="hint">Aucun devis enregistré pour l\'instant.</li>';
+}
+function newDevis() {
+  const n = nextNum(); fill({ items: {}, date: today(), valid: 30, delai: '1 à 3 semaines après réception des contenus', num: n.s, sub: 'ess', per: 'm' });
+  $('on_site').checked = true; render();
+}
+function save() {
+  const d = read(); if (!d.num) return;
+  const all = ls.get('lmp_devis', {}); const isNew = !all[d.num]; all[d.num] = d; ls.set('lmp_devis', all);
+  const m = /^D-(\d{4})-(\d+)$/.exec(d.num);
+  if (isNew && m) { const c = ls.get('lmp_counter', {}); c[m[1]] = Math.max(c[m[1]] || 0, +m[2]); ls.set('lmp_counter', c); }
+  hist(); flash('Devis ' + d.num + ' enregistré');
+}
+function flash(t) { const b = $('bSave'); const o = b.textContent; b.textContent = t; setTimeout(() => { b.textContent = o; }, 1800); }
+
+document.querySelector('.form').addEventListener('input', (e) => {
+  if (PFIELDS.includes(e.target.id)) { const p = {}; PFIELDS.forEach((k) => p[k] = $(k).value); ls.set('lmp_presta', p); }
+  render();
+});
+$('hist').addEventListener('click', (e) => {
+  const all = ls.get('lmp_devis', {}); const t = e.target.dataset;
+  if (t.open) { fill(all[t.open]); render(); }
+  if (t.dup) { const n = nextNum(); fill({ ...all[t.dup], num: n.s, date: today() }); render(); }
+  if (t.del) { if (e.target.textContent !== 'Sûr ?') { e.target.textContent = 'Sûr ?'; return; } delete all[t.del]; ls.set('lmp_devis', all); hist(); }
+});
+$('bNew').addEventListener('click', newDevis);
+$('bSave').addEventListener('click', save);
+$('bPrint').addEventListener('click', () => { save(); const old = document.title; document.title = ($('num').value || 'Devis') + ' – ' + ($('cName').value || 'LM Propel'); window.print(); document.title = old; });
+
+const pr = ls.get('lmp_presta', null); if (pr) PFIELDS.forEach((k) => { if (pr[k]) $(k).value = pr[k]; });
+if (!$('pSiret').value || !$('pAddr').value) $('dPresta').open = true;
+const dr = ls.get('lmp_draft', null); if (dr && dr.num) { fill(dr); render(); } else newDevis();
+hist();
+}
+</script>
+</body>
+</html>
