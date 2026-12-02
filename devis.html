@@ -32,13 +32,21 @@ label{display:block;font-size:13px;font-weight:600;color:var(--ink);margin:8px 0
 input[type=text],input[type=number],input[type=date],select,textarea{width:100%;border:1.5px solid #CBD5E1;border-radius:9px;padding:9px 10px;font-size:16px;background:#fff;color:var(--ink)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,91,234,.15)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.item{display:grid;grid-template-columns:22px minmax(0,1fr) 62px 86px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #F1F5F9}
+.item{display:grid;grid-template-columns:22px minmax(0,1fr) 50px 74px 64px;gap:6px;align-items:center;padding:8px 0;border-top:1px solid #F1F5F9}
+.ihead{display:grid;grid-template-columns:22px minmax(0,1fr) 50px 74px 64px;gap:6px;font-size:11px;color:var(--mut);font-weight:600;text-align:right}.ihead span:nth-child(2){text-align:left}
+.item input[type=text].rm{padding:7px 6px;text-align:right;font-size:15px}
+.custom{display:grid;grid-template-columns:minmax(0,1fr) 74px 64px;gap:6px;margin-top:4px}
+.st{font-size:13px;font-weight:600;padding:8px 12px;border-radius:9px;margin:0}
+.st.ok{background:#DCFCE7;color:#166534}.st.err{background:#FEE2E2;color:#991B1B}.st.wait{background:#EEF2FF;color:#1E3FB0}
+.st a{color:inherit}
+textarea.code{font:12px/1.4 ui-monospace,Menlo,monospace;height:120px;white-space:pre}
+.pdfmode{width:794px!important;max-width:none!important;box-shadow:none!important;border-radius:0!important;padding:40px 46px!important}
 .item:first-of-type{border-top:0}
 .item input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue)}
 .item .nm{font-size:14px;color:var(--ink)}
 .item .nm small{display:block;color:var(--mut)}
 .item input[type=number]{padding:7px 6px;text-align:right}
-.item .sub{grid-column:2/5}
+.item .sub{grid-column:2/6}
 .chk{display:flex;gap:10px;align-items:center;font-weight:600;color:var(--ink);margin-top:10px}
 .chk input{width:20px;height:20px;accent-color:#E8590C}
 .hint{font-size:12px;color:var(--mut)}
@@ -91,6 +99,7 @@ tr.tot td{font-weight:700;color:var(--ink);border-bottom:0;font-size:13.5px}
   <button class="btn" type="button" id="bSave">Enregistrer</button>
   <button class="btn p" type="button" id="bPrint">Imprimer / PDF</button>
 </div>
+<div style="max-width:1400px;margin:10px auto 0;padding:0 18px"><p class="st" id="status" hidden role="status"></p></div>
 <div class="wrap">
 <div class="form">
   <details open><summary>Client</summary>
@@ -107,10 +116,12 @@ tr.tot td{font-weight:700;color:var(--ink);border-bottom:0;font-size:13.5px}
   </details>
 
   <details open><summary>Formule et options</summary>
+    <div class="ihead"><span></span><span>Prestation</span><span>Qté</span><span>Prix €</span><span>Remise</span></div>
     <div id="items"></div>
-    <label class="chk"><input type="checkbox" id="launch"> Offre de lancement (-50 % sur la création du site)</label>
+    <p class="hint">Remise : tape « 20 » pour -20 %, ou « 30€ » pour -30 € sur la ligne.</p>
+    <label class="chk"><input type="checkbox" id="launch"> Offre de lancement (-50 % sur la formule)</label>
     <label for="custD">Ligne libre (facultatif)</label>
-    <div class="row"><input type="text" id="custD" placeholder="Description"><input type="number" id="custP" placeholder="Prix €" step="0.01"></div>
+    <div class="custom"><input type="text" id="custD" placeholder="Description"><input type="number" id="custP" placeholder="Prix €" step="0.01"><input type="text" class="rm" id="custR" placeholder="Remise"></div>
   </details>
 
   <details open><summary>Abonnement</summary>
@@ -127,6 +138,15 @@ tr.tot td{font-weight:700;color:var(--ink);border-bottom:0;font-size:13.5px}
     <label for="pMail">E-mail</label><input type="text" id="pMail" value="Leomug70@gmail.com">
     <label for="pIban">IBAN</label><input type="text" id="pIban">
     <p class="hint">Gardé uniquement dans ce navigateur, jamais publié sur le site.</p>
+  </details>
+
+  <details id="dDrive"><summary>Envoi vers Google Drive</summary>
+    <p class="hint" style="margin-top:0">Une fois réglé, chaque devis enregistré arrive en PDF dans le dossier « LM PROPEL / 05 – Devis » de ton Drive.</p>
+    <label for="gUrl">Adresse du script Google (finit par /exec)</label><input type="text" id="gUrl" placeholder="https://script.google.com/macros/s/…/exec">
+    <label class="chk" style="font-weight:500"><input type="checkbox" id="gAuto" checked> Envoyer automatiquement à chaque enregistrement</label>
+    <label for="gCode">Code du script (à coller dans Google Apps Script)</label>
+    <textarea class="code" id="gCode" readonly></textarea>
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn" type="button" id="bCopy">Copier le code</button><button class="btn" type="button" id="bTest">Tester l'envoi</button></div>
   </details>
 
   <details><summary>Devis enregistrés</summary><ul class="hist" id="hist"></ul></details>
@@ -164,33 +184,40 @@ $('items').innerHTML = CAT.map((c) => `<div class="item">
   <label for="on_${c.id}" class="nm" style="margin:0;font-weight:500">${esc(c.name)}${c.base ? '<small>formule</small>' : ''}</label>
   <input type="number" id="q_${c.id}" min="1" value="1" aria-label="Quantité" ${c.qty ? '' : 'disabled'}>
   <input type="number" id="p_${c.id}" step="0.01" value="${c.p}" aria-label="Prix unitaire" ${c.editP ? '' : 'disabled'}>
+  <input type="text" class="rm" id="r_${c.id}" placeholder="—" aria-label="Remise">
   ${c.sub ? `<input class="sub" type="text" id="s_${c.id}" placeholder="${esc(c.sub)}">` : ''}
 </div>`).join('');
 
 const PFIELDS = ['pName', 'pAddr', 'pSiret', 'pTel', 'pMail', 'pIban'];
-const DFIELDS = ['cName', 'cContact', 'cSiren', 'cAddr', 'cMail', 'obj', 'num', 'date', 'valid', 'delai', 'custD', 'custP', 'sub', 'per'];
+const DFIELDS = ['cName', 'cContact', 'cSiren', 'cAddr', 'cMail', 'obj', 'num', 'date', 'valid', 'delai', 'custD', 'custP', 'custR', 'sub', 'per'];
 
 function nextNum() { const y = new Date().getFullYear(); const c = ls.get('lmp_counter', {}); const n = (c[y] || 0) + 1; return { y, n, s: 'D-' + y + '-' + String(n).padStart(3, '0') }; }
 function read() {
   const d = {}; DFIELDS.forEach((k) => d[k] = $(k).value); d.launch = $('launch').checked; d.items = {};
-  CAT.forEach((c) => { d.items[c.id] = { on: $('on_' + c.id).checked, q: +$('q_' + c.id).value || 1, p: +$('p_' + c.id).value || 0, s: $('s_' + c.id) ? $('s_' + c.id).value : '' }; });
+  CAT.forEach((c) => { d.items[c.id] = { on: $('on_' + c.id).checked, q: +$('q_' + c.id).value || 1, p: +$('p_' + c.id).value || 0, r: $('r_' + c.id).value, s: $('s_' + c.id) ? $('s_' + c.id).value : '' }; });
   return d;
 }
 function fill(d) {
   DFIELDS.forEach((k) => { if (d[k] !== undefined) $(k).value = d[k]; }); $('launch').checked = !!d.launch;
-  CAT.forEach((c) => { const it = (d.items || {})[c.id] || {}; $('on_' + c.id).checked = !!it.on; $('q_' + c.id).value = it.q || 1; $('p_' + c.id).value = it.p ?? c.p; if ($('s_' + c.id)) $('s_' + c.id).value = it.s || ''; });
+  CAT.forEach((c) => { const it = (d.items || {})[c.id] || {}; $('on_' + c.id).checked = !!it.on; $('q_' + c.id).value = it.q || 1; $('p_' + c.id).value = it.p ?? c.p; $('r_' + c.id).value = it.r ?? ((d.launch && c.base && it.r === undefined) ? '50' : ''); if ($('s_' + c.id)) $('s_' + c.id).value = it.s || ''; });
+}
+function parseR(v, gross) {
+  const t = String(v || '').trim().replace(',', '.'); if (!t) return null;
+  const n = parseFloat(t.replace(/[^0-9.]/g, '')); if (isNaN(n) || n <= 0) return null;
+  if (/€|e$/i.test(t)) { const a = Math.min(n, gross); return { amt: a, label: '-' + eur(a) }; }
+  const pc = Math.min(n, 100); return { amt: Math.round(gross * pc) / 100, label: '-' + String(pc).replace('.', ',') + ' %' };
 }
 function compute(d) {
-  const lines = []; let base = 0;
+  const lines = [];
+  const push = (name, desc, q, pu, rv, note) => { const gross = Math.round(q * pu * 100) / 100; const r = parseR(rv, gross); lines.push({ name, desc, q, pu, gross, rem: r, tot: Math.round((gross - (r ? r.amt : 0)) * 100) / 100, note }); };
   CAT.forEach((c) => { const it = d.items[c.id]; if (!it.on) return;
-    const q = c.qty ? it.q : 1; const tot = q * it.p; if (c.base) base += it.p;
-    lines.push({ name: c.name + (it.s ? ' : ' + it.s : ''), desc: c.desc || '', q, pu: it.p, tot }); });
+    push(c.name + (it.s ? ' : ' + it.s : ''), c.desc || '', c.qty ? it.q : 1, it.p, it.r, c.base && d.launch ? 'Offre de lancement' : ''); });
   const cp = parseFloat(String(d.custP).replace(',', '.'));
-  if (d.custD && !isNaN(cp)) lines.push({ name: d.custD, desc: '', q: 1, pu: cp, tot: cp });
-  if (d.launch && base) lines.push({ name: 'Remise offre de lancement (-50 % sur la création du site)', desc: '', q: 1, pu: -base / 2, tot: -base / 2, rem: true });
+  if (d.custD && !isNaN(cp)) push(d.custD, '', 1, cp, d.custR, '');
+  const gross = Math.round(lines.reduce((s, l) => s + l.gross, 0) * 100) / 100;
   const total = Math.round(lines.reduce((s, l) => s + l.tot, 0) * 100) / 100;
   const acompte = Math.round(total * 30) / 100;
-  return { lines, total, acompte, solde: Math.round((total - acompte) * 100) / 100 };
+  return { lines, gross, remises: Math.round((gross - total) * 100) / 100, total, acompte, solde: Math.round((total - acompte) * 100) / 100 };
 }
 const B = (v, ph) => v ? esc(v) : `<span class="blank">${ph || '…'}</span>`;
 function render() {
@@ -207,9 +234,10 @@ function render() {
   </div>
   <div class="meta"><div><small>Date du devis</small>${frDate(d.date)}</div><div><small>Valable jusqu'au</small>${d.date ? frDate(addDays(d.date, +d.valid || 30)) : '…'}</div><div><small>Délai de réalisation</small>${B(d.delai)}</div></div>
   <p class="obj"><strong>Objet :</strong> ${B(d.obj, 'création du site internet de …')}</p>
-  <table><thead><tr><th>Prestation</th><th class="n">Qté</th><th class="n">Prix unitaire</th><th class="n">Total</th></tr></thead><tbody>
-  ${r.lines.length ? r.lines.map((l) => `<tr${l.rem ? ' class="rem"' : ''}><td><strong>${esc(l.name)}</strong>${l.desc ? '<br><span style="color:#64748B">' + esc(l.desc) + '</span>' : ''}</td><td class="n">${l.q}</td><td class="n">${eur(l.pu)}</td><td class="n">${eur(l.tot)}</td></tr>`).join('') : '<tr><td colspan="4" class="blank">Cochez une formule ou une option à gauche.</td></tr>'}
-  <tr class="tot"><td>Total création</td><td></td><td></td><td class="n">${eur(r.total)}</td></tr></tbody></table>
+  <table><thead><tr><th>Prestation</th><th class="n">Qté</th><th class="n">Prix unitaire</th><th class="n">Remise</th><th class="n">Total</th></tr></thead><tbody>
+  ${r.lines.length ? r.lines.map((l) => `<tr><td><strong>${esc(l.name)}</strong>${l.note ? ' <span style="color:#C2410C;font-weight:600">· ' + esc(l.note) + '</span>' : ''}${l.desc ? '<br><span style="color:#64748B">' + esc(l.desc) + '</span>' : ''}</td><td class="n">${l.q}</td><td class="n">${eur(l.pu)}</td><td class="n" style="color:#C2410C">${l.rem ? esc(l.rem.label) : '—'}</td><td class="n">${eur(l.tot)}</td></tr>`).join('') : '<tr><td colspan="5" class="blank">Cochez une formule ou une option à gauche.</td></tr>'}
+  ${r.remises > 0 ? `<tr><td colspan="4" class="n" style="border-bottom:0;color:#64748B">Total avant remises</td><td class="n" style="border-bottom:0;color:#64748B">${eur(r.gross)}</td></tr><tr><td colspan="4" class="n" style="color:#C2410C">Remises</td><td class="n" style="color:#C2410C">-${eur(r.remises)}</td></tr>` : ''}
+  <tr class="tot"><td colspan="4">Total création</td><td class="n">${eur(r.total)}</td></tr></tbody></table>
   <div class="pay">
     <div class="box"><h3>Paiement</h3>Acompte de 30 % à la signature : <strong>${eur(r.acompte)}</strong><br>Solde à la mise en ligne, sous 15 jours : <strong>${eur(r.solde)}</strong><br>Par virement – IBAN : ${B(p.pIban, 'à compléter')}</div>
     <div class="box"><h3>Hébergement et suivi</h3>${esc(subTxt)}</div>
@@ -236,6 +264,55 @@ function save() {
   const m = /^D-(\d{4})-(\d+)$/.exec(d.num);
   if (isNew && m) { const c = ls.get('lmp_counter', {}); c[m[1]] = Math.max(c[m[1]] || 0, +m[2]); ls.set('lmp_counter', c); }
   hist(); flash('Devis ' + d.num + ' enregistré');
+  if (cfg().url && cfg().auto) toDrive();
+}
+const FOLDER_ID = '1GEG8z0NRiq_YV4mtAzVKAIcRY35b7CDm';
+function cfg() { const c = ls.get('lmp_drive', {}); if (!c.key) { c.key = Array.from(crypto.getRandomValues(new Uint8Array(18)), (b) => b.toString(16).padStart(2, '0')).join(''); ls.set('lmp_drive', c); } return { url: c.url || '', auto: c.auto !== false, key: c.key }; }
+function scriptCode() { const k = cfg().key; return `// LM Propel – réception des devis en PDF dans Google Drive
+const FOLDER_ID = '${FOLDER_ID}'; // dossier LM PROPEL / 05 – Devis
+const KEY = '${k}'; // clé secrète, identique à celle du générateur
+
+function doPost(e) {
+  try {
+    const d = JSON.parse(e.postData.contents);
+    if (d.key !== KEY) return out({ ok: false, error: 'Clé invalide' });
+    const folder = DriveApp.getFolderById(FOLDER_ID);
+    const name = String(d.name || 'Devis').replace(/[\\/:*?"<>|]/g, '-').slice(0, 120) + '.pdf';
+    const old = folder.getFilesByName(name);
+    while (old.hasNext()) old.next().setTrashed(true); // l'ancienne version part à la corbeille
+    const file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(d.pdf), 'application/pdf', name));
+    return out({ ok: true, url: file.getUrl(), name: name });
+  } catch (err) {
+    return out({ ok: false, error: String(err) });
+  }
+}
+function doGet() { return out({ ok: true }); }
+function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+`; }
+function status(t, kind, link) { const s = $('status'); s.hidden = false; s.className = 'st ' + kind; s.textContent = t; if (link) { const a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = ' Ouvrir dans Drive ↗'; s.appendChild(a); } if (kind === 'ok') setTimeout(() => { s.hidden = true; }, 9000); }
+let libP = null;
+function lib() { return libP || (libP = new Promise((res, rej) => { if (window.html2pdf) return res(); const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'; sc.onload = () => res(); sc.onerror = () => { libP = null; rej(new Error('outil PDF non chargé')); }; document.head.appendChild(sc); })); }
+async function makePdf() {
+  await lib();
+  const el = $('paper'); const y = window.scrollY;
+  el.classList.add('pdfmode'); const blanks = [...el.querySelectorAll('.blank')]; blanks.forEach((b) => { b.style.color = 'inherit'; });
+  window.scrollTo(0, 0);
+  try {
+    const uri = await window.html2pdf().set({ margin: [8, 8, 8, 8], image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0, windowWidth: 1280 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: ['css', 'avoid-all'] } }).from(el).outputPdf('datauristring');
+    return uri.slice(uri.indexOf(',') + 1);
+  } finally { el.classList.remove('pdfmode'); blanks.forEach((b) => { b.style.color = ''; }); window.scrollTo(0, y); }
+}
+async function toDrive() {
+  const c = cfg(); if (!c.url) { $('dDrive').open = true; status("Règle d'abord l'envoi vers Google Drive (panneau à gauche).", 'err'); return; }
+  const d = read(); const name = (d.num || 'Devis') + ' – ' + (d.cName || 'client');
+  status('Envoi de ' + name + ' vers Google Drive…', 'wait');
+  try {
+    const pdf = await makePdf();
+    const r = await fetch(c.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: c.key, name, pdf }) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'refusé');
+    status('PDF « ' + j.name + ' » enregistré dans Drive.', 'ok', j.url);
+  } catch (e) { status("Échec de l'envoi vers Drive : " + e.message + '. Le devis reste enregistré ici.', 'err'); }
 }
 function flash(t) { const b = $('bSave'); const o = b.textContent; b.textContent = t; setTimeout(() => { b.textContent = o; }, 1800); }
 
@@ -249,6 +326,7 @@ $('hist').addEventListener('click', (e) => {
   if (t.dup) { const n = nextNum(); fill({ ...all[t.dup], num: n.s, date: today() }); render(); }
   if (t.del) { if (e.target.textContent !== 'Sûr ?') { e.target.textContent = 'Sûr ?'; return; } delete all[t.del]; ls.set('lmp_devis', all); hist(); }
 });
+$('launch').addEventListener('change', () => { CAT.filter((c) => c.base).forEach((c) => { const el = $('r_' + c.id); if ($('launch').checked) { if (!el.value) el.value = '50'; } else if (el.value.trim() === '50') el.value = ''; }); render(); });
 $('bNew').addEventListener('click', newDevis);
 $('bSave').addEventListener('click', save);
 $('bPrint').addEventListener('click', () => { save(); const old = document.title; document.title = ($('num').value || 'Devis') + ' – ' + ($('cName').value || 'LM Propel'); window.print(); document.title = old; });
@@ -257,6 +335,11 @@ const pr = ls.get('lmp_presta', null); if (pr) PFIELDS.forEach((k) => { if (pr[k
 if (!$('pSiret').value || !$('pAddr').value) $('dPresta').open = true;
 const dr = ls.get('lmp_draft', null); if (dr && dr.num) { fill(dr); render(); } else newDevis();
 hist();
+{ const c = cfg(); $('gUrl').value = c.url; $('gAuto').checked = c.auto; $('gCode').value = scriptCode(); if (!c.url) $('dDrive').open = true; }
+const saveCfg = () => { const c = ls.get('lmp_drive', {}); c.url = $('gUrl').value.trim(); c.auto = $('gAuto').checked; ls.set('lmp_drive', c); };
+$('gUrl').addEventListener('change', saveCfg); $('gAuto').addEventListener('change', saveCfg);
+$('bCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('gCode').value); $('bCopy').textContent = 'Code copié ✓'; } catch (e) { $('gCode').select(); $('bCopy').textContent = 'Sélectionné : Ctrl+C'; } setTimeout(() => { $('bCopy').textContent = 'Copier le code'; }, 2500); });
+$('bTest').addEventListener('click', () => { saveCfg(); toDrive(); });
 }
 </script>
 </body>
