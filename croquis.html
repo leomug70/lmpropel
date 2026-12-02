@@ -91,6 +91,27 @@ button,input,select,textarea{font:inherit}
   .pp h3{font:700 20px 'Space Grotesk',sans-serif;margin:0 0 6px}
 }
 #printArea{display:none}
+.page{position:relative}
+.blk{touch-action:pan-y}
+.grip{position:absolute;top:-14px;right:8px;width:34px;height:26px;border-radius:8px;background:#fff;border:2px solid var(--pen);display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--pen);cursor:grab;touch-action:none;user-select:none}
+.blk.sel .grip{border-color:var(--blue);color:var(--blue)}
+.qt{position:absolute;right:46px;top:-15px;display:none;gap:4px;z-index:3}
+.blk.sel .qt{display:flex}
+.qt button{height:28px;min-width:30px;padding:0 7px;border-radius:8px;border:1.5px solid var(--blue);background:#fff;color:var(--blue);font-weight:700;cursor:pointer;font-size:13px}
+.qt button.r{border-color:#DC2626;color:#DC2626}
+.lab[contenteditable=true]{outline:2px solid var(--blue);border-radius:4px;cursor:text}
+.ghost{position:fixed;pointer-events:none;z-index:200;opacity:.85;background:#fff;border:2px dashed var(--blue);border-radius:10px;padding:8px 12px;font:20px 'Patrick Hand',cursive;color:var(--blue);box-shadow:0 10px 30px rgba(15,23,42,.25);transform:translate(-50%,-60%)}
+.drop{height:0;border-top:4px solid var(--blue);border-radius:4px;margin:-2px 0}
+.blk.dragging{opacity:.35}
+.draw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.drawing .draw{pointer-events:auto;touch-action:none;cursor:crosshair}
+.drawing .blk{pointer-events:none}
+.dbar{display:none;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
+.drawing~.dbar,.dbar.on{display:flex}
+.sw{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #CBD5E1;cursor:pointer}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.btn.on{background:#FEF3C7;border-color:#F59E0B;color:#92400E}
+.chip{touch-action:none;user-select:none}
 </style>
 </head>
 <body>
@@ -108,12 +129,13 @@ button,input,select,textarea{font:inherit}
   <div class="pal">
     <h2>Ajouter un bloc</h2>
     <div class="chips" id="chips"></div>
-    <p class="hint">Touche un bloc pour l'ajouter sous le bloc sélectionné.</p>
+    <p class="hint">Touche un bloc pour l'ajouter, ou fais-le glisser à l'endroit voulu dans le croquis.</p>
     <h2 class="tpl" style="margin-top:14px">Partir d'un modèle</h2>
     <div class="chips tpl" id="tpls"></div>
   </div>
   <div class="stage">
-    <div class="views"><button class="btn sm" type="button" id="vMob">Téléphone</button><button class="btn sm" type="button" id="vDesk">Ordinateur</button></div>
+    <div class="views"><button class="btn sm" type="button" id="vMob">Téléphone</button><button class="btn sm" type="button" id="vDesk">Ordinateur</button><button class="btn sm" type="button" id="bUndo" title="Ctrl+Z">↶ Annuler</button><button class="btn sm" type="button" id="bDraw">✏️ Dessiner</button></div>
+    <div class="dbar" id="dbar"><span class="hint">Dessine au doigt ou à la souris :</span><button class="sw" type="button" data-pen="#DC2626" style="background:#DC2626" aria-label="Rouge" aria-pressed="true"></button><button class="sw" type="button" data-pen="#2F5BEA" style="background:#2F5BEA" aria-label="Bleu"></button><button class="sw" type="button" data-pen="#0F172A" style="background:#0F172A" aria-label="Noir"></button><button class="btn sm" type="button" id="bErase">Effacer le dessin</button><button class="btn sm p" type="button" id="bDrawOk">Terminé</button></div>
     <div class="frame" id="frame"><div class="notch"></div><div class="page" id="page"></div></div>
   </div>
   <div class="side" id="side"></div>
@@ -159,21 +181,25 @@ const TPL = {
   'Réservation': ['header', 'hero', 'price', 'booking', 'reviews', 'map', 'footer']
 };
 
-let D, cur = 0, sel = null, desk = false;
+let D, cur = 0, sel = null, desk = false, drawMode = false, pen = '#DC2626'; const hist = [];
 function blank(name) { return { id: uid(), client: name || '', pages: [{ name: 'Accueil', blocks: [], notes: '' }] }; }
 function block(t) { return { id: uid(), type: t, label: TYPES[t].n, note: '', btn: '', cols: 0, h: 'm' }; }
+function snap() { hist.push(JSON.stringify(D)); if (hist.length > 60) hist.shift(); }
+function undo() { if (!hist.length) return; const id = D.id; D = JSON.parse(hist.pop()); if (D.id !== id) return; if (cur >= D.pages.length) cur = 0; sel = null; render(); }
 function save() { D.updated = new Date().toISOString(); const all = ls.get('lmp_croquis', {}); all[D.id] = D; ls.set('lmp_croquis', all); ls.set('lmp_croquis_cur', D.id); }
 
 function renderBlocks(p, d, interactive) {
   if (!p.blocks.length) return interactive ? '<div class="empty">Touche un bloc à gauche<br>(ou en bas sur téléphone)<br>pour commencer le croquis.</div>' : '';
-  return p.blocks.map((b) => { const T = TYPES[b.type]; return `<div class="blk ${T.cls || ''} ${interactive && sel === b.id ? 'sel' : ''}" data-id="${b.id}"><span class="lab">${esc(b.label)}</span>${T.r(b, d)}${b.note ? `<div class="note">→ ${esc(b.note)}</div>` : ''}</div>`; }).join('');
+  return p.blocks.map((b) => { const T = TYPES[b.type]; return `<div class="blk ${T.cls || ''} ${interactive && sel === b.id ? 'sel' : ''}" data-id="${b.id}"><span class="lab">${esc(b.label)}</span>${interactive ? `<span class="grip" data-grip="${b.id}" title="Glisser pour déplacer">⠿</span><span class="qt"><button type="button" data-q="up" aria-label="Monter">↑</button><button type="button" data-q="down" aria-label="Descendre">↓</button><button type="button" data-q="size" aria-label="Taille">${{ s: 'S', m: 'M', l: 'L' }[b.h || 'm']}</button><button type="button" data-q="dup" aria-label="Dupliquer">⧉</button><button type="button" class="r" data-q="del" aria-label="Supprimer">✕</button></span>` : ''}${T.r(b, d)}${b.note ? `<div class="note">→ ${esc(b.note)}</div>` : ''}</div>`; }).join('') + (interactive ? '' : '');
 }
 function render() {
   $('proj').value = D.client;
   $('tabs').innerHTML = D.pages.map((p, i) => `<button class="tab" role="tab" aria-selected="${i === cur}" data-tab="${i}">${esc(p.name)}</button>`).join('') + '<button class="tab" type="button" id="addPage">+ Page</button>';
   const p = D.pages[cur];
   $('frame').classList.toggle('desk', desk);
-  $('page').innerHTML = renderBlocks(p, desk, true);
+  $('page').innerHTML = renderBlocks(p, desk, true) + '<canvas class="draw" id="draw"></canvas>';
+  $('frame').classList.toggle('drawing', drawMode); $('dbar').classList.toggle('on', drawMode); $('bDraw').classList.toggle('on', drawMode);
+  paintDraw();
   const b = p.blocks.find((x) => x.id === sel);
   $('side').innerHTML = b ? `<h2>Bloc sélectionné</h2>
     <label for="fLab">Nom du bloc</label><input id="fLab" value="${esc(b.label)}">
@@ -185,7 +211,7 @@ function render() {
     : `<h2>Page « ${esc(p.name)} »</h2><label for="fPage">Nom de la page</label><input id="fPage" value="${esc(p.name)}">
     <label for="fNotes">Notes de la page</label><textarea id="fNotes" placeholder="Idées, contenus à fournir, questions…">${esc(p.notes)}</textarea>
     <div class="tools">${D.pages.length > 1 ? '<button class="btn sm" data-act="delPage" type="button">Supprimer la page</button>' : ''}</div>
-    <p class="hint">Touche un bloc dans le croquis pour le modifier, le déplacer ou le supprimer.</p>
+    <p class="hint">Touche un bloc du croquis : des boutons apparaissent dessus. Fais glisser la poignée ⠿ pour le déplacer, touche son titre pour le renommer.</p>
     <p class="hint">Résumé : ${D.pages.length} page(s), ${D.pages.reduce((s, x) => s + x.blocks.length, 0)} bloc(s).</p>`;
   save();
 }
@@ -193,12 +219,25 @@ $('chips').innerHTML = Object.entries(TYPES).map(([k, t]) => `<button class="chi
 $('tpls').innerHTML = Object.keys(TPL).map((k) => `<button class="chip" type="button" data-tpl="${esc(k)}">${esc(k)}</button>`).join('');
 
 document.addEventListener('click', (e) => {
+  if (justDragged) { justDragged = false; return; }
+  const q = e.target.closest('[data-q]');
+  if (q) { const p0 = D.pages[cur]; const i0 = p0.blocks.findIndex((x) => x.id === sel); if (i0 < 0) return; snap();
+    const a0 = q.dataset.q;
+    if (a0 === 'up' && i0 > 0) [p0.blocks[i0 - 1], p0.blocks[i0]] = [p0.blocks[i0], p0.blocks[i0 - 1]];
+    if (a0 === 'down' && i0 < p0.blocks.length - 1) [p0.blocks[i0 + 1], p0.blocks[i0]] = [p0.blocks[i0], p0.blocks[i0 + 1]];
+    if (a0 === 'size') { const b0 = p0.blocks[i0]; b0.h = { s: 'm', m: 'l', l: 's' }[b0.h || 'm']; }
+    if (a0 === 'dup') { const c0 = { ...p0.blocks[i0], id: uid() }; p0.blocks.splice(i0 + 1, 0, c0); sel = c0.id; }
+    if (a0 === 'del') { p0.blocks.splice(i0, 1); sel = null; }
+    render(); return; }
+  const lb = e.target.closest('.blk.sel .lab');
+  if (lb) { editLabel(lb); return; }
   const t = e.target.closest('[data-add],[data-tpl],[data-tab],#addPage,.blk,[data-act]'); if (!t) return;
   const p = D.pages[cur];
+  if (t.dataset.add || t.dataset.act) snap();
   if (t.dataset.add) { const nb = block(t.dataset.add); const i = p.blocks.findIndex((x) => x.id === sel); p.blocks.splice(i < 0 ? p.blocks.length : i + 1, 0, nb); sel = nb.id; render(); const el = document.querySelector(`[data-id="${nb.id}"]`); if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
-  if (t.dataset.tpl) { ask('Remplacer cette page par le modèle « ' + t.dataset.tpl + ' » ?', null, () => { p.blocks = TPL[t.dataset.tpl].map(block); sel = null; render(); }); return; }
+  if (t.dataset.tpl) { ask('Remplacer cette page par le modèle « ' + t.dataset.tpl + ' » ?', null, () => { snap(); p.blocks = TPL[t.dataset.tpl].map(block); sel = null; render(); }); return; }
   if (t.dataset.tab) { cur = +t.dataset.tab; sel = null; render(); return; }
-  if (t.id === 'addPage') { ask('Nom de la nouvelle page', 'Boutique', (v) => { D.pages.push({ name: v || 'Page', blocks: [{ ...block('header') }, { ...block('footer') }], notes: '' }); cur = D.pages.length - 1; sel = null; render(); }); return; }
+  if (t.id === 'addPage') { ask('Nom de la nouvelle page', 'Boutique', (v) => { snap(); D.pages.push({ name: v || 'Page', blocks: [{ ...block('header') }, { ...block('footer') }], notes: '' }); cur = D.pages.length - 1; sel = null; render(); }); return; }
   if (t.classList.contains('blk')) { sel = sel === t.dataset.id ? null : t.dataset.id; render(); return; }
   const a = t.dataset.act; const i = p.blocks.findIndex((x) => x.id === sel);
   if (a === 'up' && i > 0) [p.blocks[i - 1], p.blocks[i]] = [p.blocks[i], p.blocks[i - 1]];
@@ -209,6 +248,7 @@ document.addEventListener('click', (e) => {
   render();
 });
 document.addEventListener('input', (e) => {
+  if (e.target.isContentEditable) return;
   const p = D.pages[cur]; const b = p.blocks.find((x) => x.id === sel); const id = e.target.id;
   if (id === 'proj') { D.client = e.target.value; save(); return; }
   if (id === 'fPage') { p.name = e.target.value; document.querySelector(`[data-tab="${cur}"]`).textContent = p.name || 'Page'; save(); return; }
@@ -219,8 +259,84 @@ document.addEventListener('input', (e) => {
   const el = document.querySelector(`.blk[data-id="${b.id}"]`); if (el) { const T = TYPES[b.type]; el.innerHTML = `<span class="lab">${esc(b.label)}</span>${T.r(b, desk)}${b.note ? `<div class="note">→ ${esc(b.note)}</div>` : ''}`; }
   save();
 });
+document.addEventListener('focusin', (e) => { if (e.target.closest && e.target.closest('#side')) snap(); });
+document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.target.closest('input,textarea,[contenteditable=true]')) { e.preventDefault(); undo(); } });
 document.addEventListener('change', (e) => { if (e.target.id === 'fCols' || e.target.id === 'fH') render(); });
 
+function editLabel(el) {
+  const id = el.closest('.blk').dataset.id; const b = D.pages[cur].blocks.find((x) => x.id === id); if (!b) return;
+  snap(); el.contentEditable = 'true'; el.focus();
+  const r = document.createRange(); r.selectNodeContents(el); const s0 = getSelection(); s0.removeAllRanges(); s0.addRange(r);
+  const done = () => { el.contentEditable = 'false'; b.label = el.textContent.trim() || TYPES[b.type].n; render(); };
+  el.addEventListener('blur', done, { once: true });
+  el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
+}
+// ---- Glisser-déposer (souris et doigt) : poignée ⠿ des blocs, ou blocs de la palette
+let drag = null, justDragged = false;
+function dropIndex(y) {
+  const bl = [...$('page').querySelectorAll('.blk:not(.dragging)')];
+  for (let i = 0; i < bl.length; i++) { const r = bl[i].getBoundingClientRect(); if (y < r.top + r.height / 2) return i; }
+  return bl.length;
+}
+function showDrop(i) {
+  document.querySelectorAll('.drop').forEach((d) => d.remove());
+  const bl = [...$('page').querySelectorAll('.blk:not(.dragging)')]; const m = document.createElement('div'); m.className = 'drop';
+  if (bl[i]) bl[i].before(m); else if (bl.length) bl[bl.length - 1].after(m); else $('page').prepend(m);
+}
+document.addEventListener('pointerdown', (e) => {
+  if (drawMode) return;
+  const g = e.target.closest('[data-grip]'); const c = e.target.closest('[data-add]');
+  if (!g && !c) return;
+  drag = { id: g ? g.dataset.grip : null, add: c ? c.dataset.add : null, x: e.clientX, y: e.clientY, on: false, pid: e.pointerId };
+  if (g) e.preventDefault();
+});
+document.addEventListener('pointermove', (e) => {
+  if (!drag || e.pointerId !== drag.pid) return;
+  if (!drag.on) {
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+    drag.on = true; const gh = document.createElement('div'); gh.className = 'ghost';
+    gh.textContent = drag.id ? (D.pages[cur].blocks.find((x) => x.id === drag.id) || {}).label : TYPES[drag.add].n; document.body.appendChild(gh); drag.gh = gh;
+    if (drag.id) { const el = document.querySelector(`.blk[data-id="${drag.id}"]`); if (el) el.classList.add('dragging'); }
+  }
+  e.preventDefault(); drag.gh.style.left = e.clientX + 'px'; drag.gh.style.top = e.clientY + 'px';
+  const fr = $('frame').getBoundingClientRect(); const inside = e.clientX > fr.left - 40 && e.clientX < fr.right + 40;
+  if (inside) { drag.i = dropIndex(e.clientY); showDrop(drag.i); } else { drag.i = null; document.querySelectorAll('.drop').forEach((d) => d.remove()); }
+  if (e.clientY > innerHeight - 60) scrollBy(0, 12); if (e.clientY < 90) scrollBy(0, -12);
+}, { passive: false });
+const endDrag = (e) => {
+  if (!drag || (e && e.pointerId !== drag.pid)) return; const d0 = drag; drag = null;
+  document.querySelectorAll('.drop').forEach((d) => d.remove()); if (d0.gh) d0.gh.remove();
+  if (!d0.on) return; justDragged = true; setTimeout(() => { justDragged = false; }, 50);
+  if (d0.i == null) { render(); return; }
+  const p = D.pages[cur]; snap();
+  if (d0.id) { const from = p.blocks.findIndex((x) => x.id === d0.id); const [b] = p.blocks.splice(from, 1); p.blocks.splice(d0.i, 0, b); sel = b.id; }
+  else { const nb = block(d0.add); p.blocks.splice(d0.i, 0, nb); sel = nb.id; }
+  render();
+};
+document.addEventListener('pointerup', endDrag); document.addEventListener('pointercancel', endDrag);
+// ---- Dessin libre (annotations à main levée), un dessin par page
+let strokes = null, drawing = false;
+function paintDraw() {
+  const cv = $('draw'); if (!cv) return; const pg = $('page'); const r = pg.getBoundingClientRect();
+  cv.width = Math.round(r.width * 2); cv.height = Math.round(r.height * 2);
+  const p = D.pages[cur]; const ctx = cv.getContext('2d'); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  strokes = (p.draw && p.draw.s) || [];
+  strokes.forEach((st) => { ctx.strokeStyle = st.c; ctx.lineWidth = 6; ctx.beginPath(); st.p.forEach(([x, y], i) => { const X = x * cv.width, Y = y * cv.height; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }); ctx.stroke(); });
+}
+function saveDraw() { const cv = $('draw'); const p = D.pages[cur]; p.draw = { s: strokes, m: strokes.length ? cv.toDataURL('image/png') : '' }; save(); }
+document.addEventListener('pointerdown', (e) => {
+  if (!drawMode || e.target.id !== 'draw') return; e.preventDefault(); snap();
+  const r = e.target.getBoundingClientRect(); drawing = { c: pen, p: [[(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]], pid: e.pointerId };
+  strokes.push(drawing);
+});
+document.addEventListener('pointermove', (e) => {
+  if (!drawing || e.pointerId !== drawing.pid) return; const cv = $('draw'); const r = cv.getBoundingClientRect();
+  const pt = [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; const last = drawing.p[drawing.p.length - 1]; drawing.p.push(pt);
+  const ctx = cv.getContext('2d'); ctx.strokeStyle = drawing.c; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(last[0] * cv.width, last[1] * cv.height); ctx.lineTo(pt[0] * cv.width, pt[1] * cv.height); ctx.stroke();
+});
+const endStroke = () => { if (!drawing) return; drawing = false; saveDraw(); };
+document.addEventListener('pointerup', endStroke); document.addEventListener('pointercancel', endStroke);
+window.addEventListener('resize', () => { if ($('draw')) paintDraw(); });
 function ask(q, def, ok) {
   const o = document.createElement('div'); o.className = 'ov';
   o.innerHTML = `<div class="box" role="dialog" aria-modal="true"><strong>${esc(q)}</strong>${def !== null ? `<input value="${esc(def)}">` : '<div style="height:12px"></div>'}<div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="button" data-x="0">Annuler</button><button class="btn p" type="button" data-x="1">OK</button></div></div>`;
@@ -235,7 +351,7 @@ function openList() {
   document.body.appendChild(o);
 }
 function printAll() {
-  $('printArea').innerHTML = D.pages.map((p) => `<div class="pp"><div class="frame"><div class="notch"></div><div class="page">${renderBlocks(p, false, false)}</div></div><div><h3>${esc(D.client || 'Croquis')} – ${esc(p.name)}</h3><p style="white-space:pre-wrap;font:18px 'Patrick Hand',cursive">${esc(p.notes)}</p><p class="hint">Croquis LM Propel · ${new Date().toLocaleDateString('fr-FR')}</p></div></div>`).join('');
+  $('printArea').innerHTML = D.pages.map((p) => `<div class="pp"><div class="frame"><div class="notch"></div><div class="page" style="position:relative">${renderBlocks(p, false, false)}${p.draw && p.draw.m ? `<img src="${p.draw.m}" alt="" style="position:absolute;inset:0;width:100%;height:100%">` : ''}</div></div><div><h3>${esc(D.client || 'Croquis')} – ${esc(p.name)}</h3><p style="white-space:pre-wrap;font:18px 'Patrick Hand',cursive">${esc(p.notes)}</p><p class="hint">Croquis LM Propel · ${new Date().toLocaleDateString('fr-FR')}</p></div></div>`).join('');
   const old = document.title; document.title = 'Croquis – ' + (D.client || 'site'); window.print(); document.title = old;
 }
 let libP = null;
@@ -245,7 +361,8 @@ async function png() {
   try {
     await lib(); const keep = sel; sel = null; render();
     const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:hidden;background:#F1F5F9;z-index:99999';
-    const f = $('frame').cloneNode(true); f.removeAttribute('id'); f.style.cssText = 'position:absolute;left:20px;top:20px;margin:0';
+    const f = $('frame').cloneNode(true); f.removeAttribute('id'); f.style.cssText = 'position:absolute;left:20px;top:20px;margin:0'; f.classList.remove('drawing'); f.querySelectorAll('.grip,.qt').forEach((x) => x.remove());
+    const cvc = f.querySelector('canvas'); const pd = D.pages[cur].draw; if (cvc) { if (pd && pd.m) { const im = document.createElement('img'); im.src = pd.m; im.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; cvc.replaceWith(im); await new Promise((r) => { im.onload = r; im.onerror = r; }); } else cvc.remove(); }
     ov.appendChild(f); document.body.appendChild(ov); const y = window.scrollY; window.scrollTo(0, 0);
     try { const c = await window.html2canvas(f, { scale: 2, backgroundColor: '#F1F5F9', scrollX: 0, scrollY: 0, logging: false });
       const blob = await new Promise((r) => c.toBlob(r, 'image/png')); const url = URL.createObjectURL(blob);
@@ -259,6 +376,11 @@ $('bOpen').addEventListener('click', openList);
 $('bPrint').addEventListener('click', printAll);
 $('bPng').addEventListener('click', png);
 $('vMob').addEventListener('click', () => { desk = false; render(); });
+$('bUndo').addEventListener('click', undo);
+$('bDraw').addEventListener('click', () => { drawMode = !drawMode; sel = null; render(); });
+$('bDrawOk').addEventListener('click', () => { drawMode = false; render(); });
+$('bErase').addEventListener('click', () => { snap(); strokes = []; saveDraw(); paintDraw(); });
+document.querySelectorAll('[data-pen]').forEach((b) => b.addEventListener('click', () => { pen = b.dataset.pen; document.querySelectorAll('[data-pen]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }));
 $('vDesk').addEventListener('click', () => { desk = true; render(); });
 
 const all = ls.get('lmp_croquis', {}); const cid = ls.get('lmp_croquis_cur', null);
