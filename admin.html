@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Administration – LM Propel</title>
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2F5BEA;--blue-d:#1E3FB0;--ink:#0F172A;--txt:#334155;--mut:#64748B;--line:#E2E8F0;--bg:#F8FAFC;--ok:#16A34A;--warn:#E8590C;--err:#DC2626}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--txt);background:var(--bg);font-size:15px;line-height:1.5}
+h1,h2,h3{font-family:'Space Grotesk',system-ui,sans-serif;color:var(--ink);margin:0;letter-spacing:-.02em}
+button,input,select,textarea{font:inherit}
+[hidden]{display:none!important}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer;background:#fff;color:var(--ink);border:1.5px solid #CBD5E1;display:inline-flex;align-items:center;gap:8px;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.primary:hover{background:var(--blue-d);color:#fff}
+.btn.primary:disabled{background:#94A3B8;border-color:#94A3B8;cursor:not-allowed}
+.btn.small{padding:6px 10px;font-size:13px;border-radius:8px}
+.btn.ghost{border-color:transparent;background:transparent}
+input[type=text],input[type=password],input[type=number],select,textarea{width:100%;border:1.5px solid #CBD5E1;border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,91,234,.15)}
+label{font-weight:600;color:var(--ink);font-size:14px;display:block;margin-bottom:6px}
+.hint{color:var(--mut);font-size:13px}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:19px;color:var(--ink);text-decoration:none}
+
+/* Connexion */
+#login{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:32px;max-width:520px;width:100%;box-shadow:0 30px 60px rgba(15,23,42,.08)}
+.card h1{font-size:28px;margin:22px 0 6px}
+.steps{margin:18px 0 22px;padding-left:20px;color:var(--txt)}
+.steps li{margin:6px 0}
+.err{color:var(--err);font-weight:600;font-size:14px;margin-top:10px}
+.check{display:flex;align-items:center;gap:8px;font-weight:500;margin:14px 0 20px}
+
+/* Application */
+#app{height:100%;display:flex;flex-direction:column}
+.top{background:#fff;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.top .pagepick{min-width:220px;max-width:300px}
+.top .spacer{flex:1}
+.status{font-size:13px;font-weight:600;color:var(--mut);display:inline-flex;align-items:center;gap:6px}
+.status .dot{width:8px;height:8px;border-radius:50%;background:#94A3B8}
+.status.dirty{color:var(--warn)}.status.dirty .dot{background:var(--warn)}
+.status.clean{color:var(--ok)}.status.clean .dot{background:var(--ok)}
+.tabs{display:flex;gap:4px;background:#fff;border-bottom:1px solid var(--line);padding:0 16px;overflow-x:auto}
+.tab{border:0;background:none;padding:12px 14px;font-weight:600;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--blue);border-color:var(--blue)}
+.main{flex:1;min-height:0;display:flex}
+.view{flex:1;min-width:0;overflow:auto}
+#vVisual{display:flex;flex-direction:column;align-items:center;background:#E2E8F0;padding:14px}
+.vbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%;max-width:1280px;margin-bottom:10px}
+.vbar .hint{flex:1;min-width:200px}
+#frame{border:0;background:#fff;width:100%;max-width:1280px;flex:1;min-height:600px;border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.12);transition:max-width .25s}
+#frame.mobile{max-width:390px}
+.side{width:320px;flex-shrink:0;background:#fff;border-left:1px solid var(--line);padding:18px;overflow:auto}
+.side h3{font-size:17px;margin-bottom:10px}
+.side .box{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.side .preview{font-size:14px;color:var(--ink);background:var(--bg);border-radius:8px;padding:8px 10px;margin-bottom:10px;max-height:90px;overflow:hidden}
+.legend{display:grid;gap:8px;font-size:13px}
+.legend span{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.form-view{padding:24px;max-width:900px;margin:0 auto}
+.group{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px}
+.group h3{font-size:18px;margin-bottom:4px}
+.group .item{border-top:1px solid #F1F5F9;padding-top:14px;margin-top:14px}
+.group .item:first-of-type{border-top:0}
+.item-title{font-size:13px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.field{margin-bottom:12px}
+.field.changed input,.field.changed textarea{border-color:var(--warn);background:#FFF7ED}
+.field label .k{font-weight:500;color:var(--mut);font-size:12px;margin-left:6px}
+textarea{resize:vertical;min-height:44px}
+#code{width:100%;height:100%;min-height:500px;border:0;border-radius:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.5;padding:16px;white-space:pre;tab-size:2}
+.warnbox{background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412;border-radius:12px;padding:12px 14px;margin:14px 16px 0;font-size:14px}
+.empty{padding:40px;text-align:center;color:var(--mut)}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid #F1F5F9;padding:12px 0}
+.hist li:first-child{border-top:0}
+.hist .msg{color:var(--ink);font-weight:600}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;box-shadow:0 14px 30px rgba(15,23,42,.3);z-index:100;max-width:90vw}
+.toast.err{background:var(--err)}
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;z-index:90;padding:20px}
+.modal{background:#fff;border-radius:18px;padding:24px;max-width:460px;width:100%}
+.modal h2{font-size:22px;margin-bottom:8px}
+.modal .row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (max-width:900px){.side{display:none}.top .pagepick{max-width:none;flex:1 1 100%}#vVisual{padding:8px}}
+</style>
+</head>
+<body>
+
+<!-- ============ CONNEXION ============ -->
+<div id="login">
+  <div class="card">
+    <a class="logo" href="./"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#2F5BEA"/><path d="M26 47 H15 V19 L28 34 L44 15" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 15 H44 V25" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="47" cy="46" r="4" fill="#FF8A3D"/></svg>LM Propel</a>
+    <h1>Espace administrateur</h1>
+    <p class="hint">Modifiez les textes, les prix et les liens du site, puis publiez en un clic.</p>
+    <ol class="steps">
+      <li>Créez un <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">jeton GitHub « fine-grained »</a>.</li>
+      <li>Dans <b>Repository access</b>, choisissez <b>Only select repositories</b> → <b>lmpropel</b>.</li>
+      <li>Dans <b>Permissions → Contents</b>, choisissez <b>Read and write</b>, puis générez le jeton.</li>
+      <li>Collez-le ci-dessous.</li>
+    </ol>
+    <form id="loginForm">
+      <label for="token">Jeton GitHub</label>
+      <input id="token" type="password" autocomplete="off" placeholder="github_pat_…" required>
+      <label class="check"><input type="checkbox" id="remember" checked> Rester connecté sur cet appareil</label>
+      <button class="btn primary" type="submit" id="loginBtn">Se connecter</button>
+      <div class="err" id="loginErr" role="alert"></div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ APPLICATION ============ -->
+<div id="app" hidden>
+  <div class="top">
+    <a class="logo" href="./" target="_blank" rel="noopener" title="Ouvrir le site"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#2F5BEA"/><path d="M26 47 H15 V19 L28 34 L44 15" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 15 H44 V25" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="47" cy="46" r="4" fill="#FF8A3D"/></svg>Admin</a>
+    <select id="pagePick" class="pagepick" aria-label="Page à modifier"></select>
+    <span class="status" id="status"><span class="dot"></span><span id="statusTxt">—</span></span>
+    <span class="spacer"></span>
+    <a class="btn small ghost" id="viewLive" target="_blank" rel="noopener">Voir en ligne ↗</a>
+    <button class="btn small" id="discardBtn" type="button">Annuler les modifs</button>
+    <button class="btn primary" id="publishBtn" type="button">Publier</button>
+    <button class="btn small ghost" id="logoutBtn" type="button" title="Se déconnecter">Déconnexion</button>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="visual" aria-selected="true">Textes de la page</button>
+    <button class="tab" role="tab" data-tab="lists" aria-selected="false">Listes et prix</button>
+    <button class="tab" role="tab" data-tab="seo" aria-selected="false">Google</button>
+    <button class="tab" role="tab" data-tab="history" aria-selected="false">Historique</button>
+    <button class="tab" role="tab" data-tab="code" aria-selected="false">Code (avancé)</button>
+  </div>
+  <div class="main">
+    <!-- Édition visuelle -->
+    <div class="view" id="vVisual">
+      <div class="vbar">
+        <span class="hint">Cliquez sur un texte pour le modifier. Les blocs en pointillés orange se modifient dans « Listes et prix ».</span>
+        <button class="btn small" type="button" id="devDesktop">Ordinateur</button>
+        <button class="btn small" type="button" id="devMobile">Téléphone</button>
+      </div>
+      <iframe id="frame" title="Aperçu modifiable de la page"></iframe>
+    </div>
+    <aside class="side" id="side">
+      <div id="selBox" class="box" hidden>
+        <h3 id="selType">Texte</h3>
+        <div class="preview" id="selPreview"></div>
+        <div id="linkBox" hidden>
+          <label for="hrefInput">Adresse du lien</label>
+          <input id="hrefInput" type="text">
+          <div style="margin-top:8px"><select id="hrefPick" aria-label="Choisir une page du site"><option value="">— ou choisir une page du site —</option></select></div>
+          <p class="hint" style="margin:8px 0 0">Téléphone : <code>tel:+33…</code> · E-mail : <code>mailto:adresse@…</code></p>
+        </div>
+        <button class="btn small" type="button" id="revertOne" style="margin-top:12px">Rétablir ce texte</button>
+      </div>
+      <div class="box">
+        <h3>Mode d'emploi</h3>
+        <div class="legend">
+          <div><span style="outline:2px dashed #2F5BEA"></span>Texte modifiable (cliquez dessus)</div>
+          <div><span style="background:#DCFCE7;outline:2px solid #16A34A"></span>Texte modifié, pas encore publié</div>
+          <div><span style="outline:2px dashed #F59E0B"></span>Liste → onglet « Listes et prix »</div>
+          <div><span style="background:#FEF3C7"></span>Texte lu par Google (invisible sur le site)</div>
+        </div>
+        <p class="hint" style="margin:12px 0 0">Entrée = valider · Maj + Entrée = retour à la ligne.<br>Une fois publié, le site se met à jour en 1 à 2 minutes.</p>
+      </div>
+    </aside>
+
+    <div class="view" id="vLists" hidden><div class="form-view" id="listsBody"></div></div>
+    <div class="view" id="vSeo" hidden><div class="form-view" id="seoBody"></div></div>
+    <div class="view" id="vHistory" hidden><div class="form-view"><div class="group"><h3>Versions précédentes de cette page</h3><p class="hint">Chargez une ancienne version pour la vérifier, puis cliquez sur « Publier » pour la remettre en ligne.</p><ul class="hist" id="histList"></ul></div></div></div>
+    <div class="view" id="vCode" hidden style="display:flex;flex-direction:column">
+      <div class="warnbox">Mode avancé : le fichier complet de la page. Une erreur ici peut casser l'affichage. En cas de doute, utilisez « Annuler les modifs » ou l'onglet Historique.</div>
+      <textarea id="code" spellcheck="false" aria-label="Code HTML de la page"></textarea>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ================= CONFIGURATION ================= */
+const CFG = { owner: 'leomug70', repo: 'lmpropel', branch: 'main', site: 'https://leomug70.github.io/lmpropel/' };
+const PAGES = [
+  { g: 'Pages principales', file: 'Main.dc.html', label: 'Accueil', mirrors: ['index.html'] },
+  { g: 'Pages principales', file: 'Offres.dc.html', label: 'Offres et tarifs' },
+  { g: 'Pages principales', file: 'Realisations.dc.html', label: 'Réalisations' },
+  { g: 'Pages principales', file: 'APropos.dc.html', label: 'À propos' },
+  { g: 'Pages principales', file: 'Contact.dc.html', label: 'Contact' },
+  { g: 'Pages principales', file: 'SiteClub.dc.html', label: 'Clubs et associations' },
+  { g: 'Pages principales', file: 'SiteCommerce.dc.html', label: 'Commerces et artisans' },
+  { g: 'Éléments communs', file: 'Header.dc.html', label: 'En-tête (menu, barre d’appel)' },
+  { g: 'Éléments communs', file: 'Footer.dc.html', label: 'Pied de page' },
+  { g: 'Démos', file: 'DemoBoulangerie.dc.html', label: 'Démo boulangerie' },
+  { g: 'Démos', file: 'DemoClub.dc.html', label: 'Démo club' },
+  { g: 'Démos', file: 'DemoCoiffure.dc.html', label: 'Démo coiffure' },
+  { g: 'Pages légales', file: 'MentionsLegales.dc.html', label: 'Mentions légales' },
+  { g: 'Pages légales', file: 'CGV.dc.html', label: 'CGV' },
+  { g: 'Pages légales', file: 'Confidentialite.dc.html', label: 'Confidentialité' }
+];
+const TOKEN_KEY = 'lmpropel_admin_token';
+
+/* ================= OUTILS ================= */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function store(kind) { try { return kind === 'local' ? window.localStorage : window.sessionStorage; } catch (e) { return null; } }
+function getToken() { for (const k of ['local', 'session']) { const s = store(k); try { const t = s && s.getItem(TOKEN_KEY); if (t) return t; } catch (e) {} } return ''; }
+function saveToken(t, remember) { try { const s = store(remember ? 'local' : 'session'); s && s.setItem(TOKEN_KEY, t); } catch (e) {} }
+function clearToken() { for (const k of ['local', 'session']) { try { const s = store(k); s && s.removeItem(TOKEN_KEY); } catch (e) {} } }
+let toastTimer;
+function toast(msg, isErr) {
+  let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = msg; t.classList.toggle('err', !!isErr); t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, isErr ? 7000 : 4000);
+}
+function modal(title, html, buttons) {
+  return new Promise((resolve) => {
+    const ov = document.createElement('div'); ov.className = 'overlay';
+    ov.innerHTML = '<div class="modal" role="dialog" aria-modal="true"><h2></h2><div class="mb"></div><div class="row"></div></div>';
+    ov.querySelector('h2').textContent = title; ov.querySelector('.mb').innerHTML = html;
+    const row = ov.querySelector('.row');
+    buttons.forEach((b) => { const el = document.createElement('button'); el.type = 'button'; el.className = 'btn' + (b.primary ? ' primary' : ''); el.textContent = b.label; el.onclick = () => { const v = b.value === 'input' ? ov.querySelector('input').value : b.value; ov.remove(); resolve(v); }; row.appendChild(el); });
+    document.body.appendChild(ov);
+    const inp = ov.querySelector('input'); (inp || row.lastChild).focus();
+    if (inp) inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); row.lastChild.click(); } });
+  });
+}
+function b64ToText(b64) { const bin = atob(b64.replace(/\s/g, '')); const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return new TextDecoder('utf-8').decode(bytes); }
+
+/* ================= API GITHUB ================= */
+let token = '';
+async function gh(path, opts) {
+  opts = opts || {};
+  const headers = { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + token, 'X-GitHub-Api-Version': '2022-11-28' };
+  if (opts.body) headers['Content-Type'] = 'application/json';
+  const r = await fetch('https://api.github.com' + path, { method: opts.method || 'GET', headers, body: opts.body ? JSON.stringify(opts.body) : undefined, cache: 'no-store' });
+  if (!r.ok) {
+    let m = ''; try { m = (await r.json()).message || ''; } catch (e) {}
+    const err = new Error(r.status === 401 ? 'Jeton invalide ou expiré.' : r.status === 403 || r.status === 404 ? 'Accès refusé : vérifiez les droits du jeton (Contents : Read and write sur lmpropel).' : (m || 'Erreur ' + r.status));
+    err.status = r.status; throw err;
+  }
+  return r.status === 204 ? null : r.json();
+}
+const REPO = () => '/repos/' + CFG.owner + '/' + CFG.repo;
+const encPath = (p) => p.split('/').map(encodeURIComponent).join('/');
+async function getFile(path, ref) { const f = await gh(REPO() + '/contents/' + encPath(path) + '?ref=' + encodeURIComponent(ref || CFG.branch)); return { sha: f.sha, text: b64ToText(f.content) }; }
+
+/* ================= ÉTAT ================= */
+const S = { page: null, original: '', source: '', sha: '', tab: 'visual', vis: null, fields: [], seo: [], codeDirty: false, busy: false };
+const pageOf = (file) => PAGES.find((p) => p.file === file);
+
+/* ================= CHAÎNES JS (onglet Listes et prix) ================= */
+function lex(code) {
+  const toks = []; let i = 0; const n = code.length;
+  const idS = /[A-Za-z_$À-￿]/, idC = /[A-Za-z0-9_$À-￿]/;
+  while (i < n) {
+    const c = code[i];
+    if (c === ' ' || c === '\n' || c === '\t' || c === '\r') { i++; continue; }
+    if (c === '/' && code[i + 1] === '/') { const j = code.indexOf('\n', i); i = j < 0 ? n : j; continue; }
+    if (c === '/' && code[i + 1] === '*') { const j = code.indexOf('*/', i + 2); i = j < 0 ? n : j + 2; continue; }
+    if (c === '"' || c === "'") { let j = i + 1; while (j < n && code[j] !== c && code[j] !== '\n') { if (code[j] === '\\') j++; j++; } toks.push({ t: 'str', q: c, s: i, e: j + 1, raw: code.slice(i + 1, j) }); i = j + 1; continue; }
+    if (c === '`') { let j = i + 1, d = 0; while (j < n) { if (code[j] === '\\') { j += 2; continue; } if (!d && code[j] === '`') break; if (code[j] === '$' && code[j + 1] === '{') { d++; j += 2; continue; } if (d && code[j] === '}') d--; j++; } toks.push({ t: 'tpl', s: i, e: j + 1 }); i = j + 1; continue; }
+    if (c === '/') {
+      const p = toks[toks.length - 1];
+      const re = !p || (p.t === 'punc' && !/[)\]}]/.test(p.v)) || (p.t === 'id' && /^(return|typeof|case|in|of|new|delete|void|throw)$/.test(p.v));
+      if (re) { let j = i + 1, cls = false; while (j < n) { const d = code[j]; if (d === '\\') { j += 2; continue; } if (d === '[') cls = true; else if (d === ']') cls = false; else if ((d === '/' && !cls) || d === '\n') break; j++; } j++; while (j < n && /[a-z]/i.test(code[j])) j++; toks.push({ t: 're', s: i, e: j }); i = j; continue; }
+    }
+    if (/[0-9]/.test(c)) { let j = i; while (j < n && /[0-9._]/.test(code[j])) j++; toks.push({ t: 'num', s: i, e: j, v: code.slice(i, j) }); i = j; continue; }
+    if (idS.test(c)) { let j = i; while (j < n && idC.test(code[j])) j++; toks.push({ t: 'id', s: i, e: j, v: code.slice(i, j) }); i = j; continue; }
+    toks.push({ t: 'punc', s: i, e: i + 1, v: c }); i++;
+  }
+  return toks;
+}
+function jsDecode(raw) {
+  return raw.replace(/\\(u\{[0-9a-fA-F]+\}|u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|[\s\S])/g, (m, g) => {
+    if (g[0] === 'u') return String.fromCodePoint(parseInt(g[1] === '{' ? g.slice(2, -1) : g.slice(1), 16));
+    if (g[0] === 'x' && g.length === 3) return String.fromCharCode(parseInt(g.slice(1), 16));
+    return ({ n: '\n', t: '\t', r: '\r', b: '\b', f: '\f', v: '\v', '0': '\0', '\n': '' })[g] ?? g;
+  });
+}
+function jsEncode(v, q) { return q + v.replace(/\\/g, '\\\\').replace(q === "'" ? /'/g : /"/g, '\\' + q).replace(/\n/g, '\\n').replace(/\r/g, '') + q; }
+const DENY_KEYS = /^(icon|bg|fg|color|delay|idelay|ibg|ifg|border|btnBg|btnFg|glow|anim|dir|tagColor|href|id|method|headers|mode|type|cls|class|className|weight|src|width|height|form-name|editor|default|sign|mark)$/;
+function textLike(v) {
+  if (!/[A-Za-zÀ-ÿ0-9€]/.test(v)) return false;
+  if (/^#[0-9a-f]{3,8}$/i.test(v)) return false;
+  if (/^(transparent|none|auto|inherit|row|row-reverse|column)$/.test(v)) return false;
+  if (/^-?[\d.]+(s|ms|px|em|rem|%|deg|vh|vw)$/.test(v)) return false;
+  if (/^d\d$|^sr-|rgba?\(|\.html?(\b|#|$)|^(tel|mailto|https?):/.test(v)) return false;
+  if (/^[MmLlHhVvCcSsQqTtAaZz0-9 .,\-]+$/.test(v) && /[0-9]/.test(v) && /[MmLlHhVvCcZz]/.test(v)) return false;
+  return true;
+}
+const ITEM_LABEL = { offers: 'Offre', faqData: 'Question', faq: 'Question', options: 'Option', services: 'Service', reasons: 'Point fort', defs: 'Lien', links: 'Lien', bases: 'Formule', optDefs: 'Option', subs: 'Abonnement', lines: 'Ligne', projects: 'Projet', products: 'Produit', hours: 'Horaire', matches: 'Match', teams: 'Équipe', cats: 'Catégorie', values: 'Valeur', items: 'Élément' };
+const KEY_LABEL = { title: 'Titre', text: 'Texte', q: 'Question', a: 'Réponse', name: 'Nom', price: 'Prix affiché', p: 'Prix utilisé pour le calcul (en €)', label: 'Libellé', amount: 'Montant', who: 'Pour qui', time: 'Délai', desc: 'Description', info: 'Infos', date: 'Date', place: 'Lieu', team: 'Équipe', vs: 'Adversaire', cat: 'Catégorie', day: 'Jour', d: 'Jour(s)', t: 'Horaires', slot: 'Créneau', service: 'Prestation', unit: 'Unité', tag: 'Étiquette', n: 'Numéro', '': 'Élément' };
+const ARR_LABEL = { offers: 'Offres', faqData: 'Questions fréquentes', faq: 'Questions fréquentes', options: 'Options', services: 'Services', reasons: 'Points forts', defs: 'Liens du menu', links: 'Liens du menu', bases: 'Formules (simulateur de prix)', optDefs: 'Options (simulateur de prix)', subs: 'Abonnements (simulateur de prix)', lines: 'Récapitulatif (simulateur de prix)', items: 'Liste', chips: 'Mots-clés', projects: 'Projets', products: 'Produits', hours: 'Horaires', matches: 'Matchs', teams: 'Équipes', cats: 'Catégories', values: 'Valeurs' };
+function scanFields(src) {
+  const out = []; const reS = /<script\b[^>]*type="text\/x-dc"[^>]*>([\s\S]*?)<\/script>/g; let m;
+  while ((m = reS.exec(src))) {
+    const base = m.index + m[0].length - m[1].length - 9; /* 9 = balise fermante */ const code = m[1]; const toks = lex(code); const stack = [];
+    toks.forEach((tk, k) => {
+      if (tk.t === 'punc') {
+        if ('([{'.includes(tk.v)) {
+          const p1 = toks[k - 1], p2 = toks[k - 2]; let name = '';
+          if (tk.v === '[' && p1 && p1.t === 'punc' && (p1.v === '=' || p1.v === ':') && p2) name = p2.t === 'id' ? p2.v : p2.t === 'str' ? jsDecode(p2.raw) : '';
+          const top = stack[stack.length - 1]; const ent = { v: tk.v, name, count: 0, idx: 0, state: tk.v === '{' && p1 && p1.v === '=' && p2 && p2.v === 'state' };
+          if (top && top.v === '[' && tk.v !== '(') { top.count++; ent.idx = top.count; }
+          stack.push(ent);
+        } else if (')]}'.includes(tk.v)) stack.pop();
+        return;
+      }
+      const isStr = tk.t === 'str';
+      if (!isStr && tk.t !== 'num') return;
+      const prev = toks[k - 1], next = toks[k + 1]; const top = stack[stack.length - 1];
+      if (!prev || !next || next.t !== 'punc' || !/[,}\]]/.test(next.v) || !top) return;
+      if (stack.some((e) => e.v === '(' || e.state)) return;
+      let key = null;
+      if (prev.t === 'punc' && prev.v === ':' && top.v === '{') {
+        const kt = toks[k - 2], bt = toks[k - 3];
+        if (!kt || !bt || bt.t !== 'punc' || (bt.v !== '{' && bt.v !== ',')) return;
+        key = kt.t === 'id' ? kt.v : kt.t === 'str' ? jsDecode(kt.raw) : null;
+      } else if (prev.t === 'punc' && (prev.v === '[' || prev.v === ',') && top.v === '[' && isStr) key = '';
+      if (key === null || DENY_KEYS.test(key)) return;
+      if (!isStr && key !== 'p') return;
+      const value = isStr ? jsDecode(tk.raw) : tk.v;
+      if (isStr && !textLike(value)) return;
+      // groupe : premier tableau nommé de la pile
+      const gi = stack.findIndex((e) => e.v === '[' && e.name);
+      const g = gi >= 0 ? stack[gi] : null; const sub = g ? stack[gi + 1] : null;
+      const inner = [...stack].reverse().find((e, j, arr) => e.v === '[' && e.name && e !== g);
+      out.push({
+        s: base + tk.s, e: base + tk.e, q: tk.q, num: !isStr, key, value, orig: value,
+        group: g ? g.name : 'Autres textes', item: sub && sub.idx ? sub.idx : 0,
+        sublist: inner ? inner.name : ''
+      });
+    });
+  }
+  return out;
+}
+
+/* ================= RÉFÉRENCEMENT ================= */
+const decHTML = (s) => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+const encAttr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const encText = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function scanSeo(src) {
+  if (S.page && /^(Header|Footer)\./.test(S.page.file)) return [];
+  const head = src.slice(0, Math.max(0, src.indexOf('</head>')));
+  const t = /<title>([\s\S]*?)<\/title>/.exec(head);
+  const d = /<meta name="description" content="([^"]*)"/.exec(head);
+  const out = [];
+  if (t) out.push({ id: 'title', label: 'Titre dans Google et dans l’onglet', value: decHTML(t[1]), orig: decHTML(t[1]), max: 60 });
+  if (d) out.push({ id: 'desc', label: 'Description sous le titre dans Google', value: decHTML(d[1]), orig: decHTML(d[1]), max: 160 });
+  return out;
+}
+function applySeo(src) {
+  const end = src.indexOf('</head>'); if (end < 0) return src;
+  let head = src.slice(0, end); const rest = src.slice(end);
+  S.seo.forEach((f) => {
+    if (f.value === f.orig) return;
+    if (f.id === 'title') {
+      head = head.replace(/<title>[\s\S]*?<\/title>/, () => '<title>' + encText(f.value) + '</title>');
+      head = head.replace(/(<meta property="og:title" content=")([^"]*)(")/, (m, a, b, c) => decHTML(b) === f.orig ? a + encAttr(f.value) + c : m);
+    } else {
+      head = head.replace(/(<meta name="description" content=")([^"]*)(")/, (m, a, b, c) => a + encAttr(f.value) + c);
+      head = head.replace(/(<meta property="og:description" content=")([^"]*)(")/, (m, a, b, c) => decHTML(b) === f.orig ? a + encAttr(f.value) + c : m);
+    }
+  });
+  return head + rest;
+}
+
+/* ================= ÉDITION VISUELLE ================= */
+const SKIP = new Set(['SCRIPT', 'STYLE', 'HELMET', 'DC-IMPORT', 'SC-FOR', 'SVG', 'SELECT', 'TEXTAREA', 'OPTION', 'NOSCRIPT', 'TEMPLATE', 'INPUT', 'IFRAME']);
+const BLOCK_SEL = 'div,section,article,header,footer,nav,main,aside,p,h1,h2,h3,h4,h5,h6,ul,ol,li,table,form,sc-for,sc-if,dc-import,input,select,textarea,figure,blockquote,dl,iframe';
+const EDITOR_CSS = `
+*,*::before,*::after{animation:none!important;transition:none!important}
+.particle,.rocket,.progress,.burst{display:none!important}
+.words{height:auto!important;overflow:visible!important;vertical-align:baseline!important}
+.words>span{transform:none!important}
+.build,.popin,.notif{opacity:1!important;transform:none!important}
+.draw{background-size:100% .16em!important}
+.sr-only{position:static!important;width:auto!important;height:auto!important;clip:auto!important;margin:0 0 10px!important;white-space:normal!important;display:block!important;overflow:visible!important;font-size:15px!important;line-height:1.4!important;font-family:Inter,sans-serif!important;font-weight:500!important;background:#FEF3C7!important;color:#78350F!important;padding:6px 10px!important;border-radius:8px!important;letter-spacing:0!important}
+.sr-only::before{content:"Texte lu par Google : ";font-weight:700}
+[data-lm-e]{cursor:text;border-radius:4px}
+[data-lm-e]:hover{outline:2px dashed #2F5BEA;outline-offset:3px}
+[data-lm-e]:focus{outline:2px solid #2F5BEA;outline-offset:3px;caret-color:#0F172A}
+[data-lm-e][data-lm-dirty]{outline:2px solid #16A34A;outline-offset:3px;background-color:rgba(220,252,231,.6)}
+.grad[data-lm-e]:focus{color:#0F172A!important;-webkit-text-fill-color:#0F172A}
+.lm-dyn{outline:2px dashed #F59E0B!important;outline-offset:2px;cursor:help}
+dc-import{display:block;margin:6px;padding:16px 20px;border:2px dashed #94A3B8;border-radius:12px;background:#F8FAFC;color:#475569;font:600 15px Inter,sans-serif}
+.callbar{display:flex!important;position:static!important;margin:16px!important}
+`;
+function buildVisual() {
+  S.vis = null;
+  const frame = $('#frame');
+  const doc = new DOMParser().parseFromString(S.source, 'text/html');
+  const root = doc.querySelector('x-dc');
+  if (!root || !/<x-dc(\s[^>]*)?>/.test(S.source) || S.source.indexOf('</x-dc>') < 0) {
+    frame.srcdoc = '<p style="font:16px sans-serif;padding:40px;color:#64748B">Cette page ne peut pas être modifiée visuellement. Utilisez l’onglet « Code ».</p>'; return;
+  }
+  const src = new Map(), links = new Map(); let n = 0, a = 0;
+  const hasText = (el) => [...el.childNodes].some((c) => c.nodeType === 3 && c.nodeValue.trim());
+  (function walk(el) {
+    for (const c of [...el.children]) {
+      const tag = c.tagName.toUpperCase();
+      if (SKIP.has(tag)) continue;
+      if (tag === 'A' && !(c.getAttribute('href') || '').includes('{{')) { c.setAttribute('data-lm-a', String(++a)); links.set(String(a), c); }
+      const attrsDyn = [...c.attributes].some((x) => x.value.includes('{{') && x.name !== 'style');
+      if (hasText(c) && !c.textContent.includes('{{') && !attrsDyn && !c.querySelector(BLOCK_SEL)) { c.setAttribute('data-lm-e', String(++n)); src.set(String(n), c); continue; }
+      walk(c);
+    }
+  })(root);
+  const headLinks = [...doc.head.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.outerHTML).join('');
+  const html = '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base href="' + esc(new URL('./', location.href).href) + '">' + headLinks + '<style>' + EDITOR_CSS + '</style></head><body>' + root.innerHTML + '</body></html>';
+  S.vis = { doc, root, src, links, orig: new Map(), linkEdits: new Map(), sel: null };
+  frame.onload = () => setupFrame();
+  frame.srcdoc = html;
+}
+function cleanHTML(el) {
+  const c = el.cloneNode(true);
+  c.querySelectorAll('[contenteditable]').forEach((x) => x.removeAttribute('contenteditable'));
+  c.querySelectorAll('[style=""]').forEach((x) => x.removeAttribute('style'));
+  const w = c.ownerDocument.createTreeWalker(c, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) { const t = w.currentNode; if (t.nodeValue.includes('\u00A0')) t.nodeValue = t.nodeValue.replace(/\u00A0(?= )|(?<= )\u00A0|^\u00A0|\u00A0$/g, ' ').replace(/ {2,}/g, ' '); }
+  return c.innerHTML;
+}
+function setupFrame() {
+  const fd = $('#frame').contentDocument; if (!fd || !S.vis) return;
+  const V = S.vis;
+  fd.querySelectorAll('*').forEach((x) => { [...x.attributes].forEach((at) => { if (/^on/i.test(at.name)) x.removeAttribute(at.name); }); });
+  // contenus dynamiques (listes)
+  fd.querySelectorAll('sc-for').forEach((f) => { [...f.children].forEach((ch) => { ch.classList.add('lm-dyn'); ch.title = 'Contenu de liste : modifiable dans l’onglet « Listes et prix »'; }); });
+  const tw = fd.createTreeWalker(fd.body, NodeFilter.SHOW_TEXT); const tn = [];
+  while (tw.nextNode()) if (tw.currentNode.nodeValue.includes('{{')) tn.push(tw.currentNode);
+  tn.forEach((t) => { t.nodeValue = t.nodeValue.replace(/\{\{[^}]*\}\}/g, '⋯'); });
+  fd.querySelectorAll('input,textarea').forEach((i) => { if ((i.getAttribute('value') || '').includes('{{')) i.removeAttribute('value'); });
+  fd.querySelectorAll('dc-import').forEach((d) => { const nm = d.getAttribute('name') || ''; d.textContent = nm === 'Header' ? 'En-tête du site — à modifier dans la page « En-tête »' : nm === 'Footer' ? 'Pied de page — à modifier dans la page « Pied de page »' : 'Bloc « ' + nm + ' » — à modifier dans sa propre page'; });
+  fd.querySelectorAll('[data-lm-e]').forEach((el) => {
+    el.setAttribute('contenteditable', 'true'); el.spellcheck = true;
+    el.querySelectorAll('svg').forEach((s) => s.setAttribute('contenteditable', 'false'));
+    V.orig.set(el.getAttribute('data-lm-e'), cleanHTML(el));
+  });
+  fd.addEventListener('click', (e) => {
+    const a = e.target.closest('a,button[type=submit],input[type=submit]'); if (a) e.preventDefault();
+    select(e.target);
+  }, true);
+  fd.addEventListener('submit', (e) => e.preventDefault(), true);
+  fd.addEventListener('focusin', (e) => select(e.target));
+  fd.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.closest && e.target.closest('[data-lm-e]')) { e.preventDefault(); if (e.shiftKey) fd.execCommand('insertLineBreak'); else e.target.closest('[data-lm-e]').blur(); }
+  });
+  fd.addEventListener('paste', (e) => {
+    if (!e.target.closest || !e.target.closest('[data-lm-e]')) return;
+    e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData('text/plain').replace(/\s*\n\s*/g, ' ');
+    fd.execCommand('insertText', false, t);
+  });
+  fd.addEventListener('drop', (e) => e.preventDefault(), true);
+  fd.addEventListener('input', (e) => { const el = e.target.closest && e.target.closest('[data-lm-e]'); if (el) markDirtyEl(el); updatePreview(); refreshStatus(); });
+  $('#selBox').hidden = true;
+}
+function markDirtyEl(el) { const id = el.getAttribute('data-lm-e'); if (cleanHTML(el) !== S.vis.orig.get(id)) el.setAttribute('data-lm-dirty', ''); else el.removeAttribute('data-lm-dirty'); }
+function select(target) {
+  if (!S.vis || !target || !target.closest) return;
+  const el = target.closest('[data-lm-e]'); const a = target.closest('[data-lm-a]');
+  if (!el && !a) return;
+  S.vis.sel = { el, a };
+  const tag = (el || a).tagName;
+  $('#selType').textContent = a ? 'Bouton / lien' : /^H[1-6]$/.test(tag) ? 'Titre' : tag === 'P' ? 'Paragraphe' : tag === 'BUTTON' ? 'Bouton' : (el && el.classList.contains('sr-only')) ? 'Texte pour Google' : 'Texte';
+  $('#linkBox').hidden = !a;
+  if (a) { const id = a.getAttribute('data-lm-a'); $('#hrefInput').value = S.vis.linkEdits.has(id) ? S.vis.linkEdits.get(id) : a.getAttribute('href') || ''; }
+  $('#revertOne').hidden = !el;
+  $('#selBox').hidden = false; updatePreview();
+}
+function updatePreview() { const s = S.vis && S.vis.sel; if (!s) return; $('#selPreview').textContent = ((s.el || s.a).textContent || '').trim().slice(0, 200) || '(vide)'; }
+function visualDirty() {
+  if (!S.vis) return false;
+  if (S.vis.linkEdits.size) return true;
+  const fd = $('#frame').contentDocument; return !!(fd && fd.querySelector('[data-lm-dirty]'));
+}
+function materializeVisual(src) {
+  const V = S.vis; if (!V) return src;
+  const fd = $('#frame').contentDocument; let changed = false;
+  if (fd) fd.querySelectorAll('[data-lm-e]').forEach((el) => {
+    const id = el.getAttribute('data-lm-e'); const c = cleanHTML(el);
+    if (V.orig.has(id) && c !== V.orig.get(id)) { V.src.get(id).innerHTML = c; changed = true; }
+  });
+  V.linkEdits.forEach((href, id) => { const a = V.links.get(id); if (a && a.getAttribute('href') !== href) { a.setAttribute('href', href); changed = true; } });
+  if (!changed) return src;
+  const clone = V.root.cloneNode(true);
+  clone.querySelectorAll('[data-lm-e],[data-lm-a]').forEach((x) => { x.removeAttribute('data-lm-e'); x.removeAttribute('data-lm-a'); });
+  const om = /<x-dc(\s[^>]*)?>/.exec(src); const close = src.lastIndexOf('</x-dc>');
+  if (!om || close < 0) return src;
+  return src.slice(0, om.index + om[0].length) + clone.innerHTML + src.slice(close);
+}
+
+/* ================= MATÉRIALISATION ================= */
+function fieldsDirty() { return S.fields.some((f) => f.value !== f.orig); }
+function seoDirty() { return S.seo.some((f) => f.value !== f.orig); }
+function materializeAll() {
+  if (S.tab === 'code') { const v = $('#code').value; if (v !== S.source) { S.source = v; rebuild(); } return; }
+  let src = S.source;
+  // 1) chaînes du script (fin du fichier, positions d'origine)
+  [...S.fields].filter((f) => f.value !== f.orig).sort((x, y) => y.s - x.s).forEach((f) => {
+    const rep = f.num ? String(Number(String(f.value).replace(',', '.')) || 0) : jsEncode(f.value, f.q);
+    src = src.slice(0, f.s) + rep + src.slice(f.e);
+  });
+  // 2) textes visuels (milieu du fichier)
+  src = materializeVisual(src);
+  // 3) référencement (début du fichier)
+  src = applySeo(src);
+  if (src !== S.source) { S.source = src; rebuild(); }
+}
+function rebuild() {
+  S.fields = scanFields(S.source); S.seo = scanSeo(S.source);
+  buildVisual(); renderLists(); renderSeo();
+  if (S.tab === 'code') $('#code').value = S.source;
+  refreshStatus();
+}
+function hasChanges() {
+  if (S.tab === 'code' && $('#code').value !== S.source) return true;
+  return S.source !== S.original || visualDirty() || fieldsDirty() || seoDirty();
+}
+function refreshStatus() {
+  const st = $('#status'), d = hasChanges();
+  st.className = 'status ' + (d ? 'dirty' : 'clean');
+  $('#statusTxt').textContent = d ? 'Modifications non publiées' : 'À jour';
+  $('#publishBtn').disabled = !d || S.busy; $('#discardBtn').disabled = !d || S.busy;
+}
+
+/* ================= ONGLET LISTES ================= */
+function renderLists() {
+  const body = $('#listsBody');
+  if (!S.fields.length) { body.innerHTML = '<div class="group empty">Aucune liste ni prix sur cette page. Les textes se modifient dans l’onglet « Textes de la page ».</div>'; return; }
+  const groups = new Map();
+  S.fields.forEach((f, i) => { if (!groups.has(f.group)) groups.set(f.group, []); groups.get(f.group).push(i); });
+  let h = '';
+  const sim = (g) => /simulateur/.test(ARR_LABEL[g] || '') ? 1 : 0;
+  [...groups.entries()].sort((x, y) => sim(x[0]) - sim(y[0])).forEach(([g, idxs]) => {
+    h += '<div class="group"><h3>' + esc(ARR_LABEL[g] || g) + '</h3>';
+    if (/simulateur/.test(ARR_LABEL[g] || '')) h += '<p class="hint">Ces valeurs servent au calculateur de prix de la page.</p>';
+    let lastItem = -1;
+    idxs.forEach((i) => {
+      const f = S.fields[i];
+      if (f.item !== lastItem) { if (lastItem !== -1) h += '</div>'; h += '<div class="item">' + (f.item ? '<div class="item-title">' + esc(ITEM_LABEL[g] || 'Élément') + ' ' + f.item + '</div>' : ''); lastItem = f.item; }
+      const lbl = f.key === '' ? (f.sublist ? (ARR_LABEL[f.sublist] || f.sublist) : 'Ligne') : (KEY_LABEL[f.key] || f.key);
+      const id = 'f' + i; const long = String(f.value).length > 70;
+      h += '<div class="field' + (f.value !== f.orig ? ' changed' : '') + '"><label for="' + id + '">' + esc(lbl) + (KEY_LABEL[f.key] || f.key === '' ? '' : '<span class="k">' + esc(f.key) + '</span>') + '</label>' +
+        (f.num ? '<input type="number" step="any" id="' + id + '" data-f="' + i + '" value="' + esc(f.value) + '">' :
+          long ? '<textarea id="' + id + '" data-f="' + i + '" rows="' + Math.min(5, Math.ceil(String(f.value).length / 80)) + '">' + esc(f.value) + '</textarea>' :
+            '<input type="text" id="' + id + '" data-f="' + i + '" value="' + esc(f.value) + '">') + '</div>';
+    });
+    if (lastItem !== -1) h += '</div>';
+    h += '</div>';
+  });
+  body.innerHTML = h;
+}
+$('#listsBody').addEventListener('input', (e) => {
+  const i = e.target.getAttribute('data-f'); if (i === null) return;
+  const f = S.fields[+i]; f.value = e.target.value;
+  e.target.closest('.field').classList.toggle('changed', f.value !== f.orig); refreshStatus();
+});
+
+/* ================= ONGLET GOOGLE ================= */
+function renderSeo() {
+  const b = $('#seoBody');
+  if (!S.seo.length) { b.innerHTML = '<div class="group empty">Pas de réglages Google pour cet élément (il fait partie d’autres pages).</div>'; return; }
+  b.innerHTML = '<div class="group"><h3>Apparence dans Google</h3><p class="hint">Les aperçus de partage (Facebook, WhatsApp…) sont mis à jour en même temps.</p>' +
+    S.seo.map((f, i) => '<div class="field' + (f.value !== f.orig ? ' changed' : '') + '" style="margin-top:14px"><label for="s' + i + '">' + esc(f.label) + '</label>' +
+      (f.id === 'desc' ? '<textarea id="s' + i + '" data-s="' + i + '" rows="3">' + esc(f.value) + '</textarea>' : '<input type="text" id="s' + i + '" data-s="' + i + '" value="' + esc(f.value) + '">') +
+      '<div class="hint" data-c="' + i + '">' + f.value.length + ' / ' + f.max + ' caractères conseillés</div></div>').join('') +
+    '<div style="margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:14px"><div class="hint">Aperçu</div><div id="gT" style="color:#1A0DAB;font-size:19px;margin-top:4px"></div><div style="color:#006621;font-size:13px">' + esc(CFG.site + (S.page.file === 'Main.dc.html' ? '' : S.page.file)) + '</div><div id="gD" style="font-size:14px;color:#4D5156"></div></div></div>';
+  seoPreview();
+}
+function seoPreview() { const t = S.seo.find((f) => f.id === 'title'), d = S.seo.find((f) => f.id === 'desc'); if ($('#gT')) $('#gT').textContent = t ? t.value : ''; if ($('#gD')) $('#gD').textContent = d ? d.value : ''; }
+$('#seoBody').addEventListener('input', (e) => {
+  const i = e.target.getAttribute('data-s'); if (i === null) return;
+  const f = S.seo[+i]; f.value = e.target.value.replace(/\n/g, ' ');
+  e.target.closest('.field').classList.toggle('changed', f.value !== f.orig);
+  const c = $('[data-c="' + i + '"]'); c.textContent = f.value.length + ' / ' + f.max + ' caractères conseillés'; c.style.color = f.value.length > f.max ? '#E8590C' : '';
+  seoPreview(); refreshStatus();
+});
+
+/* ================= ONGLET HISTORIQUE ================= */
+async function loadHistory() {
+  const ul = $('#histList'); ul.innerHTML = '<li class="hint">Chargement…</li>';
+  try {
+    const list = await gh(REPO() + '/commits?path=' + encodeURIComponent(S.page.file) + '&sha=' + CFG.branch + '&per_page=15');
+    ul.innerHTML = list.map((c, i) => {
+      const d = new Date(c.commit.author.date).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
+      return '<li><div><div class="msg">' + esc(c.commit.message.split('\n')[0]) + '</div><div class="hint">' + esc(d) + (i === 0 ? ' · version en ligne' : '') + '</div></div>' + (i === 0 ? '' : '<button class="btn small" type="button" data-sha="' + esc(c.sha) + '" data-d="' + esc(d) + '">Charger</button>') + '</li>';
+    }).join('') || '<li class="hint">Aucune version trouvée.</li>';
+  } catch (e) { ul.innerHTML = '<li class="err">' + esc(e.message) + '</li>'; }
+}
+$('#histList').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-sha]'); if (!b) return;
+  if (hasChanges()) { const ok = await modal('Remplacer vos modifications ?', '<p>Vos modifications non publiées seront perdues.</p>', [{ label: 'Annuler', value: false }, { label: 'Charger quand même', value: true, primary: true }]); if (!ok) return; }
+  try {
+    const f = await getFile(S.page.file, b.getAttribute('data-sha'));
+    S.source = f.text; rebuild(); setTab('visual');
+    toast('Version du ' + b.getAttribute('data-d') + ' chargée. Cliquez sur « Publier » pour la remettre en ligne.');
+  } catch (err) { toast(err.message, true); }
+});
+
+/* ================= ONGLETS ================= */
+function setTab(t) {
+  if (t === S.tab) return;
+  materializeAll();
+  S.tab = t;
+  document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
+  $('#vVisual').hidden = t !== 'visual'; $('#side').hidden = t !== 'visual';
+  $('#vLists').hidden = t !== 'lists'; $('#vSeo').hidden = t !== 'seo'; $('#vHistory').hidden = t !== 'history'; $('#vCode').hidden = t !== 'code';
+  $('#vCode').style.display = t === 'code' ? 'flex' : '';
+  if (t === 'code') $('#code').value = S.source;
+  if (t === 'history') loadHistory();
+  refreshStatus();
+}
+document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+$('#code').addEventListener('input', refreshStatus);
+
+/* ================= PANNEAU LIEN ================= */
+$('#hrefInput').addEventListener('input', (e) => applyHref(e.target.value.trim()));
+$('#hrefPick').addEventListener('change', (e) => { if (!e.target.value) return; $('#hrefInput').value = e.target.value; applyHref(e.target.value); e.target.value = ''; });
+function applyHref(v) {
+  const s = S.vis && S.vis.sel; if (!s || !s.a) return;
+  const id = s.a.getAttribute('data-lm-a'); const orig = S.vis.links.get(id).getAttribute('href') || '';
+  if (v === orig) S.vis.linkEdits.delete(id); else S.vis.linkEdits.set(id, v);
+  s.a.setAttribute('href', v); refreshStatus();
+}
+$('#revertOne').addEventListener('click', () => {
+  const s = S.vis && S.vis.sel; if (!s || !s.el) return;
+  s.el.innerHTML = S.vis.orig.get(s.el.getAttribute('data-lm-e'));
+  s.el.querySelectorAll('svg').forEach((x) => x.setAttribute('contenteditable', 'false'));
+  markDirtyEl(s.el); updatePreview(); refreshStatus();
+});
+$('#devDesktop').addEventListener('click', () => $('#frame').classList.remove('mobile'));
+$('#devMobile').addEventListener('click', () => $('#frame').classList.add('mobile'));
+
+/* ================= CHARGEMENT / PUBLICATION ================= */
+async function openPage(file) {
+  const p = pageOf(file) || PAGES[0];
+  S.busy = true; refreshStatus(); $('#statusTxt').textContent = 'Chargement…';
+  try {
+    const f = await getFile(p.file);
+    S.page = p; S.sha = f.sha; S.original = f.text; S.source = f.text;
+    $('#pagePick').value = p.file; $('#viewLive').href = CFG.site + (p.file === 'Main.dc.html' ? '' : p.file);
+    try { history.replaceState(null, '', '#' + p.file); } catch (e) {}
+    rebuild();
+    if (S.tab === 'history') loadHistory();
+  } catch (e) { toast(e.message, true); if (e.status === 401) logout(); }
+  S.busy = false; refreshStatus();
+}
+async function publish() {
+  materializeAll();
+  if (S.source === S.original) { refreshStatus(); toast('Aucune modification à publier.'); return; }
+  const msg = await modal('Publier les modifications', '<p class="hint" style="margin:0 0 12px">Le site sera mis à jour en 1 à 2 minutes.</p><label for="cmsg">Ce que vous avez changé (facultatif)</label><input id="cmsg" type="text" placeholder="ex. : nouveaux prix">', [{ label: 'Annuler', value: null }, { label: 'Publier', value: 'input', primary: true }]);
+  if (msg === null) return;
+  S.busy = true; refreshStatus(); const btn = $('#publishBtn'); btn.innerHTML = '<span class="spin"></span> Publication…';
+  try {
+    const ref = await gh(REPO() + '/git/ref/heads/' + CFG.branch); const head = ref.object.sha;
+    const cur = await gh(REPO() + '/contents/' + encPath(S.page.file) + '?ref=' + head);
+    if (cur.sha !== S.sha) {
+      const ok = await modal('Page modifiée entre-temps', '<p>Cette page a été modifiée ailleurs depuis que vous l’avez ouverte. Publier quand même remplacera cette autre version.</p>', [{ label: 'Annuler', value: false }, { label: 'Publier quand même', value: true, primary: true }]);
+      if (!ok) throw Object.assign(new Error('Publication annulée.'), { soft: true });
+    }
+    const commit = await gh(REPO() + '/git/commits/' + head);
+    const paths = [S.page.file].concat(S.page.mirrors || []);
+    const tree = await gh(REPO() + '/git/trees', { method: 'POST', body: { base_tree: commit.tree.sha, tree: paths.map((p) => ({ path: p, mode: '100644', type: 'blob', content: S.source })) } });
+    const message = 'Admin : ' + S.page.label + (msg && msg.trim() ? ' – ' + msg.trim() : '');
+    const nc = await gh(REPO() + '/git/commits', { method: 'POST', body: { message, tree: tree.sha, parents: [head] } });
+    await gh(REPO() + '/git/refs/heads/' + CFG.branch, { method: 'PATCH', body: { sha: nc.sha } });
+    const after = await gh(REPO() + '/contents/' + encPath(S.page.file) + '?ref=' + nc.sha);
+    S.sha = after.sha; S.original = S.source; rebuild();
+    toast('Publié ! Le site sera à jour dans 1 à 2 minutes.');
+  } catch (e) { toast(e.message, !e.soft); }
+  S.busy = false; btn.textContent = 'Publier'; refreshStatus();
+}
+$('#publishBtn').addEventListener('click', publish);
+$('#discardBtn').addEventListener('click', async () => {
+  const ok = await modal('Annuler les modifications ?', '<p>Toutes les modifications non publiées de cette page seront perdues.</p>', [{ label: 'Non', value: false }, { label: 'Oui, tout annuler', value: true, primary: true }]);
+  if (!ok) return; S.source = S.original; if (S.tab === 'code') $('#code').value = S.original; rebuild();
+});
+$('#pagePick').addEventListener('change', async (e) => {
+  const v = e.target.value;
+  if (hasChanges()) {
+    const ok = await modal('Changer de page ?', '<p>Vos modifications non publiées sur « ' + esc(S.page.label) + ' » seront perdues.</p>', [{ label: 'Rester ici', value: false }, { label: 'Changer quand même', value: true, primary: true }]);
+    if (!ok) { e.target.value = S.page.file; return; }
+  }
+  openPage(v);
+});
+window.addEventListener('beforeunload', (e) => { if (S.page && hasChanges()) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ================= CONNEXION ================= */
+function fillPicks() {
+  let h = '', g = '';
+  PAGES.forEach((p) => { if (p.g !== g) { if (g) h += '</optgroup>'; h += '<optgroup label="' + esc(p.g) + '">'; g = p.g; } h += '<option value="' + esc(p.file) + '">' + esc(p.label) + '</option>'; });
+  $('#pagePick').innerHTML = h + '</optgroup>';
+  $('#hrefPick').innerHTML = '<option value="">— ou choisir une page du site —</option>' + PAGES.filter((p) => !/Header|Footer/.test(p.file)).map((p) => '<option value="' + esc(p.file) + '">' + esc(p.label) + '</option>').join('');
+}
+async function enter(t, remember) {
+  token = t;
+  const repo = await gh(REPO());
+  if (!repo.permissions || !repo.permissions.push) throw new Error('Ce jeton peut lire le site mais pas le modifier. Mettez « Contents » sur « Read and write ».');
+  if (remember !== undefined) saveToken(t, remember);
+  $('#login').hidden = true; $('#app').hidden = false;
+  fillPicks();
+  const hash = decodeURIComponent(location.hash.slice(1));
+  openPage(pageOf(hash) ? hash : PAGES[0].file);
+}
+function logout() { clearToken(); token = ''; location.hash = ''; location.reload(); }
+$('#logoutBtn').addEventListener('click', async () => {
+  if (hasChanges()) { const ok = await modal('Se déconnecter ?', '<p>Vos modifications non publiées seront perdues.</p>', [{ label: 'Annuler', value: false }, { label: 'Se déconnecter', value: true, primary: true }]); if (!ok) return; }
+  S.page = null; logout();
+});
+$('#loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); const t = $('#token').value.trim(); if (!t) return;
+  $('#loginErr').textContent = ''; const b = $('#loginBtn'); b.disabled = true; b.textContent = 'Vérification…';
+  try { await enter(t, $('#remember').checked); } catch (err) { $('#loginErr').textContent = err.message; token = ''; }
+  b.disabled = false; b.textContent = 'Se connecter';
+});
+const saved = getToken();
+if (saved) enter(saved).catch((err) => { clearToken(); token = ''; $('#loginErr').textContent = err.message; });
+})();
+</script>
+</body>
+</html>
