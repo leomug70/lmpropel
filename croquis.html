@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Croquis de site – LM Propel</title>
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Patrick+Hand&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un carnet de croquis qu'on remplit avec le client, rapide et lisible
+   IDEA: un téléphone (ou un écran) posé sur une feuille, qu'on remplit de blocs dessinés
+   PICTURE: le cadre du téléphone au centre, avec le croquis du site dedans
+   COLOUR and TYPE: papier blanc, trait gris crayon, bleu LM Propel pour la sélection ; Patrick Hand pour les annotations, Inter pour l'outil
+   LAYOUT: blocs à gauche, cadre au centre, réglages du bloc à droite ; sur téléphone, blocs en bas */
+:root{--blue:#2F5BEA;--ink:#0F172A;--txt:#334155;--mut:#64748B;--line:#E2E8F0;--pen:#475569;--bg:#F1F5F9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 Inter,system-ui,sans-serif}
+button,input,select,textarea{font:inherit}
+.btn{border:1.5px solid #CBD5E1;background:#fff;color:var(--ink);border-radius:10px;padding:8px 12px;font-weight:600;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.btn.p{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.sm{min-height:34px;padding:5px 10px;font-size:13px}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.top h1{font:700 18px 'Space Grotesk',sans-serif;color:var(--ink);margin:0 6px 0 0}
+.top input{border:1.5px solid #CBD5E1;border-radius:10px;padding:8px 10px;font-size:16px;width:200px}
+.sp{flex:1}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 14px 0;max-width:1500px;margin:0 auto}
+.tab{border:1.5px solid #CBD5E1;background:#fff;border-radius:10px 10px 0 0;padding:7px 12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.tab[aria-selected=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr) 260px;gap:16px;padding:14px;max-width:1500px;margin:0 auto;align-items:start}
+.pal,.side{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;position:sticky;top:70px}
+.pal h2,.side h2{font:700 14px 'Space Grotesk',sans-serif;color:var(--ink);margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px dashed #94A3B8;background:#fff;border-radius:9px;padding:6px 9px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+.stage{display:flex;flex-direction:column;align-items:center;gap:10px}
+.views{display:flex;gap:6px}
+.frame{background:#fff;border:3px solid var(--ink);border-radius:34px;padding:14px 10px 18px;width:375px;max-width:100%;box-shadow:0 20px 40px rgba(15,23,42,.15);transition:width .25s}
+.frame.desk{width:900px;border-radius:14px;padding:10px}
+.frame .notch{width:90px;height:6px;border-radius:9px;background:var(--ink);margin:0 auto 10px}
+.frame.desk .notch{width:100%;height:auto;background:none;display:flex;gap:6px;margin:0 0 8px}
+.frame.desk .notch::before{content:'';width:10px;height:10px;border-radius:50%;background:#F87171;box-shadow:16px 0 #FBBF24,32px 0 #34D399}
+.page{min-height:420px;display:flex;flex-direction:column;gap:8px}
+.empty{border:2px dashed #CBD5E1;border-radius:12px;padding:40px 16px;text-align:center;color:var(--mut);font:20px 'Patrick Hand',cursive}
+.blk{position:relative;border:2px solid var(--pen);border-radius:10px;padding:22px 10px 10px;cursor:pointer;background:#fff}
+.blk:hover{border-color:#64748B}
+.blk.sel{border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,91,234,.25)}
+.lab{position:absolute;top:-1px;left:8px;transform:translateY(-50%);background:#fff;padding:0 6px;font:19px/1 'Patrick Hand',cursive;color:var(--blue)}
+.note{font:17px/1.2 'Patrick Hand',cursive;color:#C2410C;margin-top:6px}
+.img{background:#F8FAFC linear-gradient(to top right,transparent calc(50% - 1px),#CBD5E1,transparent calc(50% + 1px)),linear-gradient(to bottom right,transparent calc(50% - 1px),#CBD5E1,transparent calc(50% + 1px));border:1.5px solid #94A3B8;border-radius:6px}
+.ln{height:7px;border-radius:4px;background:#CBD5E1;margin:5px 0}
+.ln.t{height:12px;background:#94A3B8;width:70%}
+.pill{display:inline-block;border:2px solid var(--pen);border-radius:999px;padding:4px 16px;font:17px 'Patrick Hand',cursive;color:var(--ink);margin-top:6px}
+.pill.f{background:var(--pen);color:#fff}
+.g{display:grid;gap:8px}
+.card{border:1.5px solid #CBD5E1;border-radius:8px;padding:6px}
+.hd{display:flex;justify-content:space-between;align-items:center}
+.logo{width:56px;height:26px;border:1.5px solid #94A3B8;border-radius:6px;font:15px 'Patrick Hand',cursive;display:flex;align-items:center;justify-content:center;color:var(--pen)}
+.burg{font:22px 'Patrick Hand',cursive;color:var(--pen)}
+.menu{display:flex;gap:10px;font:16px 'Patrick Hand',cursive;color:var(--pen)}
+.ft{background:var(--pen);border-color:var(--pen)}
+.ft .ln{background:#94A3B8}
+.star{color:#F59E0B;letter-spacing:2px}
+.inp{border:1.5px solid #94A3B8;border-radius:6px;height:26px;margin:6px 0}
+.play{display:flex;align-items:center;justify-content:center;height:150px}
+.play span{width:0;height:0;border-left:26px solid var(--pen);border-top:16px solid transparent;border-bottom:16px solid transparent}
+.side .row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.side label{display:block;font-size:12px;font-weight:600;color:var(--ink);margin:10px 0 4px}
+.side input,.side select,.side textarea{width:100%;border:1.5px solid #CBD5E1;border-radius:9px;padding:7px 9px;font-size:16px}
+.side textarea{min-height:70px}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.hint{font-size:12px;color:var(--mut)}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;justify-content:space-between;gap:6px;align-items:center;padding:6px 0;border-top:1px solid #F1F5F9;font-size:13px}
+.ov{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.ov .box{background:#fff;border-radius:16px;padding:18px;max-width:420px;width:100%}
+.ov input{width:100%;border:1.5px solid #CBD5E1;border-radius:9px;padding:9px;font-size:16px;margin:8px 0 12px}
+@media(max-width:1100px){.app{grid-template-columns:200px minmax(0,1fr)}.side{grid-column:1/-1;position:static}}
+@media(max-width:700px){.app{grid-template-columns:1fr;padding:10px 8px 150px}.pal{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:20;border-radius:14px 14px 0 0;padding:10px}.pal h2,.pal .hint,.pal .tpl{display:none}.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.chip{white-space:nowrap;flex:none;min-height:40px}.top input{width:100%}.frame{border-width:2px}}
+@media print{
+  @page{size:A4;margin:10mm}
+  body{background:#fff}.top,.tabs,.pal,.side,.views{display:none!important}
+  .app{display:block;padding:0}.stage{display:block}
+  .frame{display:none}
+  #printArea{display:block!important}
+  .pp{break-after:page;display:flex;gap:20px;align-items:flex-start}.pp:last-child{break-after:auto}
+  .pp .frame{display:block;box-shadow:none;zoom:.62;flex:none;width:375px}
+  .pp>div:last-child{flex:1}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pp h3{font:700 20px 'Space Grotesk',sans-serif;margin:0 0 6px}
+}
+#printArea{display:none}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Croquis de site</h1>
+  <input id="proj" type="text" placeholder="Nom du client" aria-label="Nom du client">
+  <span class="sp"></span>
+  <button class="btn" type="button" id="bNew">Nouveau</button>
+  <button class="btn" type="button" id="bOpen">Mes croquis</button>
+  <button class="btn" type="button" id="bPng">Image PNG</button>
+  <button class="btn p" type="button" id="bPrint">Imprimer / PDF</button>
+</div>
+<div class="tabs" id="tabs" role="tablist"></div>
+<div class="app">
+  <div class="pal">
+    <h2>Ajouter un bloc</h2>
+    <div class="chips" id="chips"></div>
+    <p class="hint">Touche un bloc pour l'ajouter sous le bloc sélectionné.</p>
+    <h2 class="tpl" style="margin-top:14px">Partir d'un modèle</h2>
+    <div class="chips tpl" id="tpls"></div>
+  </div>
+  <div class="stage">
+    <div class="views"><button class="btn sm" type="button" id="vMob">Téléphone</button><button class="btn sm" type="button" id="vDesk">Ordinateur</button></div>
+    <div class="frame" id="frame"><div class="notch"></div><div class="page" id="page"></div></div>
+  </div>
+  <div class="side" id="side"></div>
+</div>
+<div id="printArea"></div>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const uid = () => Math.random().toString(36).slice(2, 9);
+const L = (n) => Array.from({ length: n }, (_, i) => `<div class="ln" style="width:${[92, 78, 85, 60][i % 4]}%"></div>`).join('');
+
+const TYPES = {
+  header: { n: 'En-tête', r: (b, d) => `<div class="hd"><div class="logo">logo</div>${d ? '<div class="menu"><span>Accueil</span><span>Boutique</span><span>Contact</span></div>' : '<div class="burg">☰</div>'}</div>` },
+  hero: { n: 'Grande image + titre', r: (b) => `<div class="img" style="height:${H(b, 140)}px"></div><div class="ln t" style="margin-top:8px"></div>${L(2)}<span class="pill f">${esc(b.btn || 'Bouton')}</span>` },
+  banner: { n: 'Bandeau promo', r: (b) => `<div style="text-align:center;font:19px 'Patrick Hand',cursive;color:var(--ink)">${esc(b.btn || '-20 % ce week-end')}</div>` },
+  text: { n: 'Texte', r: (b) => `<div class="ln t"></div>${L(4)}` },
+  button: { n: 'Bouton', r: (b) => `<div style="text-align:center"><span class="pill f">${esc(b.btn || 'Appeler')}</span></div>` },
+  grid: { n: 'Produits / cartes', r: (b, d) => grid(b, d, () => `<div class="card"><div class="img" style="height:70px"></div><div class="ln"></div><div class="ln" style="width:50%"></div></div>`) },
+  gallery: { n: 'Galerie photos', r: (b, d) => grid(b, d, () => `<div class="img" style="height:80px"></div>`) },
+  price: { n: 'Tarifs', r: (b, d) => grid({ ...b, cols: b.cols || 3 }, d, () => `<div class="card" style="text-align:center"><div class="ln t" style="margin:4px auto"></div><div style="font:22px 'Patrick Hand',cursive">00 €</div>${L(2)}</div>`, 1) },
+  reviews: { n: 'Avis clients', r: (b, d) => grid({ ...b, cols: b.cols || 2 }, d, () => `<div class="card"><div class="star">★★★★★</div>${L(2)}</div>`, 1) },
+  insta: { n: 'Instagram', r: (b, d) => `<div style="font:17px 'Patrick Hand',cursive;color:var(--pen)">${esc(b.btn || '@compte')}</div>` + grid({ cols: 3 }, d, () => `<div class="img" style="height:60px"></div>`, 2) },
+  video: { n: 'Vidéo', r: () => `<div class="img play"><span></span></div>` },
+  calendar: { n: 'Agenda / matchs', r: () => [1, 2, 3].map(() => `<div class="hd card" style="margin:4px 0"><span style="font:17px 'Patrick Hand',cursive">sam. 00/00</span><div style="flex:1;margin:0 10px">${L(1)}</div></div>`).join('') },
+  form: { n: 'Formulaire', r: (b) => `<div class="inp"></div><div class="inp"></div><div class="inp" style="height:50px"></div><span class="pill f">${esc(b.btn || 'Envoyer')}</span>` },
+  booking: { n: 'Réservation', r: (b) => `<div class="g" style="grid-template-columns:repeat(4,1fr)">${['lun', 'mar', 'mer', 'jeu'].map((j) => `<div class="card" style="text-align:center;font:16px 'Patrick Hand',cursive">${j}</div>`).join('')}</div><div class="g" style="grid-template-columns:repeat(3,1fr);margin-top:6px">${['9h', '10h', '11h'].map((h) => `<span class="pill" style="text-align:center">${h}</span>`).join('')}</div>` },
+  faq: { n: 'Questions fréquentes', r: () => [1, 2, 3].map(() => `<div class="hd card" style="margin:4px 0"><div style="flex:1">${L(1)}</div><span style="font:20px 'Patrick Hand',cursive;margin-left:8px">+</span></div>`).join('') },
+  info: { n: 'Infos pratiques', r: (b, d) => `<div class="g" style="grid-template-columns:${d ? '1fr 1fr' : '1fr'}"><div><div style="font:17px 'Patrick Hand',cursive">Adresse · Horaires · Tél.</div>${L(3)}</div><div class="img" style="height:110px"></div></div>` },
+  map: { n: 'Carte', r: (b) => `<div class="img" style="height:${H(b, 120)}px;display:flex;align-items:center;justify-content:center;font:26px 'Patrick Hand'">📍</div>` },
+  cta: { n: 'Appel à l\'action', r: (b) => `<div style="text-align:center"><div class="ln t" style="margin:4px auto"></div><span class="pill f">${esc(b.btn || 'Demander un devis')}</span></div>` },
+  footer: { n: 'Pied de page', cls: 'ft', r: () => `${L(3)}` }
+};
+function H(b, base) { return { s: base * 0.7, m: base, l: base * 1.5 }[b.h || 'm']; }
+function grid(b, desk, cell, rows) { const c = desk ? (b.cols || 3) : Math.min(b.cols || 2, 2); const n = c * (rows || 2); return `<div class="g" style="grid-template-columns:repeat(${c},1fr)">${Array.from({ length: n }, cell).join('')}</div>`; }
+
+const TPL = {
+  'Commerce': ['header', 'hero', 'text', 'gallery', 'reviews', 'info', 'button', 'footer'],
+  'Club / asso': ['header', 'hero', 'calendar', 'grid', 'gallery', 'form', 'footer'],
+  'Boutique': ['header', 'banner', 'hero', 'grid', 'insta', 'reviews', 'faq', 'footer'],
+  'Réservation': ['header', 'hero', 'price', 'booking', 'reviews', 'map', 'footer']
+};
+
+let D, cur = 0, sel = null, desk = false;
+function blank(name) { return { id: uid(), client: name || '', pages: [{ name: 'Accueil', blocks: [], notes: '' }] }; }
+function block(t) { return { id: uid(), type: t, label: TYPES[t].n, note: '', btn: '', cols: 0, h: 'm' }; }
+function save() { D.updated = new Date().toISOString(); const all = ls.get('lmp_croquis', {}); all[D.id] = D; ls.set('lmp_croquis', all); ls.set('lmp_croquis_cur', D.id); }
+
+function renderBlocks(p, d, interactive) {
+  if (!p.blocks.length) return interactive ? '<div class="empty">Touche un bloc à gauche<br>(ou en bas sur téléphone)<br>pour commencer le croquis.</div>' : '';
+  return p.blocks.map((b) => { const T = TYPES[b.type]; return `<div class="blk ${T.cls || ''} ${interactive && sel === b.id ? 'sel' : ''}" data-id="${b.id}"><span class="lab">${esc(b.label)}</span>${T.r(b, d)}${b.note ? `<div class="note">→ ${esc(b.note)}</div>` : ''}</div>`; }).join('');
+}
+function render() {
+  $('proj').value = D.client;
+  $('tabs').innerHTML = D.pages.map((p, i) => `<button class="tab" role="tab" aria-selected="${i === cur}" data-tab="${i}">${esc(p.name)}</button>`).join('') + '<button class="tab" type="button" id="addPage">+ Page</button>';
+  const p = D.pages[cur];
+  $('frame').classList.toggle('desk', desk);
+  $('page').innerHTML = renderBlocks(p, desk, true);
+  const b = p.blocks.find((x) => x.id === sel);
+  $('side').innerHTML = b ? `<h2>Bloc sélectionné</h2>
+    <label for="fLab">Nom du bloc</label><input id="fLab" value="${esc(b.label)}">
+    <label for="fBtn">Texte du bouton / accroche</label><input id="fBtn" value="${esc(b.btn)}" placeholder="facultatif">
+    <div class="row"><div><label for="fCols">Colonnes</label><select id="fCols">${[0, 1, 2, 3, 4].map((c) => `<option value="${c}" ${b.cols === c ? 'selected' : ''}>${c || 'auto'}</option>`).join('')}</select></div>
+    <div><label for="fH">Taille</label><select id="fH">${[['s', 'Petite'], ['m', 'Moyenne'], ['l', 'Grande']].map(([v, t]) => `<option value="${v}" ${b.h === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
+    <label for="fNote">Annotation (ce que veut le client)</label><input id="fNote" value="${esc(b.note)}" placeholder="ex. mettre la Jordan 4 en avant">
+    <div class="tools"><button class="btn sm" data-act="up" type="button">↑ Monter</button><button class="btn sm" data-act="down" type="button">↓ Descendre</button><button class="btn sm" data-act="dup" type="button">Dupliquer</button><button class="btn sm" data-act="del" type="button">Supprimer</button></div>`
+    : `<h2>Page « ${esc(p.name)} »</h2><label for="fPage">Nom de la page</label><input id="fPage" value="${esc(p.name)}">
+    <label for="fNotes">Notes de la page</label><textarea id="fNotes" placeholder="Idées, contenus à fournir, questions…">${esc(p.notes)}</textarea>
+    <div class="tools">${D.pages.length > 1 ? '<button class="btn sm" data-act="delPage" type="button">Supprimer la page</button>' : ''}</div>
+    <p class="hint">Touche un bloc dans le croquis pour le modifier, le déplacer ou le supprimer.</p>
+    <p class="hint">Résumé : ${D.pages.length} page(s), ${D.pages.reduce((s, x) => s + x.blocks.length, 0)} bloc(s).</p>`;
+  save();
+}
+$('chips').innerHTML = Object.entries(TYPES).map(([k, t]) => `<button class="chip" type="button" data-add="${k}">${esc(t.n)}</button>`).join('');
+$('tpls').innerHTML = Object.keys(TPL).map((k) => `<button class="chip" type="button" data-tpl="${esc(k)}">${esc(k)}</button>`).join('');
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-add],[data-tpl],[data-tab],#addPage,.blk,[data-act]'); if (!t) return;
+  const p = D.pages[cur];
+  if (t.dataset.add) { const nb = block(t.dataset.add); const i = p.blocks.findIndex((x) => x.id === sel); p.blocks.splice(i < 0 ? p.blocks.length : i + 1, 0, nb); sel = nb.id; render(); const el = document.querySelector(`[data-id="${nb.id}"]`); if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+  if (t.dataset.tpl) { ask('Remplacer cette page par le modèle « ' + t.dataset.tpl + ' » ?', null, () => { p.blocks = TPL[t.dataset.tpl].map(block); sel = null; render(); }); return; }
+  if (t.dataset.tab) { cur = +t.dataset.tab; sel = null; render(); return; }
+  if (t.id === 'addPage') { ask('Nom de la nouvelle page', 'Boutique', (v) => { D.pages.push({ name: v || 'Page', blocks: [{ ...block('header') }, { ...block('footer') }], notes: '' }); cur = D.pages.length - 1; sel = null; render(); }); return; }
+  if (t.classList.contains('blk')) { sel = sel === t.dataset.id ? null : t.dataset.id; render(); return; }
+  const a = t.dataset.act; const i = p.blocks.findIndex((x) => x.id === sel);
+  if (a === 'up' && i > 0) [p.blocks[i - 1], p.blocks[i]] = [p.blocks[i], p.blocks[i - 1]];
+  if (a === 'down' && i >= 0 && i < p.blocks.length - 1) [p.blocks[i + 1], p.blocks[i]] = [p.blocks[i], p.blocks[i + 1]];
+  if (a === 'dup' && i >= 0) { const c = { ...p.blocks[i], id: uid() }; p.blocks.splice(i + 1, 0, c); sel = c.id; }
+  if (a === 'del' && i >= 0) { p.blocks.splice(i, 1); sel = null; }
+  if (a === 'delPage') { ask('Supprimer la page « ' + p.name + ' » ?', null, () => { D.pages.splice(cur, 1); cur = 0; sel = null; render(); }); return; }
+  render();
+});
+document.addEventListener('input', (e) => {
+  const p = D.pages[cur]; const b = p.blocks.find((x) => x.id === sel); const id = e.target.id;
+  if (id === 'proj') { D.client = e.target.value; save(); return; }
+  if (id === 'fPage') { p.name = e.target.value; document.querySelector(`[data-tab="${cur}"]`).textContent = p.name || 'Page'; save(); return; }
+  if (id === 'fNotes') { p.notes = e.target.value; save(); return; }
+  if (!b) return;
+  if (id === 'fLab') b.label = e.target.value; if (id === 'fBtn') b.btn = e.target.value; if (id === 'fNote') b.note = e.target.value;
+  if (id === 'fCols') b.cols = +e.target.value; if (id === 'fH') b.h = e.target.value;
+  const el = document.querySelector(`.blk[data-id="${b.id}"]`); if (el) { const T = TYPES[b.type]; el.innerHTML = `<span class="lab">${esc(b.label)}</span>${T.r(b, desk)}${b.note ? `<div class="note">→ ${esc(b.note)}</div>` : ''}`; }
+  save();
+});
+document.addEventListener('change', (e) => { if (e.target.id === 'fCols' || e.target.id === 'fH') render(); });
+
+function ask(q, def, ok) {
+  const o = document.createElement('div'); o.className = 'ov';
+  o.innerHTML = `<div class="box" role="dialog" aria-modal="true"><strong>${esc(q)}</strong>${def !== null ? `<input value="${esc(def)}">` : '<div style="height:12px"></div>'}<div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="button" data-x="0">Annuler</button><button class="btn p" type="button" data-x="1">OK</button></div></div>`;
+  o.addEventListener('click', (e) => { const x = e.target.dataset.x; if (x === undefined) return; const v = o.querySelector('input') ? o.querySelector('input').value.trim() : ''; o.remove(); if (x === '1') ok(v); });
+  document.body.appendChild(o); const inp = o.querySelector('input'); if (inp) { inp.focus(); inp.select(); inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') o.querySelector('[data-x="1"]').click(); }); }
+}
+function openList() {
+  const all = ls.get('lmp_croquis', {}); const ks = Object.values(all).sort((a, b) => (b.updated || '').localeCompare(a.updated || ''));
+  const o = document.createElement('div'); o.className = 'ov';
+  o.innerHTML = `<div class="box"><strong>Mes croquis</strong><ul class="list" style="margin-top:8px">${ks.map((d) => `<li><span>${esc(d.client || 'Sans nom')} · ${d.pages.length} p.</span><span><button class="btn sm" type="button" data-o="${d.id}">Ouvrir</button> <button class="btn sm" type="button" data-d="${d.id}">Suppr.</button></span></li>`).join('') || '<li class="hint">Aucun croquis.</li>'}</ul><div style="text-align:right;margin-top:10px"><button class="btn" type="button" data-c="1">Fermer</button></div></div>`;
+  o.addEventListener('click', (e) => { const t = e.target.dataset; if (t.o) { D = all[t.o]; cur = 0; sel = null; o.remove(); render(); } if (t.d) { if (e.target.textContent !== 'Sûr ?') { e.target.textContent = 'Sûr ?'; return; } delete all[t.d]; ls.set('lmp_croquis', all); o.remove(); openList(); } if (t.c) o.remove(); });
+  document.body.appendChild(o);
+}
+function printAll() {
+  $('printArea').innerHTML = D.pages.map((p) => `<div class="pp"><div class="frame"><div class="notch"></div><div class="page">${renderBlocks(p, false, false)}</div></div><div><h3>${esc(D.client || 'Croquis')} – ${esc(p.name)}</h3><p style="white-space:pre-wrap;font:18px 'Patrick Hand',cursive">${esc(p.notes)}</p><p class="hint">Croquis LM Propel · ${new Date().toLocaleDateString('fr-FR')}</p></div></div>`).join('');
+  const old = document.title; document.title = 'Croquis – ' + (D.client || 'site'); window.print(); document.title = old;
+}
+let libP = null;
+function lib() { return libP || (libP = new Promise((res, rej) => { if (window.html2canvas) return res(); const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; s.onload = res; s.onerror = () => { libP = null; rej(new Error('outil image non chargé')); }; document.head.appendChild(s); })); }
+async function png() {
+  const b = $('bPng'); b.textContent = 'Création…';
+  try {
+    await lib(); const keep = sel; sel = null; render();
+    const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:hidden;background:#F1F5F9;z-index:99999';
+    const f = $('frame').cloneNode(true); f.removeAttribute('id'); f.style.cssText = 'position:absolute;left:20px;top:20px;margin:0';
+    ov.appendChild(f); document.body.appendChild(ov); const y = window.scrollY; window.scrollTo(0, 0);
+    try { const c = await window.html2canvas(f, { scale: 2, backgroundColor: '#F1F5F9', scrollX: 0, scrollY: 0, logging: false });
+      const blob = await new Promise((r) => c.toBlob(r, 'image/png')); const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = ('Croquis - ' + (D.client || 'site') + ' - ' + D.pages[cur].name).replace(/[\\/:*?"<>|]/g, '-') + '.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+    } finally { ov.remove(); window.scrollTo(0, y); sel = keep; render(); }
+    b.textContent = 'Image PNG';
+  } catch (e) { b.textContent = 'Échec – réessayer'; }
+}
+$('bNew').addEventListener('click', () => ask('Nom du client', '', (v) => { D = blank(v); cur = 0; sel = null; render(); }));
+$('bOpen').addEventListener('click', openList);
+$('bPrint').addEventListener('click', printAll);
+$('bPng').addEventListener('click', png);
+$('vMob').addEventListener('click', () => { desk = false; render(); });
+$('vDesk').addEventListener('click', () => { desk = true; render(); });
+
+const all = ls.get('lmp_croquis', {}); const cid = ls.get('lmp_croquis_cur', null);
+D = (cid && all[cid]) || blank('');
+render();
+}
+</script>
+</body>
+</html>
