@@ -269,16 +269,24 @@ function save() {
 }
 const FOLDER_ID = '1GEG8z0NRiq_YV4mtAzVKAIcRY35b7CDm';
 function cfg() { const c = ls.get('lmp_drive', {}); if (!c.key) { c.key = Array.from(crypto.getRandomValues(new Uint8Array(18)), (b) => b.toString(16).padStart(2, '0')).join(''); ls.set('lmp_drive', c); } return { url: c.url || '', auto: c.auto !== false, key: c.key }; }
-function scriptCode() { const k = cfg().key; return `// LM Propel – réception des devis en PDF dans Google Drive
+function scriptCode() { return `// LM Propel – réception des devis en PDF dans Google Drive
+// Aucune clé à recopier : au premier envoi, le script mémorise la clé du générateur
+// et refuse ensuite toute autre clé. Pour réinitialiser : Paramètres du projet > Propriétés du script > supprimer KEY.
 const FOLDER_ID = '${FOLDER_ID}'; // dossier LM PROPEL / 05 – Devis
-const KEY = '${k}'; // clé secrète, identique à celle du générateur
 
 function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
-    if (d.key !== KEY) return out({ ok: false, error: 'Clé invalide' });
+    const props = PropertiesService.getScriptProperties();
+    let key = props.getProperty('KEY');
+    if (!key) {
+      if (!d.key || String(d.key).length < 16) return out({ ok: false, error: 'Clé manquante' });
+      props.setProperty('KEY', String(d.key));
+      key = String(d.key);
+    }
+    if (d.key !== key) return out({ ok: false, error: 'Clé invalide' });
     const folder = DriveApp.getFolderById(FOLDER_ID);
-    const name = String(d.name || 'Devis').replace(/[\\/:*?"<>|]/g, '-').slice(0, 120) + '.pdf';
+    const name = String(d.name || 'Devis').replace(/[\\\\/:*?"<>|]/g, '-').slice(0, 120) + '.pdf';
     const old = folder.getFilesByName(name);
     while (old.hasNext()) old.next().setTrashed(true); // l'ancienne version part à la corbeille
     const file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(d.pdf), 'application/pdf', name));
