@@ -270,21 +270,30 @@ function save() {
 const FOLDER_ID = '1GEG8z0NRiq_YV4mtAzVKAIcRY35b7CDm';
 function cfg() { const c = ls.get('lmp_drive', {}); if (!c.key) { c.key = Array.from(crypto.getRandomValues(new Uint8Array(18)), (b) => b.toString(16).padStart(2, '0')).join(''); ls.set('lmp_drive', c); } return { url: c.url || '', auto: c.auto !== false, key: c.key }; }
 function scriptCode() { return `// LM Propel – réception des devis en PDF dans Google Drive
-// Aucune clé à recopier : au premier envoi, le script mémorise la clé du générateur
-// et refuse ensuite toute autre clé. Pour réinitialiser : Paramètres du projet > Propriétés du script > supprimer KEY.
+// Aucune clé à recopier. Le premier navigateur est accepté automatiquement.
+// Pour ajouter un autre navigateur ou appareil : lance la fonction autoriserNouvelAppareil
+// (menu en haut > Exécuter), puis clique sur « Tester l'envoi » dans le générateur de ce navigateur
+// dans les 10 minutes.
 const FOLDER_ID = '${FOLDER_ID}'; // dossier LM PROPEL / 05 – Devis
+
+function autoriserNouvelAppareil() {
+  PropertiesService.getScriptProperties().setProperty('PAIR_UNTIL', String(Date.now() + 10 * 60 * 1000));
+  Logger.log('Ajout d\\'appareil ouvert pendant 10 minutes.');
+}
 
 function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
     const props = PropertiesService.getScriptProperties();
-    let key = props.getProperty('KEY');
-    if (!key) {
-      if (!d.key || String(d.key).length < 16) return out({ ok: false, error: 'Clé manquante' });
-      props.setProperty('KEY', String(d.key));
-      key = String(d.key);
+    const keys = JSON.parse(props.getProperty('KEYS') || '[]');
+    const legacy = props.getProperty('KEY');
+    if (legacy && keys.indexOf(legacy) < 0) { keys.push(legacy); props.setProperty('KEYS', JSON.stringify(keys)); props.deleteProperty('KEY'); }
+    const k = String(d.key || '');
+    if (keys.indexOf(k) < 0) {
+      const open = keys.length === 0 || Number(props.getProperty('PAIR_UNTIL') || 0) > Date.now();
+      if (!open || k.length < 16) return out({ ok: false, error: 'Navigateur non autorisé : lance autoriserNouvelAppareil dans Apps Script, puis réessaie dans les 10 minutes' });
+      keys.push(k); props.setProperty('KEYS', JSON.stringify(keys)); props.deleteProperty('PAIR_UNTIL');
     }
-    if (d.key !== key) return out({ ok: false, error: 'Clé invalide' });
     const folder = DriveApp.getFolderById(FOLDER_ID);
     const name = String(d.name || 'Devis').replace(/[\\\\/:*?"<>|]/g, '-').slice(0, 120) + '.pdf';
     const old = folder.getFilesByName(name);
