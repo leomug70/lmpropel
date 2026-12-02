@@ -143,6 +143,7 @@ tr.tot td{font-weight:700;color:var(--ink);border-bottom:0;font-size:13.5px}
   <details id="dDrive"><summary>Envoi vers Google Drive</summary>
     <p class="hint" style="margin-top:0">Une fois réglé, chaque devis enregistré arrive en PDF dans le dossier « LM PROPEL / 05 – Devis » de ton Drive.</p>
     <label for="gUrl">Adresse du script Google (finit par /exec)</label><input type="text" id="gUrl" placeholder="https://script.google.com/macros/s/…/exec">
+    <label for="gKey">Clé secrète (la même sur tous tes appareils)</label><input type="text" id="gKey" autocomplete="off" spellcheck="false">
     <label class="chk" style="font-weight:500"><input type="checkbox" id="gAuto" checked> Envoyer automatiquement à chaque enregistrement</label>
     <label for="gCode">Code du script (à coller dans Google Apps Script)</label>
     <textarea class="code" id="gCode" readonly></textarea>
@@ -335,9 +336,9 @@ const pr = ls.get('lmp_presta', null); if (pr) PFIELDS.forEach((k) => { if (pr[k
 if (!$('pSiret').value || !$('pAddr').value) $('dPresta').open = true;
 const dr = ls.get('lmp_draft', null); if (dr && dr.num) { fill(dr); render(); } else newDevis();
 hist();
-{ const c = cfg(); $('gUrl').value = c.url; $('gAuto').checked = c.auto; $('gCode').value = scriptCode(); if (!c.url) $('dDrive').open = true; }
-const saveCfg = () => { const c = ls.get('lmp_drive', {}); c.url = $('gUrl').value.trim(); c.auto = $('gAuto').checked; ls.set('lmp_drive', c); };
-$('gUrl').addEventListener('change', saveCfg); $('gAuto').addEventListener('change', saveCfg);
+{ const c = cfg(); $('gUrl').value = c.url; $('gKey').value = c.key; $('gAuto').checked = c.auto; $('gCode').value = scriptCode(); if (!c.url) $('dDrive').open = true; }
+const saveCfg = () => { const c = ls.get('lmp_drive', {}); c.url = $('gUrl').value.trim(); c.auto = $('gAuto').checked; const k = $('gKey').value.trim(); if (/^[0-9a-f]{16,}$/i.test(k)) c.key = k; ls.set('lmp_drive', c); $('gCode').value = scriptCode(); };
+$('gUrl').addEventListener('change', saveCfg); $('gKey').addEventListener('change', saveCfg); $('gAuto').addEventListener('change', saveCfg);
 $('bCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('gCode').value); $('bCopy').textContent = 'Code copié ✓'; } catch (e) { $('gCode').select(); $('bCopy').textContent = 'Sélectionné : Ctrl+C'; } setTimeout(() => { $('bCopy').textContent = 'Copier le code'; }, 2500); });
 $('bTest').addEventListener('click', () => { saveCfg(); toDrive(); });
 }
