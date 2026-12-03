@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cockpit LM Propel</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: outil de travail sobre, dense mais calme, comme un poste de pilotage.
+IDEA: un cockpit de nuit — une seule couleur d'accent, des voyants d'état.
+PICTURE: l'anneau d'avancement et la carte « prochaine action » en tête.
+COLOUR and TYPE: graphite profond, accent violet, voyants vert/ambre/rouge ; Inter.
+LAYOUT: barre latérale d'icônes à gauche, contenu en cartes identiques à droite.
+*/
+:root{color-scheme:dark;--bg:#0f1115;--panel:#161920;--panel2:#1c2029;--line:#262b36;--ink:#e7e9ee;--muted:#9097a8;--dim:#646b7c;
+--acc:#8b7cf6;--acc2:#a99cff;--accbg:rgba(139,124,246,.14);--ok:#34d399;--okbg:rgba(52,211,153,.13);--warn:#fbbf24;--warnbg:rgba(251,191,36,.13);
+--bad:#f87171;--badbg:rgba(248,113,113,.13);--info:#60a5fa;--infobg:rgba(96,165,250,.13);--r:14px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--acc2)}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;border-right:1px solid var(--line);background:#12141a;padding:18px 12px;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+.logo{display:flex;align-items:center;gap:10px;padding:4px 8px 16px;font-weight:800;letter-spacing:-.01em}
+.logo b{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--acc);color:#fff;font-size:14px}
+.logo small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.nav{display:flex;align-items:center;gap:10px;border:0;background:transparent;color:var(--muted);padding:9px 10px;border-radius:10px;cursor:pointer;font-weight:550;font-size:14px;text-align:left;width:100%}
+.nav:hover{background:var(--panel2);color:var(--ink)}
+.nav.on{background:var(--accbg);color:var(--ink)}
+.nav.on svg{color:var(--acc2)}
+.nav .badge{margin-left:auto;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0 7px;line-height:18px}
+.side .foot{margin-top:auto;padding:12px 8px 0;font-size:12px;color:var(--dim)}
+.main{padding:22px clamp(14px,3vw,32px) 40px;display:flex;flex-direction:column;gap:18px;max-width:1240px;width:100%}
+.top{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.top .t{flex:1 1 280px}
+.top h1{margin:0;font-size:26px;letter-spacing:-.02em;line-height:1.2}
+.top p{margin:2px 0 0;color:var(--muted)}
+.ringbox{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 16px 10px 10px}
+.ringbox svg{width:62px;height:62px}
+.ringbox b{font-size:20px;display:block}
+.ringbox span{font-size:12.5px;color:var(--muted)}
+.panel{display:flex;flex-direction:column;gap:16px}
+.panel[hidden]{display:none}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.chatgrid{grid-template-columns:minmax(0,1fr) 260px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.ch{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:15px;font-weight:700}
+.ch svg{color:var(--acc2)}
+.ch .sp{flex:1}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.kpi .l{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);font-weight:550}
+.kpi .l .ic{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--panel2);color:var(--acc2)}
+.kpi .v{font-size:clamp(22px,2.6vw,28px);font-weight:750;margin-top:8px;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.02em}
+.kpi .s{font-size:12.5px;color:var(--dim);margin-top:2px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel2);padding:8px 13px;border-radius:10px;cursor:pointer;font-weight:600;font-size:14px;min-height:38px}
+.btn:hover{border-color:#353b48;background:#222734}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri:hover{background:#7a69f0}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--bad)}
+.btn.sm{padding:5px 10px;font-size:13px;min-height:32px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.nav:focus-visible,.chip:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.next{background:linear-gradient(135deg,rgba(139,124,246,.16),rgba(139,124,246,.04));border-color:rgba(139,124,246,.35)}
+.next .lab{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--acc2);text-transform:uppercase;letter-spacing:.06em}
+.next .big{font-size:20px;font-weight:750;margin:6px 0 2px;letter-spacing:-.01em}
+.next .tip{display:flex;gap:8px;margin-top:8px;font-size:13.5px;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mt{margin-top:12px}
+.alert{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;font-size:13.5px;border:1px solid transparent}
+.alert svg{margin-top:1px}
+.a-bad{background:var(--badbg);color:#fecaca}.a-bad svg{color:var(--bad)}
+.a-warn{background:var(--warnbg);color:#fde68a}.a-warn svg{color:var(--warn)}
+.a-info{background:var(--infobg);color:#bfdbfe}.a-info svg{color:var(--info)}
+.a-ok{background:var(--okbg);color:#a7f3d0}.a-ok svg{color:var(--ok)}
+.alert.click{cursor:pointer}.alert.click:hover{border-color:var(--line)}
+.list{display:flex;flex-direction:column;gap:8px}
+.twrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--dim);font-size:12px;font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--panel2)}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap;background:var(--panel2);color:var(--muted)}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-info{background:var(--infobg);color:var(--info)}.p-acc{background:var(--accbg);color:var(--acc2)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}
+.empty{color:var(--muted);padding:18px;border:1px dashed var(--line);border-radius:12px;text-align:center;font-size:14px}
+.track{height:8px;border-radius:4px;background:var(--panel2);overflow:hidden}
+.fill{height:100%;border-radius:4px;width:0;background:var(--acc)}
+.barrow{display:grid;grid-template-columns:minmax(0,40%) 1fr 48px;gap:12px;align-items:center;font-size:14px;margin-bottom:10px}
+.barrow .lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.barrow .n{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.step{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--panel2);cursor:pointer}
+.step:hover{background:#232835}
+.step .k{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--bg);font-size:12.5px;font-weight:700;color:var(--muted);flex:none}
+.step .x{flex:1}
+.vrow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--panel2)}
+.vrow select{border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:var(--bg)}
+.vrow .tn{display:flex;align-items:center;gap:10px;font-weight:650}
+.vrow .tn small{display:block;font-weight:500;color:var(--muted);font-size:12.5px}
+@media (max-width:640px){.vrow{grid-template-columns:1fr 1fr}.vrow .tn{grid-column:1/-1}}
+/* avatars */
+.av{position:relative;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;flex:none}
+.av svg{width:15px;height:15px;stroke-width:2}
+.av.big{width:42px;height:42px;box-shadow:0 0 0 3px var(--panel),0 0 0 4px currentColor}
+.av.big svg{width:21px;height:21px}
+.who-big .av.big::after{content:"";position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:var(--ok);border:2px solid var(--panel)}
+.msg .time{display:block;margin-top:6px;font-size:11.5px;opacity:.55;text-align:right}
+.msg.u{background:linear-gradient(135deg,#8b7cf6,#6d5ce8)!important;box-shadow:0 6px 18px rgba(109,92,232,.25)}
+.msg.a{box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.typing{display:inline-flex;gap:4px;align-items:center;height:18px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--fc,var(--acc2));opacity:.4}
+@media (prefers-reduced-motion: no-preference){.typing i{animation:bob 1s ease-in-out infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}}
+@keyframes bob{0%,100%{transform:translateY(0);opacity:.35}50%{transform:translateY(-4px);opacity:1}}
+.chip:hover{border-color:var(--acc);color:var(--ink);background:var(--accbg)}
+.msgs::-webkit-scrollbar{width:10px}.msgs::-webkit-scrollbar-thumb{background:#2a2f3b;border-radius:10px;border:3px solid #12151b}
+.chathead{display:flex;align-items:center;gap:12px;padding:16px 18px 12px;background:linear-gradient(180deg,rgba(139,124,246,.10),transparent)}
+.chathead .sp{flex:1}
+.who-big{display:flex;align-items:center;gap:12px}
+.who-big .wn{font-size:17px;font-weight:750}
+.who-big .wf{font-size:13px;color:var(--muted)}
+.agent{border-top:3px solid var(--fc);transition:transform .2s ease,box-shadow .2s ease}
+.agent:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.agent .an{font-size:17px;font-weight:750}
+.agent .af{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);font-weight:550}
+.agent .af svg{width:15px;height:15px}
+.agent .fam{align-self:flex-start;font-size:11.5px;font-weight:650;color:var(--fc);border:1px solid var(--fc);border-radius:999px;padding:1px 8px;opacity:.85}
+.main::before{content:"";position:fixed;inset:-20vh -10vw auto auto;width:60vw;height:50vh;background:radial-gradient(closest-side,rgba(139,124,246,.10),transparent);pointer-events:none;z-index:-1}
+/* chat */
+.chat{display:flex;flex-direction:column;height:max(640px,calc(100vh - 90px));padding:0;overflow:hidden}
+.chat .ch{padding:14px 18px 0;margin-bottom:10px}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:0 18px 10px;border-bottom:1px solid var(--line)}
+.tools select{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:13.5px}
+.toggle{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;color:var(--muted);cursor:pointer;user-select:none;border:1px solid var(--line);border-radius:9px;padding:5px 10px;background:var(--panel2)}
+.toggle.on{color:var(--ink);border-color:var(--acc);background:var(--accbg)}
+.toggle.on svg{color:var(--acc2)}
+.msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:18px;padding:20px 22px;background:#12151b}
+.msg{max-width:92%;padding:13px 17px;border-radius:16px;font-size:16.5px;line-height:1.65;overflow-wrap:anywhere}
+.msg.u{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-right-radius:5px;white-space:pre-wrap;font-weight:500}
+.msg.a{align-self:flex-start;background:#20242e;color:#f2f4f8;border:1px solid #2e3442;border-left:3px solid var(--fc,var(--acc));border-bottom-left-radius:5px}
+.msg.a b{color:#fff}
+.msg.a ul{margin:6px 0;padding-left:22px}
+.msg.a li{margin:3px 0}
+.msg .who{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--fc,var(--acc2));font-weight:700;margin-bottom:6px}
+.msg .acts{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ok);display:flex;flex-direction:column;gap:2px}
+.msg.sys{align-self:stretch;max-width:none;background:transparent;color:var(--muted);font-size:14px;text-align:center;padding:30px 10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:10px 18px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer;color:var(--muted);font-weight:550}
+.chip:hover{color:var(--ink);border-color:#3a4050}
+.chip svg{width:15px;height:15px}
+.composer{display:flex;gap:8px;align-items:flex-end;padding:12px 18px 16px}
+.composer textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:12px;padding:13px 15px;min-height:56px;max-height:240px;background:var(--bg);font-size:16.5px;line-height:1.5}
+.composer textarea:focus{border-color:var(--acc)}
+.composer .ibtn{width:56px;height:56px}
+.ibtn{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;display:grid;place-items:center;flex:none}
+.ibtn:hover{border-color:#3a4050}
+.ibtn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.ibtn.rec{background:var(--bad);border-color:var(--bad);color:#fff}
+.ibtn:disabled{opacity:.45;cursor:default}
+.status{padding:0 18px 12px;font-size:12.5px;color:var(--muted);min-height:18px;display:flex;align-items:center;gap:8px}
+.wave{display:inline-flex;gap:3px;align-items:center;height:14px}
+.wave i{width:3px;height:100%;background:var(--bad);border-radius:2px}
+.cursor::after{content:"";display:inline-block;width:7px;height:15px;margin-left:2px;vertical-align:-2px;background:var(--acc2);border-radius:1px}
+/* agents */
+.agent{display:flex;flex-direction:column;gap:10px}
+.agent .h{display:flex;align-items:center;gap:10px;font-weight:700}
+.agent .ic{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--accbg);color:var(--acc2)}
+.agent .d{font-size:13.5px;color:var(--muted);flex:1}
+.lim{display:flex;gap:6px;font-size:12px;color:var(--warn)}
+.lim svg{width:15px;height:15px}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(5,6,10,.65);display:flex;align-items:flex-start;justify-content:center;padding:48px 12px;z-index:50;overflow-y:auto}
+.ov[hidden]{display:none}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(560px,100%);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.modal h3{margin:0 0 14px;font-size:17px}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.field label{font-size:13px;font-weight:600;color:var(--muted)}
+.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--bg);font-size:15px}
+.field textarea{min-height:90px;resize:vertical}
+.mrow{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px;align-items:center}
+.mrow .sp{flex:1}
+/* agenda */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;font-size:13px}
+.cal .hd{font-weight:600;color:var(--dim);text-align:center;font-size:12px;padding-bottom:4px}
+.cal .d{min-height:56px;border:1px solid var(--line);border-radius:8px;padding:5px;background:var(--panel2)}
+.cal .d.out{opacity:.3}
+.cal .d.today{border-color:var(--acc)}
+.cal .d.has{cursor:pointer}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin:1px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:10px}
+.day{font-size:12.5px;font-weight:700;color:var(--muted);margin:12px 0 6px;text-transform:uppercase;letter-spacing:.04em}
+.ev{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:10px;background:var(--panel2);font-size:14px;cursor:pointer}
+.gauge{height:10px;border-radius:5px;background:var(--panel2);overflow:hidden;margin:10px 0 6px}
+.big{font-size:26px;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}
+.res{background:var(--panel2);border-radius:12px;padding:12px 14px;font-size:14.5px}
+.res b{font-size:19px}
+.banner{padding:10px 14px;border-radius:12px;background:var(--badbg);color:#fecaca;font-size:14px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#232836;border:1px solid var(--line);color:var(--ink);padding:10px 16px;border-radius:12px;font-size:14px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast[hidden]{display:none}
+.mem{display:flex;gap:10px;padding:11px 13px;border-radius:10px;background:var(--panel2);font-size:14px;cursor:pointer}
+details.bib{background:var(--panel2);border-radius:12px;padding:12px 14px}
+details.bib summary{cursor:pointer;font-weight:650;display:flex;gap:10px;align-items:center}
+details.bib pre{white-space:pre-wrap;font-family:inherit;margin:10px 0 0;font-size:14px;color:var(--muted)}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes blink{50%{opacity:0}}
+@keyframes wv{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+@media (prefers-reduced-motion: no-preference){
+ .fill{transition:width .9s cubic-bezier(.2,.8,.2,1)}
+ .panel.enter>*{animation:up .35s cubic-bezier(.2,.8,.2,1) both}
+ .panel.enter>*:nth-child(2){animation-delay:.05s}.panel.enter>*:nth-child(3){animation-delay:.1s}.panel.enter>*:nth-child(4){animation-delay:.15s}
+ .msg.new{animation:up .25s ease both}
+ .cursor::after{animation:blink 1s steps(1) infinite}
+ .wave i{animation:wv .9s ease-in-out infinite}.wave i:nth-child(2){animation-delay:.15s}.wave i:nth-child(3){animation-delay:.3s}.wave i:nth-child(4){animation-delay:.45s}
+}
+@media (max-width:1000px){.chatgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){
+ .layout{grid-template-columns:minmax(0,1fr)}
+ .side{position:sticky;top:0;height:auto;flex-direction:row;overflow-x:auto;padding:8px;z-index:10;border-right:0;border-bottom:1px solid var(--line)}
+ .logo,.side .foot{display:none}
+ .nav{width:auto;flex:none;padding:8px 10px}
+ .nav span.lbl{display:none}
+ .nav.on span.lbl{display:inline}
+ .msg{max-width:92%}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="side" id="side">
+    <div class="logo"><b>LM</b><div>LM Propel<small>Cockpit</small></div></div>
+    <button class="nav on" data-tab="assistant"><i data-i="sparkles"></i><span class="lbl">Assistant</span></button>
+    <button class="nav" data-tab="accueil"><i data-i="home"></i><span class="lbl">Vue d'ensemble</span></button>
+    <button class="nav" data-tab="route"><i data-i="map"></i><span class="lbl">Feuille de route</span></button>
+    <button class="nav" data-tab="prospects"><i data-i="target"></i><span class="lbl">Prospects</span><span class="badge" id="badgeRel" hidden></span></button>
+    <button class="nav" data-tab="agenda"><i data-i="calendar"></i><span class="lbl">Agenda</span></button>
+    <button class="nav" data-tab="clients"><i data-i="briefcase"></i><span class="lbl">Clients et projets</span></button>
+    <button class="nav" data-tab="finances"><i data-i="wallet"></i><span class="lbl">Finances</span></button>
+    <button class="nav" data-tab="agents"><i data-i="bot"></i><span class="lbl">Agents</span></button>
+    <button class="nav" data-tab="biblio"><i data-i="book"></i><span class="lbl">Bibliothèque</span></button>
+    <button class="nav" data-tab="memoire"><i data-i="layers"></i><span class="lbl">Mémoire</span></button>
+    <button class="nav" data-tab="reglages"><i data-i="sliders"></i><span class="lbl">Réglages</span></button>
+    <div class="foot"><button class="btn sm ghost" id="installBtn" hidden><i data-i="monitor"></i>Installer l'application</button><div style="margin-top:8px;display:flex;gap:7px;align-items:center"><span id="iaDot" style="width:9px;height:9px;border-radius:50%;background:var(--dim);flex:none"></span><span id="iaFoot">IA gratuites…</span></div><div style="margin-top:4px">0 jeton Claude · données sur cet appareil</div></div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <div class="t"><h1 id="hello">Bonjour Léo</h1><p id="heroLine">Chargement de tes données…</p></div>
+      <div class="ringbox"><svg id="ring" viewBox="0 0 64 64" role="img" aria-label="Avancement"></svg><div><b id="ringPct">0 %</b><span>de la feuille de route</span></div></div>
+    </header>
+    <div class="card" id="bienvenue" hidden style="border-color:var(--acc)"><div class="ch"><i data-i="info"></i>Première ouverture sur cet appareil</div>
+      <div class="small muted" style="margin-bottom:10px">1. Importe ta sauvegarde (le fichier « donnees-cockpit.json » ou un export). 2. Va dans Réglages pour ajouter tes clés d'IA gratuites.</div>
+      <div class="row"><label class="btn pri" style="cursor:pointer"><i data-i="refresh"></i>Importer ma sauvegarde<input type="file" id="dataImport2" accept=".json,application/json" hidden></label><a class="btn" href="#reglages">Ajouter mes clés</a></div></div>
+    <div class="banner" id="dbBanner" hidden>Impossible d'accéder aux données. Le stockage du navigateur est bloqué : ouvre le cockpit avec Chrome ou Edge, hors navigation privée.</div>
+
+    <!-- ASSISTANT -->
+    <section class="panel enter" id="p-assistant">
+      <div class="card next" id="nextCard"></div>
+      <div class="grid chatgrid">
+        <div class="card chat">
+          <div class="chathead"><div class="who-big" id="chatWho"></div><span class="sp"></span><button class="btn sm ghost" id="clearChat"><i data-i="x"></i>Effacer</button></div>
+          <div class="tools">
+            <select id="agentPick" aria-label="Avec qui parler"></select>
+            <button class="toggle" id="convoToggle" type="button" aria-pressed="false" hidden title="Envoie quand tu t'arrêtes de parler et relance le micro après la réponse"><i data-i="repeat"></i>Conversation continue</button>
+            <button class="toggle" id="ttsToggle" type="button" aria-pressed="false"><i data-i="volume"></i>Lire aussi les réponses écrites</button>
+          </div>
+          <div class="chips" id="chips"></div>
+          <div class="msgs" id="msgs" aria-live="polite"></div>
+          <div class="composer">
+            <button class="ibtn" id="micBtn" title="Parler" aria-label="Parler" hidden><i data-i="mic"></i></button>
+            <textarea id="input" rows="1" placeholder="Raconte ce que tu as fait, pose une question…"></textarea>
+            <button class="ibtn pri" id="sendBtn" title="Envoyer" aria-label="Envoyer"><i data-i="send"></i></button>
+          </div>
+          <div class="status" id="status"></div>
+        </div>
+        <div class="card"><div class="ch"><i data-i="bell"></i>Alertes</div><div class="list" id="alerts"></div></div>
+      </div>
+    </section>
+
+    <!-- ACCUEIL -->
+    <section class="panel" id="p-accueil" hidden>
+      <div class="kpis" id="kpis"></div>
+      <div class="grid g2">
+        <div class="card"><div class="ch"><i data-i="target"></i>Prochaines étapes</div><div id="nextSteps" class="list"></div></div>
+        <div class="card"><div class="ch"><i data-i="trend"></i>Objectif du mois</div><div id="goalBox"></div></div>
+      </div>
+      <div class="grid g2">
+        <div class="card"><div class="ch"><i data-i="map"></i>Avancement par phase</div><div id="phaseBars"></div></div>
+        <div class="card"><div class="ch"><i data-i="users"></i>Prospects par statut</div><div id="pipeBars"></div></div>
+      </div>
+    </section>
+
+    <!-- ROUTE -->
+    <section class="panel" id="p-route" hidden>
+      <div class="card"><div class="ch"><i data-i="map"></i>Avancement par phase</div><div id="phaseBars2"></div></div>
+      <div class="card"><div class="ch"><i data-i="check"></i>Toutes les étapes<span class="sp"></span><button class="btn sm pri" data-add="etapes"><i data-i="plus"></i>Ajouter</button></div><div id="t-etapes"></div></div>
+    </section>
+
+    <!-- PROSPECTS -->
+    <section class="panel" id="p-prospects" hidden>
+      <div class="kpis" id="pkpis"></div>
+      <div class="card"><div class="ch"><i data-i="target"></i>Prospects<span class="sp"></span><button class="btn sm pri" data-add="prospects"><i data-i="plus"></i>Ajouter</button></div><div id="t-prospects"></div></div>
+    </section>
+
+    <!-- AGENDA -->
+    <section class="panel" id="p-agenda" hidden>
+      <div class="grid g2">
+        <div class="card"><div class="ch"><i data-i="calendar"></i><span id="calTitle"></span><span class="sp"></span><button class="btn sm ghost" id="calPrev" aria-label="Mois précédent"><i data-i="left"></i></button><button class="btn sm ghost" id="calNext" aria-label="Mois suivant"><i data-i="right"></i></button></div>
+          <div class="cal" id="cal"></div>
+          <div class="legend"><span><span class="dot" style="background:var(--acc)"></span> Rendez-vous</span><span><span class="dot" style="background:var(--bad)"></span> Relance</span><span><span class="dot" style="background:var(--ok)"></span> Livraison</span><span><span class="dot" style="background:var(--warn)"></span> Renouvellement</span></div></div>
+        <div class="card"><div class="ch"><i data-i="clock"></i>Les 30 prochains jours</div><div id="upcoming"></div></div>
+      </div>
+      <div class="card"><div class="ch"><i data-i="calendar"></i>Rendez-vous<span class="sp"></span><button class="btn sm pri" data-add="rdv"><i data-i="plus"></i>Ajouter</button></div><div id="t-rdv"></div></div>
+    </section>
+
+    <!-- CLIENTS -->
+    <section class="panel" id="p-clients" hidden>
+      <div class="card"><div class="ch"><i data-i="users"></i>Clients<span class="sp"></span><button class="btn sm pri" data-add="clients"><i data-i="plus"></i>Ajouter</button></div><div id="t-clients"></div></div>
+      <div class="card"><div class="ch"><i data-i="briefcase"></i>Projets<span class="sp"></span><button class="btn sm pri" data-add="projets"><i data-i="plus"></i>Ajouter</button></div><div id="t-projets"></div></div>
+      <div class="grid g2">
+        <div class="card"><div class="ch"><i data-i="globe"></i>Hébergement et abonnements<span class="sp"></span><button class="btn sm pri" data-add="abonnements"><i data-i="plus"></i>Ajouter</button></div><div id="t-abonnements"></div></div>
+        <div class="card"><div class="ch"><i data-i="clock"></i>Temps passé<span class="sp"></span><button class="btn sm pri" data-add="temps"><i data-i="plus"></i>Ajouter</button></div><div id="t-temps"></div></div>
+      </div>
+      <div class="card"><div class="ch"><i data-i="life"></i>Demandes de support<span class="sp"></span><button class="btn sm pri" data-add="support"><i data-i="plus"></i>Ajouter</button></div><div id="t-support"></div></div>
+    </section>
+
+    <!-- FINANCES -->
+    <section class="panel" id="p-finances" hidden>
+      <div class="kpis" id="fkpis"></div>
+      <div class="grid g2">
+        <div class="card"><div class="ch"><i data-i="trend"></i>Plafond de la micro-entreprise (année)</div><div id="plafondBox"></div></div>
+        <div class="card"><div class="ch"><i data-i="scale"></i>Prix plancher et remise maximale</div>
+          <div class="calc">
+            <div class="field"><label for="cH">Heures prévues</label><input type="number" id="cH" min="0" step="0.5" value="10"></div>
+            <div class="field"><label for="cF">Frais (€)</label><input type="number" id="cF" min="0" step="1" value="0"></div>
+            <div class="field"><label for="cP">Prix envisagé (€)</label><input type="number" id="cP" min="0" step="1"></div>
+          </div>
+          <div class="res" id="calcRes"></div>
+        </div>
+      </div>
+      <div class="card"><div class="ch"><i data-i="receipt"></i>Factures<span class="sp"></span><button class="btn sm pri" data-add="factures"><i data-i="plus"></i>Ajouter</button></div><div id="t-factures"></div></div>
+    </section>
+
+    <!-- AGENTS -->
+    <section class="panel" id="p-agents" hidden>
+      <div class="card small muted">Chaque agent est une spécialité de ton assistant. Clique sur une action : l'assistant s'ouvre et l'agent s'en occupe avec tes données. Rien n'est jamais envoyé à un client ou un prospect à ta place.</div>
+      <div class="grid g3" id="agentGrid"></div>
+    </section>
+
+    <!-- BIBLIO -->
+    <section class="panel" id="p-biblio" hidden>
+      <div class="card"><div class="ch"><i data-i="book"></i>Offres, tarifs, scripts et modèles<span class="sp"></span><button class="btn sm pri" data-add="biblio"><i data-i="plus"></i>Ajouter</button></div><div id="biblioList" class="list"></div></div>
+    </section>
+
+    <!-- MEMOIRE -->
+    <section class="panel" id="p-memoire" hidden>
+      <div class="card small muted">Ce que tes agents ont appris : messages qui marchent, prix acceptés, objections. Ils s'en servent à chaque réponse. Clique sur une leçon pour la corriger ou la supprimer.</div>
+      <div class="card"><div class="ch"><i data-i="layers"></i>Leçons apprises<span class="sp"></span><button class="btn sm" id="bilanMois"><i data-i="refresh"></i>Bilan du mois</button><button class="btn sm pri" data-add="memoire"><i data-i="plus"></i>Ajouter</button></div><div id="memList" class="list"></div></div>
+    </section>
+
+    <!-- REGLAGES -->
+    <section class="panel" id="p-reglages" hidden>
+      <div class="card"><div class="ch"><i data-i="sliders"></i>Réglages</div>
+        <div class="grid g3">
+          <div class="field"><label for="sObj">Objectif de CA mensuel (€)</label><input type="number" id="sObj" min="0" step="50"></div>
+          <div class="field"><label for="sTaux">Taux horaire minimum (€/h)</label><input type="number" id="sTaux" min="0" step="1" placeholder="à définir"></div>
+          <div class="field"><label for="sCot">Taux de cotisations Urssaf (%)</label><input type="number" id="sCot" min="0" step="0.1"></div>
+          <div class="field"><label for="sAcre">ACRE obtenue</label><select id="sAcre"><option value="non">Non</option><option value="oui">Oui (−25 % sur les cotisations)</option></select></div>
+          <div class="field"><label for="sPlaf">Plafond de CA annuel (€)</label><input type="number" id="sPlaf" min="0" step="100"></div>
+          <div class="field"><label for="sDebut">Date de début d'activité</label><input type="date" id="sDebut"></div>
+        </div>
+        <div class="mrow"><span class="small muted sp">Valeurs 2026 par défaut : cotisations 25,8 % (25,6 % + 0,2 % formation professionnelle) et plafond 83 600 € pour une activité libérale BNC. Vérifie-les sur urssaf.fr si ta situation change.</span><button class="btn pri" id="saveSettings"><i data-i="check"></i>Enregistrer</button></div>
+      </div>
+      <div class="card"><div class="ch"><i data-i="volume"></i>Voix des équipes</div>
+        <div class="small muted" style="margin-bottom:12px">Écoute chaque voix, puis indique si c'est une voix d'homme ou de femme : les prénoms de l'équipe s'adaptent tout seuls.</div>
+        <div class="list" id="voiceRows"></div>
+      </div>
+      <div class="card"><div class="ch"><i data-i="bot"></i>IA gratuites (0 jeton Claude)<span class="sp"></span><button class="btn sm" id="iaTest" type="button"><i data-i="refresh"></i>Tester</button></div>
+        <div class="small muted" style="margin-bottom:12px">Le cockpit essaie les IA dans l'ordre et passe à la suivante dès qu'une atteint sa limite du jour. Tes clés restent dans ce navigateur, sur cet appareil.</div>
+        <div class="grid g2">
+          <div class="field"><label for="kGoogle">Clé Google AI Studio (Gemini et Gemma)</label><input id="kGoogle" type="password" autocomplete="off" placeholder="AIza…"></div>
+          <div class="field"><label for="kOR">Clé OpenRouter (secours)</label><input id="kOR" type="password" autocomplete="off" placeholder="sk-or-…"></div>
+          <div class="field"><label for="kRelais">Adresse du relais Cloudflare (pour Groq)</label><input id="kRelais" type="url" autocomplete="off" placeholder="https://lmpropel-relais.ton-nom.workers.dev"></div>
+          <div class="field"><label for="kCode">Code secret du relais</label><input id="kCode" type="password" autocomplete="off"></div>
+          <div class="field"><label for="kOllama">IA de ton PC (Ollama) en dernier secours</label><select id="kOllama"><option value="non">Non</option><option value="oui">Oui, si le PC est allumé</option></select></div>
+        </div>
+        <div class="mrow"><span class="small sp" id="iaMsg">…</span><button class="btn pri" id="iaSave" type="button"><i data-i="check"></i>Enregistrer les clés</button></div>
+        <div class="list small" id="iaListe" style="margin-top:10px"></div>
+      </div>
+      <div class="card"><div class="ch"><i data-i="file"></i>Sauvegarde des données</div>
+        <div class="small muted" style="margin-bottom:10px">Tes données sont enregistrées dans ce navigateur, sur cet appareil. Exporte une copie régulièrement (dans ton dossier Drive « LM PROPEL »). Pour passer du PC au téléphone : exporte ici, importe là-bas.</div>
+        <div class="row"><button class="btn pri" id="dataExport" type="button"><i data-i="file"></i>Exporter (.json)</button><label class="btn" style="cursor:pointer"><i data-i="refresh"></i>Importer<input type="file" id="dataImport" accept=".json,application/json" hidden></label></div>
+      </div>
+      <div class="card"><div class="ch"><i data-i="globe"></i>Liens utiles</div>
+        <div class="list small">
+          <a href="https://leomug70.github.io/lmpropel" target="_blank" rel="noopener">Site LM Propel</a>
+          <a href="https://autoentrepreneur.urssaf.fr" target="_blank" rel="noopener">Espace auto-entrepreneur Urssaf (déclarations, ACRE)</a>
+          <a href="https://procedures.inpi.fr" target="_blank" rel="noopener">Guichet unique INPI</a>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="ov" id="ov" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><h3 id="mTitle"></h3><form id="mForm"></form><div class="mrow"><button class="btn danger" id="mDel" type="button">Supprimer</button><span class="sp"></span><button class="btn" id="mCancel" type="button">Annuler</button><button class="btn pri" id="mSave" type="button">Enregistrer</button></div></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+window.LM_SEED = {"etapes": {}, "prospects": {}, "rdv": {}, "clients": {}, "projets": {}, "abonnements": {}, "temps": {}, "support": {}, "factures": {}, "biblio": {}, "memoire": {}, "messages": {}, "reglages": {"main": {"acre": "non", "cotisations": 25.8, "debut": "", "objectif": 1000, "plafond": 83600, "taux_horaire": 25}}};
+</script>
+<script>
+// ===== LM Propel : cockpit 100 % local =====
+// Remplace les services Claude : données dans le navigateur, IA gratuites en relais
+// (Google, Groq, OpenRouter, Ollama), voix et dictée du navigateur. 0 jeton Claude.
+(() => {
+'use strict';
+const KEY = 'lmpropel_cockpit_db_v1';
+const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
+
+// ---------- données ----------
+let store = null;
+try { store = JSON.parse(lsGet(KEY) || 'null'); } catch (e) { store = null; }
+if (!store || typeof store !== 'object') store = JSON.parse(JSON.stringify(window.LM_SEED || {}));
+const subs = new Map(); // path -> Set(cb)
+const persist = () => { if (!lsSet(KEY, JSON.stringify(store))) console.warn('Sauvegarde locale impossible'); };
+const collOf = (c) => (store[c] = store[c] || {});
+const snapColl = (c) => ({docs: Object.entries(collOf(c)).map(([id, data]) => ({id, data: () => ({...data})}))});
+const snapDoc = (c, id) => { const d = collOf(c)[id]; return {id, exists: !!d, data: () => (d ? {...d} : undefined)}; };
+const emit = (c, id) => {
+  (subs.get(c) || []).forEach((cb) => { try { cb(snapColl(c)); } catch (e) { console.error(e); } });
+  (subs.get(c + '/' + id) || []).forEach((cb) => { try { cb(snapDoc(c, id)); } catch (e) { console.error(e); } });
+};
+const on = (path, cb) => { if (!subs.has(path)) subs.set(path, new Set()); subs.get(path).add(cb); return () => subs.get(path).delete(cb); };
+const db = {
+  collection: (c) => ({ onSnapshot: (cb) => { const off = on(c, cb); setTimeout(() => cb(snapColl(c)), 0); return off; } }),
+  doc: (path) => {
+    const [c, id] = String(path).split('/');
+    return {
+      set: async (data) => { collOf(c)[id] = JSON.parse(JSON.stringify(data)); persist(); emit(c, id); },
+      update: async (data) => { if (!collOf(c)[id]) throw new Error('Fiche introuvable'); collOf(c)[id] = {...collOf(c)[id], ...JSON.parse(JSON.stringify(data))}; persist(); emit(c, id); },
+      delete: async () => { delete collOf(c)[id]; persist(); emit(c, id); },
+      get: async () => snapDoc(c, id),
+      onSnapshot: (cb) => { const off = on(c + '/' + id, cb); setTimeout(() => cb(snapDoc(c, id)), 0); return off; },
+    };
+  },
+};
+window.LM_LOCAL = {
+  exporter: () => JSON.stringify(store, null, 2),
+  importer: (txt) => { const n = JSON.parse(txt); if (!n || typeof n !== 'object') throw new Error('Fichier illisible'); store = n; persist(); Object.keys(store).forEach((c) => { emit(c, ''); Object.keys(collOf(c)).forEach((id) => emit(c, id)); }); },
+};
+
+// ---------- IA gratuites en relais ----------
+// Ordre : Gemini Flash-Lite, Gemma (Google), Groq (via le relais Cloudflare), OpenRouter, Ollama (PC).
+// Quand une IA atteint sa limite, on passe automatiquement à la suivante.
+const CFG_KEY = 'lm_ia_cfg_v1', EPUISE_KEY = 'lm_ia_epuise_v1';
+let cfg = {google: '', openrouter: '', relais: '', relaisCode: '', ollama: false};
+try { cfg = {...cfg, ...(JSON.parse(lsGet(CFG_KEY) || '{}'))}; } catch (e) {}
+let epuise = {};
+try { epuise = JSON.parse(lsGet(EPUISE_KEY) || '{}'); } catch (e) {}
+const saveEpuise = () => lsSet(EPUISE_KEY, JSON.stringify(epuise));
+let modeles = [], dernier = '', pretP = null, etatMsg = '';
+const listeners = new Set();
+const notifier = () => listeners.forEach((f) => { try { f(); } catch (e) {} });
+
+const avecDelai = (ms, p) => { const c = new AbortController(); const t = setTimeout(() => c.abort(), ms); return p(c.signal).finally(() => clearTimeout(t)); };
+const prochainUTC = (h, m) => { const d = new Date(); const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), h, m)); if (t <= d) t.setUTCDate(t.getUTCDate() + 1); return t.getTime(); };
+const dispo = (m) => !(epuise[m.id] && epuise[m.id] > Date.now());
+const choisir = (noms, prefs, max) => {
+  const out = [];
+  for (const re of prefs) for (const n of noms) if (re.test(n.id || n) && !out.includes(n) && out.length < max) out.push(n);
+  return out;
+};
+
+async function decouvrir() {
+  const liste = []; const erreurs = [];
+  const relaisUrl = (cfg.relais || '').trim().replace(/\/+$/, '');
+  const taches = [];
+  if (cfg.google) taches.push(avecDelai(10000, (signal) => fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000&key=' + encodeURIComponent(cfg.google), {signal}))
+    .then(async (r) => {
+      if (!r.ok) throw new Error(r.status === 400 || r.status === 403 ? 'clé Google refusée' : 'Google ' + r.status);
+      const j = await r.json();
+      const ms = (j.models || []).filter((m) => (m.supportedGenerationMethods || []).includes('generateContent')).map((m) => ({id: m.name.replace(/^models\//, ''), nom: m.displayName || m.name}));
+      const ver = (m) => parseFloat((m.id.match(/(\d+(?:\.\d+)?)/) || [0, 0])[1]);
+      const lite = ms.filter((m) => /^gemini-[\d.]+-flash-lite$/.test(m.id)).sort((a, b) => ver(b) - ver(a)).slice(0, 2);
+      const gemma = choisir(ms.filter((m) => /^gemma-4/.test(m.id) && !/(^|-)(e2b|e4b|1b|2b|4b)(-|$)/i.test(m.id)), [/31b/i, /26b/i, /./], 2);
+      const gemma3 = gemma.length ? [] : choisir(ms.filter((m) => /^gemma-3-27b/.test(m.id)), [/./], 1);
+      return [...lite, ...gemma, ...gemma3].map((m) => ({id: 'google:' + m.id, fournisseur: 'google', modele: m.id, nom: m.nom.replace(/^Gemini /, 'Gemini ').replace(/^Gemma /, 'Gemma ')}));
+    }).catch((e) => { erreurs.push('Google : ' + (e.name === 'AbortError' ? 'pas de réponse' : e.message)); return []; }));
+  if (relaisUrl && cfg.relaisCode) taches.push(avecDelai(10000, (signal) => fetch(relaisUrl + '/groq/models', {headers: {'X-Relais-Code': cfg.relaisCode}, signal}))
+    .then(async (r) => {
+      if (r.status === 401) throw new Error('code du relais refusé');
+      if (!r.ok) throw new Error('relais ' + r.status);
+      const j = await r.json(); const ids = (j.data || []).filter((m) => m.active !== false).map((m) => ({id: m.id}));
+      return choisir(ids, [/gpt-oss-120b/, /llama-3\.3-70b/, /llama-4-maverick/, /qwen/, /kimi/, /llama-4-scout/, /gpt-oss-20b/], 4)
+        .map((m) => ({id: 'groq:' + m.id, fournisseur: 'groq', modele: m.id, nom: 'Groq · ' + m.id.replace(/^.*\//, '')}));
+    }).catch((e) => { erreurs.push('Groq : ' + (e.name === 'AbortError' ? 'pas de réponse' : e.message)); return []; }));
+  if (cfg.openrouter) taches.push(avecDelai(10000, (signal) => fetch('https://openrouter.ai/api/v1/models', {signal}))
+    .then(async (r) => {
+      const j = await r.json();
+      const ids = (j.data || []).filter((m) => /:free$/.test(m.id) && (m.supported_parameters || []).includes('tools')).map((m) => ({id: m.id}));
+      return choisir(ids, [/gpt-oss-120b/, /llama-3\.3-70b/, /qwen3/, /deepseek/, /mistral/, /gemma/, /./], 3)
+        .map((m) => ({id: 'openrouter:' + m.id, fournisseur: 'openrouter', modele: m.id, nom: 'OpenRouter · ' + m.id.replace(/^.*\//, '').replace(/:free$/, '')}));
+    }).catch((e) => { erreurs.push('OpenRouter : ' + (e.name === 'AbortError' ? 'pas de réponse' : e.message)); return []; }));
+  if (cfg.ollama) taches.push(avecDelai(2500, (signal) => fetch('http://localhost:11434/api/tags', {signal}))
+    .then(async (r) => { const j = await r.json(); const n = (j.models || []).map((m) => ({id: m.name}));
+      return choisir(n, [/qwen2\.5:14b/, /qwen2\.5:7b/, /llama3\.1/, /mistral/, /./], 1).map((m) => ({id: 'ollama:' + m.id, fournisseur: 'ollama', modele: m.id, nom: 'PC · ' + m.id})); })
+    .catch(() => { erreurs.push('Ollama : PC non joignable'); return []; }));
+  const res = await Promise.all(taches);
+  const ordre = ['google-lite', 'google', 'groq', 'openrouter', 'ollama'];
+  const rang = (m) => ordre.indexOf(m.fournisseur === 'google' && /flash-lite/.test(m.modele) ? 'google-lite' : m.fournisseur);
+  modeles = res.flat().sort((a, b) => rang(a) - rang(b));
+  etatMsg = !taches.length ? 'Aucune IA configurée : ajoute au moins ta clé Google ci-dessous.' : modeles.length ? modeles.length + ' modèles gratuits prêts' + (erreurs.length ? ' · ' + erreurs.join(' · ') : '') : 'Aucune IA joignable · ' + erreurs.join(' · ');
+  notifier();
+  return modeles;
+}
+const pret = () => (pretP = pretP || decouvrir());
+
+// ----- outils : schéma, exécution, mode « bloc d'actions » pour les modèles sans outils -----
+function schemaGoogle(s) {
+  if (!s || typeof s !== 'object') return s;
+  if (s.type === 'object' && !s.properties) return {type: 'string', description: (s.description || 'Objet') + ' au format JSON, par exemple {"nom":"…"}'};
+  const out = {type: s.type};
+  if (s.description) out.description = s.description;
+  if (s.enum) out.enum = s.enum;
+  if (s.properties) { out.properties = {}; for (const [k, v] of Object.entries(s.properties)) out.properties[k] = schemaGoogle(v); }
+  if (s.required) out.required = s.required;
+  if (s.items) out.items = schemaGoogle(s.items);
+  return out;
+}
+function argsPropres(a) {
+  if (typeof a === 'string') { try { a = JSON.parse(a); } catch (e) { a = {}; } }
+  a = {...(a || {})};
+  for (const k of Object.keys(a)) if (typeof a[k] === 'string' && /^\s*\{/.test(a[k])) { try { a[k] = JSON.parse(a[k]); } catch (e) {} }
+  return a;
+}
+function protocole(outils) {
+  return '\n\nACTIONS : tu ne peux pas appeler d\'outil directement. Pour ajouter ou modifier des fiches, termine ta réponse par un bloc exactement comme ceci :\n```actions\n[{"outil":"ajouter","args":{"collection":"prospects","data":{"nom":"Boulangerie Martin","statut":"Contacté"}}}]\n```\nOutils disponibles : ' +
+    outils.map((t) => t.name + ' (' + t.description + ' Paramètres : ' + Object.keys((t.inputSchema || {}).properties || {}).join(', ') + ')').join(' ; ') + '. N\'ajoute ce bloc que si une action est nécessaire.';
+}
+async function appliquerBloc(texte, executer) {
+  const m = texte.match(/```actions\s*([\s\S]*?)```/);
+  if (!m) return texte;
+  let liste = []; try { liste = JSON.parse(m[1]); } catch (e) { liste = []; }
+  if (!Array.isArray(liste)) liste = [liste];
+  for (const a of liste) if (a && a.outil) await executer(a.outil, a.args || {});
+  return texte.replace(m[0], '').trim();
+}
+const erreurHttp = async (r, qui) => {
+  let t = ''; try { t = await r.text(); } catch (e) {}
+  const e = new Error(qui + ' ' + r.status + ' : ' + t.slice(0, 300)); e.status = r.status; e.corps = t; return e;
+};
+
+// ----- Google (Gemini / Gemma) -----
+async function runGoogle(m, conv, outils, executer, onText) {
+  const sys = conv.filter((x) => x.role === 'system').map((x) => x.content).join('\n\n');
+  const contents = [];
+  conv.filter((x) => x.role !== 'system').forEach((x) => { const role = x.role === 'assistant' ? 'model' : 'user'; const last = contents[contents.length - 1];
+    if (last && last.role === role) last.parts[0].text += '\n\n' + x.content; else contents.push({role, parts: [{text: String(x.content)}]}); });
+  if (!contents.length || contents[0].role !== 'user') contents.unshift({role: 'user', parts: [{text: '…'}]});
+  const avecOutils = outils.length && !m.sansOutils;
+  contents[0].parts[0].text = sys + (outils.length && !avecOutils ? protocole(outils) : '') + '\n\n' + contents[0].parts[0].text;
+  let texte = '';
+  for (let tour = 0; tour < 6; tour++) {
+    const body = {contents, generationConfig: {temperature: 0.4}};
+    if (avecOutils) body.tools = [{functionDeclarations: outils.map((t) => ({name: t.name, description: t.description, parameters: schemaGoogle(t.inputSchema)}))}];
+    const r = await avecDelai(90000, (signal) => fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m.modele + ':generateContent?key=' + encodeURIComponent(cfg.google), {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body), signal}));
+    if (!r.ok) throw await erreurHttp(r, 'Google');
+    const j = await r.json(); const cand = (j.candidates || [])[0];
+    if (!cand || !cand.content) { if (texte) break; throw new Error('Google : réponse vide' + (j.promptFeedback ? ' (' + JSON.stringify(j.promptFeedback).slice(0, 120) + ')' : '')); }
+    const parts = cand.content.parts || [];
+    const t = parts.filter((p) => p.text && !p.thought).map((p) => p.text).join('');
+    if (t.trim()) { texte += (texte ? '\n\n' : '') + t; onText(texte); }
+    const appels = parts.filter((p) => p.functionCall);
+    if (!appels.length) break;
+    contents.push(cand.content);
+    const reps = [];
+    for (const p of appels) { const res = await executer(p.functionCall.name, p.functionCall.args || {}); reps.push({functionResponse: {name: p.functionCall.name, response: {result: res}}}); }
+    contents.push({role: 'user', parts: reps});
+  }
+  return avecOutils ? texte : appliquerBloc(texte, executer);
+}
+
+// ----- API compatibles OpenAI (Groq via le relais, OpenRouter) -----
+async function runOpenAI(m, conv, outils, executer, onText) {
+  const relaisUrl = (cfg.relais || '').trim().replace(/\/+$/, '');
+  const url = m.fournisseur === 'groq' ? relaisUrl + '/groq/chat' : 'https://openrouter.ai/api/v1/chat/completions';
+  const headers = {'Content-Type': 'application/json'};
+  if (m.fournisseur === 'groq') headers['X-Relais-Code'] = cfg.relaisCode;
+  else { headers.Authorization = 'Bearer ' + cfg.openrouter; headers['X-Title'] = 'Cockpit LM Propel'; }
+  const avecOutils = outils.length && !m.sansOutils;
+  const msgs = conv.map((x) => ({role: x.role, content: String(x.content)}));
+  if (outils.length && !avecOutils) { const s = msgs.find((x) => x.role === 'system'); if (s) s.content += protocole(outils); }
+  let texte = '';
+  for (let tour = 0; tour < 6; tour++) {
+    const body = {model: m.modele, messages: msgs, temperature: 0.4};
+    if (avecOutils) body.tools = outils.map((t) => ({type: 'function', function: {name: t.name, description: t.description, parameters: t.inputSchema}}));
+    const r = await avecDelai(90000, (signal) => fetch(url, {method: 'POST', headers, body: JSON.stringify(body), signal}));
+    if (!r.ok) throw await erreurHttp(r, m.fournisseur === 'groq' ? 'Groq' : 'OpenRouter');
+    const j = await r.json(); if (j.error) { const e = new Error(JSON.stringify(j.error).slice(0, 300)); e.status = j.error.code || 500; e.corps = JSON.stringify(j.error); throw e; }
+    const msg = ((j.choices || [])[0] || {}).message || {};
+    const t = (msg.content || '').replace(/<think>[\s\S]*?<\/think>/g, '');
+    if (t.trim()) { texte += (texte ? '\n\n' : '') + t.trim(); onText(texte); }
+    const appels = msg.tool_calls || [];
+    if (!appels.length) break;
+    msgs.push({role: 'assistant', content: msg.content || '', tool_calls: appels});
+    for (const a of appels) { const res = await executer(a.function.name, a.function.arguments); msgs.push({role: 'tool', tool_call_id: a.id, content: JSON.stringify(res)}); }
+  }
+  return avecOutils ? texte : appliquerBloc(texte, executer);
+}
+
+// ----- Ollama sur le PC (secours) -----
+async function runOllama(m, conv, outils, executer, onText) {
+  const msgs = conv.map((x) => ({role: x.role, content: String(x.content)}));
+  const tools = outils.map((t) => ({type: 'function', function: {name: t.name, description: t.description, parameters: t.inputSchema}}));
+  let texte = '';
+  for (let tour = 0; tour < 6; tour++) {
+    const r = await fetch('http://localhost:11434/api/chat', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({model: m.modele, messages: msgs, tools, stream: false, keep_alive: '30m', options: {temperature: 0.4, num_ctx: 16384}})});
+    if (!r.ok) throw await erreurHttp(r, 'Ollama');
+    const msg = (await r.json()).message || {};
+    if ((msg.content || '').trim()) { texte += (texte ? '\n\n' : '') + msg.content.trim(); onText(texte); }
+    const appels = msg.tool_calls || [];
+    if (!appels.length) break;
+    msgs.push({role: 'assistant', content: msg.content || '', tool_calls: appels});
+    for (const a of appels) { const res = await executer(a.function.name, a.function.arguments); msgs.push({role: 'tool', tool_name: a.function.name, content: JSON.stringify(res)}); }
+  }
+  return texte;
+}
+
+// ----- le relais : on essaie chaque IA dans l'ordre -----
+async function sample(messages, opts = {}) {
+  await pret();
+  const outils = opts.tools || [];
+  let actions = 0;
+  const executer = async (nom, args) => {
+    const o = outils.find((t) => t.name === nom); if (!o) return {erreur: 'Outil inconnu : ' + nom};
+    try { const r = await o.execute(argsPropres(args)); actions++; return r; } catch (e) { return {erreur: String(e.message || e)}; }
+  };
+  const conv = [{role: 'system', content: 'Utilise les outils (ou le bloc d\'actions) pour ajouter ou modifier des fiches quand Léo te raconte ce qu\'il a fait. Réponds toujours en français.'}, ...messages.map((x) => ({role: x.role, content: x.content}))];
+  const candidats = modeles.filter(dispo);
+  if (!modeles.length) { const e = new Error(etatMsg || 'Aucune IA configurée : ouvre Réglages et ajoute ta clé Google.'); e.code = 'config'; throw e; }
+  if (!candidats.length) { const e = new Error('Toutes les IA gratuites ont atteint leur limite pour aujourd\'hui. Elles reviennent demain matin (ou ajoute une autre clé dans Réglages).'); e.code = 'quota'; throw e; }
+  let derniereErreur = null;
+  for (const m of candidats) {
+    for (let essai = 0; essai < 2; essai++) {
+      try {
+        const run = m.fournisseur === 'google' ? runGoogle : m.fournisseur === 'ollama' ? runOllama : runOpenAI;
+        const texte = await run(m, conv, outils, executer, (t) => opts.onText && opts.onText({text: t}));
+        if (!String(texte || '').trim() && actions === 0) { const v = new Error(m.nom + ' : réponse vide'); v.status = 502; throw v; }
+        dernier = m.nom; notifier();
+        return {text: String(texte || '').trim() || 'C\'est fait.'};
+      } catch (e) {
+        derniereErreur = e;
+        const corps = String(e.corps || e.message || '');
+        if (actions > 0) { dernier = m.nom; notifier(); return {text: '(Réponse interrompue, mais les actions ci-dessous ont bien été faites.)'}; }
+        if (!m.sansOutils && e.status === 400 && /function|tool|calling/i.test(corps)) { m.sansOutils = true; continue; }
+        if (e.status === 429 || /RESOURCE_EXHAUSTED|rate.?limit|quota/i.test(corps)) {
+          const parJour = /per ?day|PerDay|RPD|daily|free-models-per-day/i.test(corps);
+          epuise[m.id] = parJour ? (m.fournisseur === 'google' ? prochainUTC(8, 5) : prochainUTC(0, 5)) : Date.now() + 65000;
+        } else if (e.status === 401 || e.status === 403) { epuise[m.id] = Date.now() + 3600000; }
+        else if (e.status === 404 || e.status === 400) { epuise[m.id] = Date.now() + 6 * 3600000; }
+        else { epuise[m.id] = Date.now() + 120000; }
+        saveEpuise(); notifier();
+        break;
+      }
+    }
+  }
+  const e = new Error('Aucune IA n\'a pu répondre. Dernière erreur : ' + String((derniereErreur && derniereErreur.message) || derniereErreur).slice(0, 200));
+  e.code = 'ia'; throw e;
+}
+
+window.LM_IA = {
+  cfg: () => ({...cfg}),
+  enregistrer: (n) => { cfg = {...cfg, ...n}; lsSet(CFG_KEY, JSON.stringify(cfg)); pretP = null; epuise = {}; saveEpuise(); return pret(); },
+  verifier: () => { pretP = null; return pret(); },
+  etat: () => ({msg: etatMsg, dernier, modeles: modeles.map((m) => ({nom: m.nom, dispo: dispo(m), jusqua: epuise[m.id] || 0}))}),
+  surChange: (f) => listeners.add(f),
+};
+
+// ---------- voix (navigateur) ----------
+function makeTts() {
+  if (!('speechSynthesis' in window)) return null;
+  const ss = window.speechSynthesis; const cbs = new Set();
+  const ORDRE = ['buttery', 'airy', 'glassy', 'rounded'];
+  // Meilleures voix d'abord : voix « Natural » d'Edge, puis Google, puis français de France.
+  const score = (v) => (/natural/i.test(v.name) ? 100 : 0) + (/online/i.test(v.name) ? 40 : 0) + (/google/i.test(v.name) ? 60 : 0) + (/^fr[-_]FR/i.test(v.lang) ? 20 : 0) - (/(hortense|julie|paul)\b/i.test(v.name) && !/natural/i.test(v.name) ? 30 : 0);
+  const HOMMES = /\b(henri|remy|rémy|paul|alain|claude|jerome|jérôme|maurice|yves|lucien|thierry|antoine|jean|fabrice|gerard|gérard|thomas|mathieu|nicolas|guillaume|daniel|olivier|sebastien|sébastien|pierre)\b/i;
+  const sexe = (v) => (HOMMES.test(v.name) ? 'h' : 'f');
+  const voixFr = () => {
+    return ss.getVoices().filter((v) => /^fr/i.test(v.lang)).sort((a, b) => score(b) - score(a));
+  };
+  if (ss.onvoiceschanged !== undefined) ss.onvoiceschanged = () => ss.getVoices();
+  const tell = (st) => cbs.forEach((f) => { try { f({state: st}); } catch (e) {} });
+  return {
+    speak: (text, o = {}) => new Promise((ok, ko) => {
+      try {
+        ss.cancel(); const u = new SpeechSynthesisUtterance(String(text)); u.lang = 'fr-FR'; u.rate = Math.min(2, o.rate || 1.2);
+        // Voix d'homme pour les prénoms masculins, voix de femme pour les féminins.
+        const tous = voixFr(); const genre = o.g === 'h' ? 'h' : 'f';
+        const memes = tous.filter((v) => sexe(v) === genre); const bonnes = memes.filter((v) => score(v) >= 60);
+        const vs = bonnes.length ? bonnes : memes;
+        const i = Math.max(0, ORDRE.indexOf(o.voice));
+        if (vs.length) u.voice = vs[i % vs.length];
+        else if (tous.length) { u.voice = tous[i % tous.length]; u.pitch = genre === 'h' ? 0.7 : 1.15; }
+        u.onstart = () => tell('speaking'); u.onend = () => { tell('idle'); ok(); }; u.onerror = (e) => { tell('idle'); (e.error === 'interrupted' || e.error === 'canceled') ? ok() : ko(e); };
+        ss.speak(u);
+      } catch (e) { ko(e); }
+    }),
+    stop: () => { ss.cancel(); tell('idle'); },
+    onState: (f) => cbs.add(f),
+  };
+}
+function notice(t) {
+  let d = document.getElementById('lmNotice');
+  if (!d) { d = document.createElement('div'); d.id = 'lmNotice'; d.setAttribute('role', 'alert'); d.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(560px,92vw);background:#3b1d1d;color:#fecaca;border:1px solid #f87171;padding:12px 16px;border-radius:12px;font:15px/1.45 Inter,system-ui,sans-serif;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.4)'; document.body.appendChild(d); }
+  d.textContent = t; d.hidden = false; clearTimeout(notice.t); notice.t = setTimeout(() => (d.hidden = true), 9000);
+}
+function makeDictation() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return null;
+  const p = new Set(), fi = new Set(), st = new Set(); let rec = null, stopping = false;
+  const tell = (set, v) => set.forEach((f) => { try { f(v); } catch (e) {} });
+  return {
+    start: () => new Promise((ok, ko) => {
+      try {
+        rec = new SR(); rec.lang = 'fr-FR'; rec.interimResults = true; rec.continuous = true; stopping = false;
+        rec.onstart = () => { tell(st, {state: 'listening'}); ok(); };
+        rec.onresult = (e) => { let part = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) tell(fi, {text: r[0].transcript}); else part += r[0].transcript; } tell(p, {text: part}); };
+        rec.onerror = (e) => {
+          const fichier = location.protocol === 'file:';
+          const T = {
+            'not-allowed': fichier ? 'Le micro ne marche pas quand le cockpit est ouvert comme simple fichier. Lance « Lancer le cockpit.bat ».' : 'Micro bloqué : clique sur l\'icône à gauche de l\'adresse, autorise le micro, puis recharge la page.',
+            'service-not-allowed': 'La reconnaissance vocale est bloquée dans ce navigateur. Utilise Google Chrome.',
+            'network': 'La reconnaissance vocale de Chrome a besoin d\'Internet. Vérifie ta connexion, et utilise Chrome plutôt qu\'Edge.',
+            'audio-capture': 'Aucun micro détecté : vérifie qu\'il est branché et choisi dans Windows.',
+          };
+          if (T[e.error]) notice(T[e.error]);
+          if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { const err = new Error('Micro refusé'); err.code = 'not_granted'; ko(err); }
+          else if (e.error !== 'no-speech' && e.error !== 'aborted') ko(new Error(e.error));
+        };
+        rec.onend = () => tell(st, {state: 'idle', reason: stopping ? 'viewer_stopped' : 'ended'});
+        rec.start();
+      } catch (e) { ko(e); }
+    }),
+    stop: async () => { stopping = true; try { rec && rec.stop(); } catch (e) {} },
+    onPartial: (f) => p.add(f), onFinal: (f) => fi.add(f), onState: (f) => st.add(f),
+  };
+}
+
+const services = {db, sample, tts: makeTts(), dictation: makeDictation(), desktop: null};
+window.claude = { use: async (nom) => (nom in services ? services[nom] : null) };
+window.LM_IA.verifier();
+})();
+
+</script>
+<script>
+(() => {
+'use strict';
+// ---------- icons ----------
+const IC = {
+  home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  sparkles: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',
+  map: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
+  wallet: '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/>',
+  bot: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 14h.01M15 14h.01M2 13v2M22 13v2"/>',
+  book: '<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/>',
+  layers: '<path d="M12 3 21 8l-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  sliders: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>',
+  send: '<path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>',
+  volume: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  alert: '<path d="M12 3.5 21.5 20h-19z"/><path d="M12 10v4M12 17h.01"/>',
+  bell: '<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  trend: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  file: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  star: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  life: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/>',
+  megaphone: '<path d="M3 10v4h4l9 5V5L7 10z"/><path d="M19.5 9a4 4 0 0 1 0 6"/>',
+  scale: '<path d="M12 3v18M5 7h14M8 21h8"/><path d="M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>',
+  gem: '<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l3 18M15 3l-3 18"/>',
+  compass: '<circle cx="12" cy="12" r="9"/><path d="M16 8l-2 6-6 2 2-6z"/>',
+  activity: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  palette: '<path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.9 2-2 0-1.2 1-2 2.2-2H18a3 3 0 0 0 3-3c0-6-4-11-9-11z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
+  landmark: '<path d="M3 21h18M5 21V11M19 21V11M9.5 21V11M14.5 21V11M2 11l10-7 10 7z"/>',
+  receipt: '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  left: '<path d="M15 6l-6 6 6 6"/>', right: '<path d="M9 6l6 6-6 6"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  message: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/>',
+  refresh: '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/>',
+  headset: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M19 20a3 3 0 0 1-3 2h-2"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  walk: '<circle cx="13" cy="4" r="2"/><path d="M10 21l2-6-3-3 1-5 4 3 3 1M9 12l-3 3"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  repeat: '<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',
+  piggy: '<path d="M19 9c1.2 0 2 .8 2 2v2h-2.2A7 7 0 0 1 16 16v3h-3v-2h-3v2H7v-3.2A6 6 0 0 1 4 11c0-3.3 3-6 7-6h3l3-2v4"/><path d="M15.5 10h.01"/>',
+};
+const icon = (n) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = IC[n] || IC.info; return s; };
+document.querySelectorAll('i[data-i]').forEach((x) => x.replaceWith(icon(x.dataset.i)));
+
+// ---------- helpers ----------
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else if (k === 'style') e.setAttribute('style', v); else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v !== undefined && v !== null && v !== false) e.setAttribute(k, v); } kids.flat().forEach((k) => { if (k == null || k === false) return; e.append(k.nodeType ? k : document.createTextNode(String(k))); }); return e; };
+const reduceMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const nf = new Intl.NumberFormat('fr-FR', {maximumFractionDigits: 0});
+const nf2 = new Intl.NumberFormat('fr-FR', {maximumFractionDigits: 2});
+const eur = (v) => nf.format(Math.round(+v || 0)) + ' €';
+const pad = (n) => String(n).padStart(2, '0');
+const isoDay = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const todayIso = () => isoDay(new Date());
+const parseIso = (s) => { if (!s) return null; const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; };
+const frDate = (s) => { const d = parseIso(s); return d ? pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() : '—'; };
+const daysFromToday = (s) => { const d = parseIso(s); if (!d) return null; return Math.round((d - parseIso(todayIso())) / 864e5); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const num = (v) => { const n = parseFloat(String(v ?? '').replace(',', '.')); return isFinite(n) ? n : 0; };
+const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+let toastT;
+const toast = (t) => { const x = $('#toast'); x.textContent = t; x.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (x.hidden = true), 2800); };
+
+// ---------- schemas ----------
+const P_STATUTS = ['À contacter', 'Contacté', 'RDV', 'Devis envoyé', 'Gagné', 'Perdu'];
+const PILL = {'Fait': 'p-ok', 'Gagné': 'p-ok', 'Oui': 'p-ok', 'Livré': 'p-ok', 'Résolu': 'p-ok', 'Actif': 'p-ok', 'Reçu': 'p-ok',
+  'En cours': 'p-info', 'Contacté': 'p-info', 'Demandé': 'p-info', 'RDV': 'p-acc', 'Devis envoyé': 'p-warn', 'En attente': 'p-warn', 'Ouvert': 'p-warn',
+  'Perdu': 'p-bad', 'Non': 'p-bad', 'Urgent': 'p-bad', 'Résilié': 'p-bad'};
+const S = {
+  etapes: {label: 'étape', sort: (a, b) => num(a.num) - num(b.num), fields: [
+    {k: 'num', l: 'N°', t: 'number'}, {k: 'etape', l: 'Étape', req: 1}, {k: 'statut', l: 'Statut', t: 'select', o: ['À faire', 'En cours', 'Fait']},
+    {k: 'quand', l: 'Quand'}, {k: 'phase', l: 'Phase', t: 'select', o: ['1. Démarrer légalement', '2. Définir l\'offre', '3. Avoir des preuves', '4. Visibilité gratuite', '5. Prospecter', '6. Après le 1er client']},
+    {k: 'conseil', l: 'Comment faire', t: 'textarea'}], cols: ['num', 'etape', 'statut', 'quand']},
+  prospects: {label: 'prospect', sort: (a, b) => P_STATUTS.indexOf(a.statut) - P_STATUTS.indexOf(b.statut) || String(a.relance || '9').localeCompare(String(b.relance || '9')), fields: [
+    {k: 'nom', l: 'Nom', req: 1}, {k: 'type', l: 'Type', t: 'select', o: ['Commerce', 'Association', 'Club sportif', 'Entreprise', 'Autre']},
+    {k: 'statut', l: 'Statut', t: 'select', o: P_STATUTS}, {k: 'relance', l: 'Prochaine relance', t: 'date'}, {k: 'montant', l: 'Montant devis (€)', t: 'number'},
+    {k: 'contact', l: 'Contact'}, {k: 'besoin', l: 'Besoin repéré'}, {k: 'notes', l: 'Notes', t: 'textarea'}], cols: ['nom', 'type', 'statut', 'relance', 'montant', 'besoin']},
+  rdv: {label: 'rendez-vous', sort: (a, b) => String(a.date).localeCompare(String(b.date)), fields: [
+    {k: 'titre', l: 'Titre', req: 1}, {k: 'date', l: 'Date', t: 'date', req: 1}, {k: 'heure', l: 'Heure', t: 'time'}, {k: 'avec', l: 'Avec'}, {k: 'lieu', l: 'Lieu'}, {k: 'notes', l: 'Notes / fiche de préparation', t: 'textarea'}], cols: ['date', 'heure', 'titre', 'avec', 'lieu']},
+  clients: {label: 'client', sort: (a, b) => String(a.nom).localeCompare(String(b.nom)), fields: [
+    {k: 'nom', l: 'Nom', req: 1}, {k: 'contact', l: 'Contact'}, {k: 'statut', l: 'Statut', t: 'select', o: ['Actif', 'En attente', 'Résilié']},
+    {k: 'temoignage', l: 'Témoignage', t: 'select', o: ['À demander', 'Demandé', 'Reçu']}, {k: 'avis', l: 'Avis Google', t: 'select', o: ['À demander', 'Demandé', 'Reçu']}, {k: 'notes', l: 'Historique / notes', t: 'textarea'}], cols: ['nom', 'contact', 'statut', 'temoignage', 'avis']},
+  projets: {label: 'projet', sort: (a, b) => String(a.livraison || '9').localeCompare(String(b.livraison || '9')), fields: [
+    {k: 'titre', l: 'Projet', req: 1}, {k: 'client', l: 'Client'}, {k: 'statut', l: 'Statut', t: 'select', o: ['À faire', 'En cours', 'Livré']}, {k: 'livraison', l: 'Date de livraison', t: 'date'},
+    {k: 'heures_prevues', l: 'Heures prévues', t: 'number'}, {k: 'prix', l: 'Prix (€)', t: 'number'}, {k: 'taches', l: 'Tâches', t: 'textarea'}], cols: ['titre', 'client', 'statut', 'livraison', 'heures_prevues', 'prix']},
+  abonnements: {label: 'abonnement', sort: (a, b) => String(a.renouvellement || '9').localeCompare(String(b.renouvellement || '9')), fields: [
+    {k: 'libelle', l: 'Libellé', req: 1}, {k: 'client', l: 'Client'}, {k: 'mensuel', l: 'Facturé par mois (€)', t: 'number'}, {k: 'cout', l: 'Coût par mois (€)', t: 'number'},
+    {k: 'renouvellement', l: 'Prochain renouvellement', t: 'date'}, {k: 'url', l: 'Adresse du site'}], cols: ['libelle', 'client', 'mensuel', 'cout', 'renouvellement']},
+  temps: {label: 'temps passé', sort: (a, b) => String(b.date).localeCompare(String(a.date)), fields: [
+    {k: 'date', l: 'Date', t: 'date', req: 1}, {k: 'projet', l: 'Projet / mission'}, {k: 'heures', l: 'Heures', t: 'number', req: 1}, {k: 'note', l: 'Ce que tu as fait'}], cols: ['date', 'projet', 'heures', 'note']},
+  support: {label: 'demande de support', sort: (a, b) => String(b.date).localeCompare(String(a.date)), fields: [
+    {k: 'client', l: 'Client', req: 1}, {k: 'date', l: 'Date', t: 'date'}, {k: 'demande', l: 'Demande', req: 1}, {k: 'statut', l: 'Statut', t: 'select', o: ['Ouvert', 'Urgent', 'Résolu']}, {k: 'notes', l: 'Notes', t: 'textarea'}], cols: ['date', 'client', 'demande', 'statut']},
+  factures: {label: 'facture', sort: (a, b) => String(b.date).localeCompare(String(a.date)), fields: [
+    {k: 'numero', l: 'N° (ex. FAC-2027-001)', req: 1}, {k: 'client', l: 'Client', req: 1}, {k: 'date', l: 'Date', t: 'date'}, {k: 'montant', l: 'Montant (€)', t: 'number', req: 1},
+    {k: 'payee', l: 'Payée', t: 'select', o: ['Non', 'Oui']}, {k: 'date_paiement', l: 'Date de paiement', t: 'date'}, {k: 'offre', l: 'Offre / prestation'}], cols: ['numero', 'client', 'date', 'montant', 'payee']},
+  biblio: {label: 'élément', sort: (a, b) => String(a.categorie).localeCompare(String(b.categorie)) || String(a.titre).localeCompare(String(b.titre)), fields: [
+    {k: 'titre', l: 'Titre', req: 1}, {k: 'categorie', l: 'Catégorie', t: 'select', o: ['Offre', 'Tarif', 'Script', 'Modèle de message', 'Juridique', 'Autre']}, {k: 'contenu', l: 'Contenu', t: 'textarea'}], cols: ['titre', 'categorie']},
+  memoire: {label: 'leçon', sort: (a, b) => String(b.date).localeCompare(String(a.date)), fields: [
+    {k: 'agent', l: 'Agent'}, {k: 'lecon', l: 'Leçon', t: 'textarea', req: 1}, {k: 'date', l: 'Date', t: 'date'}], cols: ['date', 'agent', 'lecon']},
+};
+const COLLS = Object.keys(S).concat(['messages']);
+const MONEY = /montant|prix|mensuel|cout/;
+
+// ---------- agents ----------
+const AGENTS = [
+  {id: 'auto', i: 'sparkles', n: 'Automatique', d: 'L\'assistant choisit le bon agent.', c: ''},
+  {id: 'prospection', i: 'target', n: 'Prospection', d: 'Prospects, relances, messages prêts, idées de commerces à démarcher à Vesoul.',
+    c: 'Tu gères les prospects : ajoute-les, mets leur statut et leur prochaine relance à jour (J+3 après un premier contact, J+7 après une relance, J+2 après un devis). Messages : 5 lignes max, vouvoiement, partir d\'un problème concret du prospect, proposer un diagnostic gratuit de 15 min. Tu n\'as pas accès au web : propose des types d\'établissements à vérifier sur Google Maps.',
+    a: [['Qui je relance ?', 'Qui dois-je relancer aujourd\'hui ? Donne-moi un message prêt pour chacun.'], ['Idées de prospects', 'Propose-moi 10 types de commerces ou associations à Vesoul à démarcher en priorité, avec pour chacun le problème que je peux régler.'], ['Premier message', 'Rédige un premier message de prise de contact pour un commerce local.']]},
+  {id: 'rdv', i: 'calendar', n: 'Rendez-vous', d: 'Fiche de préparation avant chaque entretien.',
+    c: 'Avant un rendez-vous, prépare une fiche : qui est la personne, ses besoins probables, 5 questions à poser, l\'offre à proposer, les objections possibles et quoi répondre.',
+    a: [['Préparer mon prochain RDV', 'Prépare la fiche de mon prochain rendez-vous.'], ['Noter un RDV', 'J\'ai un rendez-vous à noter : ']]},
+  {id: 'demo', i: 'palette', n: 'Démo', d: 'Idée de démo personnalisée à montrer à un prospect.',
+    c: 'Propose une démo personnalisée : ce qu\'on montre, les écrans, le texte, l\'effet waouh. Pour fabriquer la maquette, dis à Léo de la demander à Claude dans le chat.',
+    a: [['Démo pour un prospect', 'Imagine une démo personnalisée pour mon prospect le plus avancé.']]},
+  {id: 'devis', i: 'receipt', n: 'Devis et factures', d: 'Documents conformes, suivi des paiements, relance des impayés.',
+    c: 'Mentions obligatoires micro-entreprise : nom + « EI », LM Propel, adresse, SIRET, client, date, numéro unique (DEV-AAAA-NNN / FAC-AAAA-NNN), détail des prestations, total, « TVA non applicable, art. 293 B du CGI ». Facture : date de prestation, échéance, pénalités de retard et indemnité de 40 € si client pro. Pas de facture sans SIRET. Utilise les tarifs de la bibliothèque ; n\'invente pas de prix.',
+    a: [['Préparer un devis', 'Prépare un devis pour : '], ['Impayés', 'Quelles factures sont impayées et que dois-je envoyer ?']]},
+  {id: 'finances', i: 'piggy', n: 'Finances', d: 'Cotisations à mettre de côté, plafond, prix plancher, remise maximale.',
+    c: 'À mettre de côté = CA encaissé × taux de cotisations (réduit de 25 % si ACRE). Prix plancher = (heures × taux horaire min + frais) ÷ (1 − taux de cotisations). Remise max = prix envisagé − prix plancher.',
+    a: [['Combien mettre de côté ?', 'Combien dois-je mettre de côté pour l\'Urssaf ce mois-ci et où j\'en suis par rapport au plafond ?'], ['Remise maximale', 'Jusqu\'où je peux descendre sur un devis de ']]},
+  {id: 'admin', i: 'landmark', n: 'Administratif', d: 'ACRE, déclarations Urssaf, échéances légales.',
+    c: 'Rappels : ACRE à demander sur autoentrepreneur.urssaf.fr dans les 60 jours suivant le début d\'activité (Léo y a droit par l\'âge sauf ACRE reçue il y a moins de 3 ans). Déclaration du CA chaque mois ou trimestre, même à 0 €. Compte bancaire dédié. Pas de facture sans SIRET.',
+    a: [['Mes échéances', 'Quelles sont mes prochaines échéances administratives ?']]},
+  {id: 'juridique', i: 'shield', n: 'Juridique', d: 'CGV, contrats, RGPD des sites clients.',
+    c: 'Prépare des brouillons de CGV, contrats, mentions légales et points RGPD. Précise que ce n\'est pas un avis d\'avocat. Propose de l\'enregistrer dans la bibliothèque.',
+    a: [['Mes CGV', 'Rédige un brouillon de conditions générales de vente pour LM Propel.'], ['Check RGPD', 'Donne-moi la checklist RGPD pour le site d\'un client.']]},
+  {id: 'clients', i: 'users', n: 'Clients', d: 'Fiche par client : historique, projets, témoignages.',
+    c: 'Tiens à jour les fiches clients et projets. Après une livraison, rappelle de demander un témoignage.',
+    a: [['État de mes clients', 'Fais-moi un résumé de mes clients et projets en cours.']]},
+  {id: 'fidelisation', i: 'gem', n: 'Fidélisation', d: 'Maintenance, abonnement, nouvelles automatisations aux clients.',
+    c: 'Repère pour chaque client ce qu\'on pourrait lui proposer en plus et rédige la proposition.',
+    a: [['Quoi proposer ?', 'Que puis-je proposer en plus à mes clients actuels ?']]},
+  {id: 'support', i: 'life', n: 'Support', d: 'Centralise les demandes des clients après la livraison.',
+    c: 'Enregistre les demandes de support, priorise (Urgent si le site ou l\'outil ne marche plus), propose une réponse au client.',
+    a: [['Nouvelle demande', 'Un client a une demande : ']]},
+  {id: 'surveillance', i: 'activity', n: 'Surveillance', d: 'Sites des clients et renouvellements de domaines.', lim: 'Ne vérifie pas tout seul qu\'un site est en ligne : il suit les dates et te rappelle de vérifier (UptimeRobot peut le faire gratuitement).',
+    c: 'Suis les abonnements, sites et renouvellements de domaines. Alerte 30 jours avant un renouvellement. Rappelle de vérifier les sites une fois par semaine.',
+    a: [['Que surveiller ?', 'Quels sites et renouvellements dois-je surveiller ?']]},
+  {id: 'tutoriels', i: 'book', n: 'Tutoriels', d: 'Un petit guide d\'utilisation pour chaque client.',
+    c: 'Rédige des guides simples, étape par étape, sans jargon.',
+    a: [['Écrire un guide', 'Écris un guide d\'utilisation pour le projet : ']]},
+  {id: 'communication', i: 'megaphone', n: 'Communication', d: 'Un post LinkedIn par semaine, site à jour.',
+    c: 'Rédige des posts LinkedIn courts (accroche, histoire concrète, appel à l\'action), ton simple, local.',
+    a: [['Post de la semaine', 'Écris mon post LinkedIn de la semaine.']]},
+  {id: 'avis', i: 'star', n: 'Avis Google', d: 'Demande des avis aux clients satisfaits.',
+    c: 'Repère les clients satisfaits sans avis et rédige une demande courte et chaleureuse.',
+    a: [['Demander des avis', 'À qui demander un avis Google, et avec quel message ?']]},
+  {id: 'partenariats', i: 'link', n: 'Partenariats', d: 'Apporteurs d\'affaires : comptables, imprimeurs, agences.',
+    c: 'Propose des types de partenaires locaux qui voient passer des clients pour LM Propel et un message d\'approche. Idées à vérifier.',
+    a: [['Trouver des partenaires', 'Quels partenaires locaux pourraient m\'envoyer des clients, et comment les approcher ?']]},
+  {id: 'veille', i: 'compass', n: 'Veille', d: 'Nouveautés IA utiles à vendre.', lim: 'Basée sur les connaissances de l\'IA, sans recherche web : pour du récent, demande à Claude dans le chat.',
+    c: 'Propose des usages IA concrets et vendables aux commerces et associations. Précise que tes connaissances peuvent dater.',
+    a: [['Idées d\'offres IA', 'Quelles automatisations IA je pourrais vendre en ce moment aux commerces locaux ?']]},
+  {id: 'coach', i: 'chart', n: 'Coach', d: 'Planning de la semaine, relances si pas de prospection, bilans.',
+    c: 'Organise la semaine de Léo (35 h), priorise le terrain, relance-le franchement s\'il ne prospecte pas. Bilan du vendredi : fait, pas fait, chiffres, 3 priorités. Bilan du mois : propose des leçons, n\'enregistre qu\'après validation.',
+    a: [['Planifier ma semaine', 'Organise ma semaine.'], ['Bilan de la semaine', 'Fais mon bilan de la semaine.']]},
+];
+// prénoms et familles de voix (4 voix disponibles)
+const FAM = {
+  assistant: {voice: 'buttery', col: '#a99cff', bg: 'rgba(139,124,246,.18)', label: 'Équipe pilotage'},
+  vente: {voice: 'airy', col: '#2dd4bf', bg: 'rgba(45,212,191,.16)', label: 'Équipe vente'},
+  argent: {voice: 'glassy', col: '#fbbf24', bg: 'rgba(251,191,36,.16)', label: 'Équipe argent et admin'},
+  clients: {voice: 'rounded', col: '#60a5fa', bg: 'rgba(96,165,250,.16)', label: 'Équipe clients'},
+};
+const NAMES = {auto: ['Élise', 'Victor', 'assistant'], coach: ['Chloé', 'Alex', 'assistant'],
+  prospection: ['Léa', 'Hugo', 'vente'], rdv: ['Clara', 'Tom', 'vente'], demo: ['Inès', 'Mathis', 'vente'], communication: ['Jade', 'Enzo', 'vente'], avis: ['Lina', 'Adam', 'vente'], partenariats: ['Manon', 'Nathan', 'vente'], veille: ['Zoé', 'Sacha', 'vente'],
+  devis: ['Anaïs', 'Paul', 'argent'], finances: ['Margaux', 'Arthur', 'argent'], admin: ['Louise', 'Louis', 'argent'], juridique: ['Camille', 'Gabriel', 'argent'],
+  clients: ['Emma', 'Raphaël', 'clients'], fidelisation: ['Julia', 'Lucas', 'clients'], support: ['Léna', 'Noah', 'clients'], surveillance: ['Rose', 'Maël', 'clients'], tutoriels: ['Alice', 'Jules', 'clients']};
+const VOICES = [['buttery', 'Voix 1'], ['airy', 'Voix 2'], ['glassy', 'Voix 3'], ['rounded', 'Voix 4']];
+const TEAMS_DEFAULT = {assistant: {voice: 'buttery', g: 'h'}, vente: {voice: 'airy', g: 'f'}, argent: {voice: 'glassy', g: 'f'}, clients: {voice: 'rounded', g: 'h'}};
+let teamOv = {};
+const teamCfg = (f) => ({...TEAMS_DEFAULT[f], ...(teamOv[f] || {})});
+function applyNames() {
+  AGENTS.forEach((a) => { const n = NAMES[a.id] || NAMES.auto; a.f = n[2]; const g = teamCfg(a.f).g; a.g = g; a.p = g === 'h' ? n[1] : n[0];
+    a.fn = a.id === 'auto' ? (g === 'h' ? 'Assistant principal' : 'Assistante principale') : a.n; });
+}
+applyNames();
+const agentById = (id) => AGENTS.find((a) => a.id === id) || AGENTS[0];
+const famOf = (a) => ({...(FAM[a.f] || FAM.assistant), voice: teamCfg(a.f || 'assistant').voice});
+const boss = () => AGENTS[0];
+const avatar = (a, big) => el('span', {class: 'av' + (big ? ' big' : ''), style: 'background:' + famOf(a).bg + ';color:' + famOf(a).col, title: fullName(a)}, icon(a.id === 'auto' ? 'headset' : a.i));
+const fullName = (a) => a.p + ' · ' + a.fn;
+
+// ---------- state ----------
+const state = {}; COLLS.forEach((c) => (state[c] = []));
+let settings = {objectif: 1000, taux_horaire: '', cotisations: 25.8, acre: 'non', plafond: 83600, debut: ''};
+let db = null, sample = null, dictation = null, tts = null;
+const loaded = new Set();
+const local = new Map(); // optimistic messages by id
+
+const docsOf = (snap) => { const arr = snap && (snap.docs || snap); return Array.isArray(arr) ? arr.map((d) => ({id: d.id, ...(typeof d.data === 'function' ? d.data() : (d.data || {}))})) : []; };
+async function save(coll, id, data) { if (!db) throw new Error('Données indisponibles'); await db.doc(coll + '/' + id).set(data); }
+async function patch(coll, id, data) { if (!db) throw new Error('Données indisponibles'); await db.doc(coll + '/' + id).update(data); }
+async function remove(coll, id) { if (!db) throw new Error('Données indisponibles'); await db.doc(coll + '/' + id).delete(); }
+
+function clean(coll, data, partial) {
+  const sc = S[coll]; const out = {};
+  sc.fields.forEach((f) => {
+    if (!(f.k in data)) return;
+    let v = data[f.k]; if (v === null || v === undefined) v = '';
+    if (f.t === 'number') v = v === '' ? '' : num(v); else v = String(v).slice(0, 4000);
+    if (f.t === 'select' && v !== '' && f.o && !f.o.includes(v)) { const m = f.o.find((o) => o.toLowerCase() === String(v).toLowerCase()); v = m || f.o[0]; }
+    if (f.t === 'date' && v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) v = '';
+    out[f.k] = v;
+  });
+  if (!partial) sc.fields.forEach((f) => { if (!(f.k in out)) out[f.k] = f.t === 'select' ? f.o[0] : ''; });
+  return out;
+}
+
+let renderQueued = false;
+const scheduleRender = () => { if (renderQueued) return; renderQueued = true; requestAnimationFrame(() => { renderQueued = false; renderAll(); }); };
+
+async function init() {
+  const use = window.claude && window.claude.use ? window.claude.use.bind(window.claude) : null;
+  if (!use) { $('#dbBanner').hidden = false; renderAll(); return; }
+  const timer = setTimeout(() => { if (!db) { $('#dbBanner').hidden = false; $('#heroLine').textContent = 'Données indisponibles pour le moment.'; } }, 10000);
+  use('db').then((d) => {
+    db = d; clearTimeout(timer);
+    if (!db) { $('#dbBanner').hidden = false; return; }
+    COLLS.forEach((c) => {
+      try {
+        db.collection(c).onSnapshot((snap) => {
+          state[c] = docsOf(snap); loaded.add(c);
+          if (c === 'messages') { state.messages.forEach((m) => local.delete(m.id)); renderMsgs(); }
+          scheduleRender();
+        }, () => { loaded.add(c); scheduleRender(); });
+      } catch (e) { loaded.add(c); }
+    });
+    const applySettings = (s) => { const v = s && (typeof s.data === 'function' ? s.data() : s.data); if (v) settings = {...settings, ...v}; fillSettings(); refreshTeams(); scheduleRender(); };
+    try { db.doc('reglages/main').onSnapshot(applySettings); } catch (e) { db.doc('reglages/main').get().then(applySettings).catch(() => {}); }
+  }).catch(() => { $('#dbBanner').hidden = false; });
+  use('sample').then((s) => { sample = s; if (!s) setStatus('L\'assistant IA n\'est pas disponible.'); }).catch(() => {});
+  use('dictation').then((d) => { dictation = d; if (d) setupMic(); }).catch(() => {});
+  use('tts').then((t) => { tts = t; if (!t) $('#ttsToggle').hidden = true; else setupTts(); }).catch(() => { $('#ttsToggle').hidden = true; });
+  use('desktop').then(async (dk) => {
+    try { if (dk && dk.install) { const st = await dk.install.state(); const b = $('#installBtn');
+      if (st === 'available') { b.hidden = false; b.onclick = () => dk.install.request(); }
+      else if (st === 'installed' && dk.install.open) { b.hidden = false; b.lastChild.textContent = 'Ouvrir l\'application'; b.onclick = () => dk.install.open(); } } } catch (e) {}
+  }).catch(() => {});
+}
+
+// ---------- computed ----------
+function calc() {
+  const et = state.etapes.slice().sort(S.etapes.sort);
+  const total = et.length, faites = et.filter((e) => e.statut === 'Fait').length, enCours = et.filter((e) => e.statut === 'En cours');
+  const prochaines = et.filter((e) => e.statut !== 'Fait').sort((a, b) => (a.statut === 'En cours' ? 0 : 1) - (b.statut === 'En cours' ? 0 : 1) || num(a.num) - num(b.num));
+  const pr = state.prospects;
+  const actifs = pr.filter((p) => p.statut !== 'Gagné' && p.statut !== 'Perdu');
+  const relances = actifs.filter((p) => p.relance && daysFromToday(p.relance) <= 0).sort((a, b) => String(a.relance).localeCompare(String(b.relance)));
+  const devisAttente = pr.filter((p) => p.statut === 'Devis envoyé').reduce((s, p) => s + num(p.montant), 0);
+  const now = new Date(); const ym = now.getFullYear() + '-' + pad(now.getMonth() + 1); const yr = String(now.getFullYear());
+  const fa = state.factures; const payDate = (f) => f.date_paiement || f.date || '';
+  const paid = fa.filter((f) => f.payee === 'Oui');
+  const caMois = paid.filter((f) => String(payDate(f)).startsWith(ym)).reduce((s, f) => s + num(f.montant), 0);
+  const caAn = paid.filter((f) => String(payDate(f)).startsWith(yr)).reduce((s, f) => s + num(f.montant), 0);
+  const caTotal = paid.reduce((s, f) => s + num(f.montant), 0);
+  const facture = fa.reduce((s, f) => s + num(f.montant), 0);
+  const impayees = fa.filter((f) => f.payee !== 'Oui');
+  const rate = num(settings.cotisations) / 100 * (settings.acre === 'oui' ? 0.75 : 1);
+  const heures = state.temps.reduce((s, t) => s + num(t.heures), 0);
+  const recurrent = state.abonnements.reduce((s, a) => s + num(a.mensuel), 0);
+  const couts = state.abonnements.reduce((s, a) => s + num(a.cout), 0);
+  return {et, total, faites, enCours, prochaines, pct: total ? Math.round(faites / total * 100) : 0, actifs, relances, devisAttente, caMois, caAn, caTotal, facture, impayees, rate, heures, recurrent, couts,
+    gainHeure: heures ? caTotal / heures : 0, aMettre: caMois * rate};
+}
+
+function actionsAndAlerts(c) {
+  const acts = []; const alerts = [];
+  const step = (n) => c.et.find((e) => num(e.num) === n);
+  if (c.relances.length) acts.push({p: 1, t: 'Relancer ' + c.relances[0].nom + (c.relances.length > 1 ? ' (+' + (c.relances.length - 1) + ')' : ''), s: 'Relance prévue le ' + frDate(c.relances[0].relance) + '.', go: 'prospects', prompt: 'Qui dois-je relancer aujourd\'hui ? Donne-moi un message prêt pour chacun.', agent: 'prospection'});
+  state.rdv.filter((r) => daysFromToday(r.date) === 0).forEach((r) => acts.push({p: 0, t: 'Rendez-vous aujourd\'hui : ' + r.titre + (r.heure ? ' à ' + r.heure : ''), s: 'Prépare-le avec l\'agent Rendez-vous.', go: 'agenda', prompt: 'Prépare la fiche de mon rendez-vous d\'aujourd\'hui : ' + r.titre, agent: 'rdv'}));
+  const urg = state.support.filter((s) => s.statut === 'Urgent');
+  if (urg.length) acts.push({p: 0, t: 'Demande urgente de ' + urg[0].client, s: urg[0].demande, go: 'clients'});
+  c.enCours.slice(0, 2).forEach((e) => acts.push({p: 2, t: e.etape, s: 'Étape ' + e.num + ' en cours · ' + (e.quand || ''), go: 'route', tip: e.conseil, row: e}));
+  const firstTodo = c.prochaines.find((e) => e.statut !== 'En cours');
+  if (firstTodo) acts.push({p: 3, t: firstTodo.etape, s: 'Prochaine étape (' + firstTodo.num + ') · ' + (firstTodo.quand || ''), go: 'route', tip: firstTodo.conseil, row: firstTodo});
+  acts.sort((a, b) => a.p - b.p);
+  const s1 = step(1), s3 = step(3);
+  if (s1 && s1.statut === 'Fait' && s3 && s3.statut !== 'Fait') {
+    const left = settings.debut ? 60 + daysFromToday(settings.debut) : null;
+    alerts.push({k: 'bad', i: 'clock', t: 'ACRE : demande-la sur autoentrepreneur.urssaf.fr' + (left !== null ? ', il te reste ' + Math.max(0, left) + ' jours.' : ' dans les 60 jours après ton début d\'activité.')});
+  }
+  c.impayees.filter((f) => daysFromToday(f.date) !== null && daysFromToday(f.date) < -30).forEach((f) => alerts.push({k: 'bad', i: 'receipt', t: 'Facture ' + f.numero + ' (' + f.client + ') impayée depuis plus de 30 jours.', go: 'finances'}));
+  if (c.relances.length) alerts.push({k: 'warn', i: 'bell', t: c.relances.length + ' relance' + (c.relances.length > 1 ? 's' : '') + ' en attente.', prompt: 'Qui dois-je relancer aujourd\'hui ? Donne-moi un message prêt pour chacun.', agent: 'prospection'});
+  state.abonnements.filter((a) => { const d = daysFromToday(a.renouvellement); return d !== null && d >= 0 && d <= 30; }).forEach((a) => alerts.push({k: 'warn', i: 'globe', t: 'Renouvellement « ' + a.libelle + ' » le ' + frDate(a.renouvellement) + '.', go: 'clients'}));
+  state.projets.filter((p) => p.statut !== 'Livré' && daysFromToday(p.livraison) !== null && daysFromToday(p.livraison) <= 3).forEach((p) => alerts.push({k: daysFromToday(p.livraison) < 0 ? 'bad' : 'warn', i: 'briefcase', t: 'Livraison « ' + p.titre + ' » ' + (daysFromToday(p.livraison) < 0 ? 'en retard.' : 'le ' + frDate(p.livraison) + '.'), go: 'clients'}));
+  if (num(settings.plafond) && c.caAn > 0.8 * num(settings.plafond)) alerts.push({k: 'bad', i: 'trend', t: 'Tu as dépassé 80 % du plafond de la micro-entreprise cette année.', go: 'finances'});
+  if (step(18) && step(18).statut === 'En cours' && state.prospects.length && !state.prospects.some((p) => p.statut !== 'À contacter')) alerts.push({k: 'info', i: 'walk', t: 'Aucun prospect contacté pour l\'instant. Cinq visites aujourd\'hui ?', prompt: 'Organise ma journée de prospection.', agent: 'coach'});
+  if (new Date().getDay() === 5) alerts.push({k: 'info', i: 'chart', t: 'C\'est vendredi : fais ton bilan de la semaine.', prompt: 'Fais mon bilan de la semaine.', agent: 'coach'});
+  if (!settings.taux_horaire) alerts.push({k: 'info', i: 'sliders', t: 'Renseigne ton taux horaire minimum pour le calcul du prix plancher.', go: 'reglages'});
+  if (!alerts.length) alerts.push({k: 'ok', i: 'check', t: 'Rien d\'urgent. Avance sur ta prochaine action.'});
+  return {acts, alerts};
+}
+
+// ---------- render pieces ----------
+function ring(pct) {
+  const svg = $('#ring'); const r = 26, C = 2 * Math.PI * r; svg.innerHTML = '';
+  const ns = 'http://www.w3.org/2000/svg'; const mk = (t, a) => { const e = document.createElementNS(ns, t); Object.entries(a).forEach(([k, v]) => e.setAttribute(k, v)); svg.appendChild(e); return e; };
+  mk('circle', {cx: 32, cy: 32, r, fill: 'none', stroke: '#262b36', 'stroke-width': 7});
+  const arc = mk('circle', {cx: 32, cy: 32, r, fill: 'none', stroke: '#8b7cf6', 'stroke-width': 7, 'stroke-linecap': pct > 0 ? 'round' : 'butt', 'stroke-dasharray': C, 'stroke-dashoffset': C, transform: 'rotate(-90 32 32)'});
+  if (!reduceMotion) arc.style.transition = 'stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1)';
+  requestAnimationFrame(() => requestAnimationFrame(() => arc.setAttribute('stroke-dashoffset', C * (1 - pct / 100))));
+  $('#ringPct').textContent = pct + ' %'; svg.setAttribute('aria-label', 'Avancement : ' + pct + ' %');
+}
+let lastPct = -1;
+function kpi(ic, label, value, sub) { return el('div', {class: 'kpi'}, el('div', {class: 'l'}, el('span', {class: 'ic'}, icon(ic)), label), el('div', {class: 'v', text: value}), el('div', {class: 's', text: sub})); }
+const fmtN = (v) => nf.format(v);
+function bar(label, value, max, color, text) {
+  const f = el('div', {class: 'fill', style: 'background:' + color});
+  const row = el('div', {class: 'barrow'}, el('div', {class: 'lb', text: label, title: label}), el('div', {class: 'track'}, f), el('div', {class: 'n', text}));
+  const w = (max ? Math.min(100, value / max * 100) : 0) + '%';
+  if (reduceMotion) f.style.width = w; else requestAnimationFrame(() => requestAnimationFrame(() => (f.style.width = w)));
+  return row;
+}
+const pill = (v) => el('span', {class: 'pill ' + (PILL[v] || ''), text: v || '—'});
+
+function table(coll, rows, cols) {
+  const sc = S[coll];
+  if (!rows.length) return el('div', {class: 'empty', text: 'Rien pour l\'instant. Clique sur « Ajouter » ou dis-le à l\'assistant.'});
+  const fieldOf = (k) => sc.fields.find((f) => f.k === k) || {k, l: k};
+  const isNum = (f) => f.t === 'number';
+  const t = el('table', {}, el('thead', {}, el('tr', {}, cols.map((k) => el('th', {text: fieldOf(k).l.replace(/ \(.*\)$/, ''), style: isNum(fieldOf(k)) ? 'text-align:right' : null})))));
+  const tb = el('tbody');
+  rows.forEach((r) => {
+    const tr = el('tr', {onclick: () => openForm(coll, r), tabindex: '0', onkeydown: (e) => { if (e.key === 'Enter') openForm(coll, r); }});
+    cols.forEach((k) => {
+      const f = fieldOf(k); const v = r[k]; let cell;
+      if (f.t === 'select') cell = pill(v);
+      else if (f.t === 'date') cell = frDate(v);
+      else if (isNum(f) && MONEY.test(k)) cell = v === '' || v == null ? '—' : eur(v);
+      else cell = v === '' || v == null ? '—' : String(v);
+      tr.appendChild(el('td', {class: isNum(f) ? 'num' : null}, cell));
+    });
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb);
+  return el('div', {class: 'twrap'}, t);
+}
+
+function phaseList(c) {
+  const phases = []; const by = {};
+  c.et.forEach((e) => { const p = e.phase || 'Sans phase'; if (!by[p]) { by[p] = {p, t: 0, f: 0}; phases.push(by[p]); } by[p].t++; if (e.statut === 'Fait') by[p].f++; });
+  return phases;
+}
+
+function renderAll() {
+  const c = calc(); const {acts, alerts} = actionsAndAlerts(c);
+  const h = new Date().getHours();
+  $('#hello').textContent = h < 5 ? 'Encore debout, Léo ?' : h < 12 ? 'Bonjour Léo' : h < 18 ? 'Bon après-midi Léo' : 'Bonsoir Léo';
+  $('#heroLine').textContent = loaded.has('etapes') ? c.faites + ' étape' + (c.faites > 1 ? 's' : '') + ' faite' + (c.faites > 1 ? 's' : '') + ' sur ' + c.total + ' · ' + c.actifs.length + ' prospect' + (c.actifs.length > 1 ? 's' : '') + ' actif' + (c.actifs.length > 1 ? 's' : '') + ' · ' + eur(c.caMois) + ' encaissés ce mois-ci' : 'Chargement de tes données…';
+  if (c.pct !== lastPct) { ring(c.pct); lastPct = c.pct; }
+  const br = $('#badgeRel'); br.hidden = !c.relances.length; br.textContent = c.relances.length;
+
+  // next action
+  const nc = $('#nextCard'); nc.replaceChildren(el('div', {class: 'lab'}, icon('target'), 'Ta prochaine action'));
+  const a0 = acts[0];
+  if (a0) {
+    nc.append(el('div', {class: 'big', text: a0.t}), el('div', {class: 'muted', text: a0.s}));
+    if (a0.tip) nc.append(el('div', {class: 'tip'}, icon('info'), el('span', {text: a0.tip})));
+    const row = el('div', {class: 'row mt'});
+    row.append(el('button', {class: 'btn pri sm', onclick: () => ask(a0.prompt || 'Aide-moi à avancer tout de suite sur : ' + a0.t, a0.agent)}, icon('sparkles'), a0.prompt ? 'Faire avec l\'assistant' : 'M\'aider sur cette action'));
+    if (a0.row) row.append(el('button', {class: 'btn sm', onclick: () => markDone(a0.row)}, icon('check'), 'Marquer comme fait'));
+    if (a0.go) row.append(el('button', {class: 'btn sm ghost', onclick: () => openTab(a0.go)}, 'Voir'));
+    nc.append(row);
+    if (acts.length > 1) nc.append(el('div', {class: 'small muted mt', text: 'Ensuite : ' + acts.slice(1, 3).map((x) => x.t).join(' · ')}));
+  } else nc.append(el('div', {class: 'big', text: loaded.has('etapes') ? 'Tout est à jour.' : 'Chargement…'}));
+
+  // alerts
+  $('#alerts').replaceChildren(...alerts.map((x) => {
+    const d = el('div', {class: 'alert a-' + x.k + (x.prompt || x.go ? ' click' : '')}, icon(x.i), el('span', {text: x.t}));
+    if (x.prompt) d.onclick = () => ask(x.prompt, x.agent); else if (x.go) d.onclick = () => openTab(x.go);
+    return d;
+  }));
+
+  // accueil
+  $('#kpis').replaceChildren(kpi('map', 'Avancement', c.pct + ' %', 'de la feuille de route'), kpi('target', 'Prospects actifs', fmtN(c.actifs.length), 'hors gagnés et perdus'),
+    kpi('bell', 'Relances dues', fmtN(c.relances.length), 'aujourd\'hui ou en retard'), kpi('file', 'Devis en attente', eur(c.devisAttente), 'statut « Devis envoyé »'),
+    kpi('wallet', 'CA du mois', eur(c.caMois), 'factures payées ce mois'), kpi('repeat', 'Récurrent', eur(c.recurrent), 'par mois (abonnements)'));
+  const ns = $('#nextSteps');
+  ns.replaceChildren(...(c.prochaines.length ? c.prochaines.slice(0, 5).map((e) => el('div', {class: 'step', onclick: () => openForm('etapes', e)}, el('span', {class: 'k', text: String(e.num)}), el('span', {class: 'x', text: e.etape}), pill(e.statut))) : [el('div', {class: 'empty', text: loaded.has('etapes') ? 'Toutes les étapes sont faites.' : 'Chargement…'})]));
+  const obj = num(settings.objectif); const gf = el('div', {class: 'fill', style: 'background:var(--ok)'});
+  $('#goalBox').replaceChildren(el('div', {class: 'big', text: eur(c.caMois)}), el('div', {class: 'muted small', text: 'sur un objectif de ' + eur(obj) + ' ce mois-ci · ' + (obj ? Math.round(c.caMois / obj * 100) : 0) + ' %'}),
+    el('div', {class: 'gauge'}, gf), el('div', {class: 'small muted', text: 'À mettre de côté pour l\'Urssaf : ' + eur(c.aMettre) + ' · Devis en attente : ' + eur(c.devisAttente)}));
+  const gw = (obj ? Math.min(100, c.caMois / obj * 100) : 0) + '%'; requestAnimationFrame(() => requestAnimationFrame(() => (gf.style.width = gw)));
+  const phases = phaseList(c);
+  const ph = (id) => { const box = $(id); box.replaceChildren(...(phases.length ? phases.map((p) => bar(p.p, p.f, p.t, p.f === p.t ? 'var(--ok)' : 'var(--acc)', p.f + '/' + p.t)) : [el('div', {class: 'empty', text: 'Chargement…'})])); };
+  ph('#phaseBars'); ph('#phaseBars2');
+  const pcol = {'À contacter': 'var(--dim)', 'Contacté': 'var(--info)', 'RDV': 'var(--acc)', 'Devis envoyé': 'var(--warn)', 'Gagné': 'var(--ok)', 'Perdu': 'var(--bad)'};
+  const counts = P_STATUTS.map((s) => [s, state.prospects.filter((p) => (p.statut || 'À contacter') === s).length]); const maxc = Math.max(1, ...counts.map((x) => x[1]));
+  $('#pipeBars').replaceChildren(...(state.prospects.length ? counts.map(([s, n]) => bar(s, n, maxc, pcol[s], String(n))) : [el('div', {class: 'empty', text: 'Aucun prospect. Dis à l\'assistant « ajoute un prospect ».'})]));
+
+  // tables
+  const T = (coll, cols) => { const box = $('#t-' + coll); if (box) box.replaceChildren(table(coll, state[coll].slice().sort(S[coll].sort), cols || S[coll].cols)); };
+  Object.keys(S).filter((k) => !['biblio', 'memoire'].includes(k)).forEach((k) => T(k));
+  const won = state.prospects.filter((p) => p.statut === 'Gagné').length;
+  $('#pkpis').replaceChildren(kpi('users', 'Prospects', fmtN(state.prospects.length), 'au total'), kpi('calendar', 'Rendez-vous', fmtN(state.prospects.filter((p) => p.statut === 'RDV').length), 'obtenus'),
+    kpi('check', 'Gagnés', fmtN(won), 'devenus clients'), kpi('trend', 'Conversion', (state.prospects.length ? Math.round(won / state.prospects.length * 100) : 0) + ' %', 'gagnés / total'));
+
+  // finances
+  $('#fkpis').replaceChildren(kpi('wallet', 'Encaissé (année)', eur(c.caAn), 'factures payées'), kpi('receipt', 'Facturé (total)', eur(c.facture), 'toutes factures'),
+    kpi('alert', 'Impayées', fmtN(c.impayees.length), eur(c.impayees.reduce((s, f) => s + num(f.montant), 0)) + ' en attente'),
+    kpi('piggy', 'À mettre de côté', eur(c.aMettre), 'cotisations du mois (' + nf2.format(c.rate * 100) + ' %)'),
+    kpi('clock', 'Gain réel par heure', eur(c.gainHeure), nf2.format(c.heures) + ' h enregistrées'), kpi('repeat', 'Marge récurrente', eur(c.recurrent - c.couts), 'par mois'));
+  const pl = num(settings.plafond); const pf = el('div', {class: 'fill'});
+  $('#plafondBox').replaceChildren(el('div', {class: 'big', text: eur(c.caAn)}), el('div', {class: 'muted small', text: 'sur ' + eur(pl) + ' · ' + (pl ? Math.round(c.caAn / pl * 100) : 0) + ' %'}), el('div', {class: 'gauge'}, pf), el('div', {class: 'small muted', text: 'Au-delà du plafond deux années de suite, tu sors du régime micro. Alerte à 80 %.'}));
+  const pw = (pl ? Math.min(100, c.caAn / pl * 100) : 0) + '%'; requestAnimationFrame(() => requestAnimationFrame(() => (pf.style.width = pw)));
+  renderCalc(); renderAgenda(); renderBiblio(); renderMemoire();
+}
+
+async function markDone(row) {
+  try { await patch('etapes', row.id, {statut: 'Fait'}); toast('Étape ' + row.num + ' marquée comme faite'); } catch (e) { toast('Erreur : ' + (e.message || e)); }
+}
+
+function renderCalc() {
+  const c = calc(); const H = num($('#cH').value), F = num($('#cF').value), P = num($('#cP').value), T = num(settings.taux_horaire);
+  const r = $('#calcRes'); r.replaceChildren();
+  if (!T) { r.append('Renseigne ton taux horaire minimum dans ', el('a', {href: '#reglages', text: 'Réglages', onclick: (e) => { e.preventDefault(); openTab('reglages'); }}), ' pour activer le calcul.'); return; }
+  const plancher = (H * T + F) / (1 - c.rate);
+  r.append(el('div', {}, 'Prix plancher : ', el('b', {text: eur(plancher)})), el('div', {class: 'small muted', text: H + ' h × ' + eur(T) + ' + ' + eur(F) + ' de frais, cotisations (' + nf2.format(c.rate * 100) + ' %) comprises. En dessous, tu perds de l\'argent.'}));
+  if (P) { const rem = P - plancher; r.append(el('div', {class: 'mt'}, rem >= 0 ? el('span', {}, 'Remise maximale : ', el('b', {text: eur(rem) + ' (' + Math.floor(rem / P * 100) + ' %)'})) : el('b', {style: 'color:var(--bad)', text: 'Ce prix est ' + eur(-rem) + ' sous ton plancher.'}))); }
+}
+
+let calMonth = new Date(); calMonth.setDate(1);
+function events() {
+  const ev = [];
+  state.rdv.forEach((r) => r.date && ev.push({d: r.date, t: (r.heure ? r.heure + ' · ' : '') + r.titre, c: 'var(--acc)', k: 'Rendez-vous', coll: 'rdv', row: r}));
+  state.prospects.filter((p) => p.relance && p.statut !== 'Gagné' && p.statut !== 'Perdu').forEach((p) => ev.push({d: p.relance, t: 'Relancer ' + p.nom, c: 'var(--bad)', k: 'Relance', coll: 'prospects', row: p}));
+  state.projets.filter((p) => p.livraison && p.statut !== 'Livré').forEach((p) => ev.push({d: p.livraison, t: 'Livrer ' + p.titre, c: 'var(--ok)', k: 'Livraison', coll: 'projets', row: p}));
+  state.abonnements.filter((a) => a.renouvellement).forEach((a) => ev.push({d: a.renouvellement, t: 'Renouveler ' + a.libelle, c: 'var(--warn)', k: 'Renouvellement', coll: 'abonnements', row: a}));
+  return ev;
+}
+function renderAgenda() {
+  const ev = events(); const m = calMonth;
+  const title = m.toLocaleDateString('fr-FR', {month: 'long', year: 'numeric'}); $('#calTitle').textContent = title.charAt(0).toUpperCase() + title.slice(1);
+  const cal = $('#cal'); cal.replaceChildren(...['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map((d) => el('div', {class: 'hd', text: d})));
+  const start = new Date(m); start.setDate(1 - (start.getDay() + 6) % 7);
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start); d.setDate(start.getDate() + i);
+    if (i >= 35 && d.getMonth() !== m.getMonth()) break;
+    const iso = isoDay(d); const evs = ev.filter((e) => e.d === iso);
+    const cell = el('div', {class: 'd' + (d.getMonth() !== m.getMonth() ? ' out' : '') + (iso === todayIso() ? ' today' : '') + (evs.length ? ' has' : ''), title: evs.map((e) => e.t).join('\n') || null}, el('div', {style: 'font-weight:600', text: String(d.getDate())}), ...evs.map((e) => el('span', {class: 'dot', style: 'background:' + e.c})));
+    if (evs.length) cell.onclick = () => toast(evs.map((e) => e.t).join(' · '));
+    cal.append(cell);
+  }
+  const up = $('#upcoming');
+  const next = ev.filter((e) => { const n = daysFromToday(e.d); return n !== null && n >= -7 && n <= 30; }).sort((a, b) => a.d.localeCompare(b.d));
+  if (!next.length) { up.replaceChildren(el('div', {class: 'empty', text: 'Rien de prévu. Ajoute un rendez-vous ou une date de relance à un prospect.'})); return; }
+  const out = []; let cur = '';
+  next.forEach((e) => { if (e.d !== cur) { cur = e.d; const n = daysFromToday(e.d); out.push(el('div', {class: 'day', text: n === 0 ? 'Aujourd\'hui' : n === 1 ? 'Demain' : n < 0 ? 'En retard · ' + frDate(e.d) : frDate(e.d)})); }
+    out.push(el('div', {class: 'ev', onclick: () => openForm(e.coll, e.row)}, el('span', {class: 'dot', style: 'background:' + e.c}), el('span', {style: 'flex:1', text: e.t}), el('span', {class: 'small muted', text: e.k}))); });
+  up.replaceChildren(...out);
+}
+function renderBiblio() {
+  const rows = state.biblio.slice().sort(S.biblio.sort);
+  $('#biblioList').replaceChildren(...(rows.length ? rows.map((r) => el('details', {class: 'bib'}, el('summary', {}, el('span', {style: 'flex:1', text: r.titre}), pill(r.categorie)), el('pre', {text: r.contenu || ''}), el('button', {class: 'btn sm mt', onclick: () => openForm('biblio', r)}, 'Modifier'))) : [el('div', {class: 'empty', text: 'Ajoute tes offres, tarifs et scripts ici : les agents s\'en servent.'})]));
+}
+function renderMemoire() {
+  const rows = state.memoire.slice().sort(S.memoire.sort);
+  $('#memList').replaceChildren(...(rows.length ? rows.map((r) => el('div', {class: 'mem', onclick: () => openForm('memoire', r)}, icon('layers'), el('div', {}, el('div', {style: 'font-weight:650', text: (r.agent || 'Général') + ' · ' + frDate(r.date)}), el('div', {class: 'muted', text: r.lecon})))) : [el('div', {class: 'empty', text: 'Aucune leçon pour l\'instant. Elles arrivent au fil de ton activité et après chaque bilan du mois.'})]));
+}
+
+// ---------- tabs ----------
+function openTab(id) {
+  if (!document.getElementById('p-' + id)) id = 'assistant';
+  $$('.nav').forEach((t) => t.classList.toggle('on', t.dataset.tab === id));
+  $$('.panel').forEach((p) => { const on = p.id === 'p-' + id; p.hidden = !on; p.classList.toggle('enter', on); });
+  try { history.replaceState(null, '', '#' + id); } catch (e) {}
+  if (id === 'assistant') requestAnimationFrame(() => scrollChat(true));
+}
+$$('.nav').forEach((t) => t.addEventListener('click', () => openTab(t.dataset.tab)));
+$$('[data-add]').forEach((b) => b.addEventListener('click', () => openForm(b.dataset.add, null)));
+$('#bilanMois').onclick = () => ask('Fais le bilan du mois : ce qui a marché ou pas, et propose-moi des ajustements et des leçons à retenir. N\'enregistre rien avant que je valide.', 'coach');
+$('#calPrev').onclick = () => { calMonth.setMonth(calMonth.getMonth() - 1); renderAgenda(); };
+$('#calNext').onclick = () => { calMonth.setMonth(calMonth.getMonth() + 1); renderAgenda(); };
+['#cH', '#cF', '#cP'].forEach((s) => $(s).addEventListener('input', renderCalc));
+window.addEventListener('hashchange', () => openTab((location.hash || '').slice(1)));
+
+// ---------- modal form ----------
+let editing = null; let delArmed = false;
+function openForm(coll, row) {
+  const sc = S[coll]; editing = {coll, id: row ? row.id : null}; delArmed = false;
+  $('#mTitle').textContent = (row ? 'Modifier : ' : 'Ajouter : ') + sc.label;
+  const f = $('#mForm'); f.replaceChildren();
+  sc.fields.forEach((fd) => {
+    const id = 'f_' + fd.k; let input;
+    const val = row ? (row[fd.k] ?? '') : (fd.t === 'date' && fd.k === 'date' ? todayIso() : fd.k === 'num' && coll === 'etapes' ? (Math.max(0, ...state.etapes.map((e) => num(e.num))) + 1) : '');
+    if (fd.t === 'select') { input = el('select', {id}); fd.o.forEach((o) => input.append(el('option', {value: o, text: o}))); input.value = val || fd.o[0]; }
+    else if (fd.t === 'textarea') { input = el('textarea', {id}); input.value = val; }
+    else { input = el('input', {id, type: fd.t === 'number' ? 'number' : fd.t === 'date' ? 'date' : fd.t === 'time' ? 'time' : 'text', step: fd.t === 'number' ? 'any' : null}); input.value = val; }
+    f.append(el('div', {class: 'field'}, el('label', {for: id, text: fd.l + (fd.req ? ' *' : '')}), input));
+  });
+  $('#mDel').hidden = !row; $('#mDel').textContent = 'Supprimer';
+  $('#ov').hidden = false; setTimeout(() => { const first = f.querySelector('input,select,textarea'); if (first) first.focus(); }, 30);
+}
+const closeForm = () => { $('#ov').hidden = true; editing = null; };
+$('#mForm').addEventListener('submit', (e) => e.preventDefault());
+$('#mCancel').onclick = closeForm;
+$('#ov').addEventListener('click', (e) => { if (e.target === $('#ov')) closeForm(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#ov').hidden) closeForm(); });
+$('#mSave').onclick = async () => {
+  if (!editing) return; const sc = S[editing.coll]; const data = {};
+  for (const fd of sc.fields) { const v = $('#f_' + fd.k).value; if (fd.req && !String(v).trim()) { toast('« ' + fd.l + ' » est obligatoire.'); return; } data[fd.k] = v; }
+  try {
+    const id = editing.id || uid(); let out = clean(editing.coll, data);
+    if (editing.id) { const prev = {...(state[editing.coll].find((r) => r.id === id) || {})}; delete prev.id; out = {...prev, ...out}; } else out.cree = new Date().toISOString();
+    await save(editing.coll, id, out); toast('Enregistré'); closeForm();
+  } catch (e) { toast('Erreur : ' + (e.message || e)); }
+};
+$('#mDel').onclick = async () => {
+  if (!editing || !editing.id) return;
+  if (!delArmed) { delArmed = true; $('#mDel').textContent = 'Confirmer la suppression'; return; }
+  try { await remove(editing.coll, editing.id); toast('Supprimé'); closeForm(); } catch (e) { toast('Erreur : ' + (e.message || e)); }
+};
+
+// ---------- settings ----------
+function fillSettings() {
+  if (document.activeElement && document.activeElement.closest && document.activeElement.closest('#p-reglages')) return;
+  $('#sObj').value = settings.objectif ?? ''; $('#sTaux').value = settings.taux_horaire ?? ''; $('#sCot').value = settings.cotisations ?? '';
+  $('#sAcre').value = settings.acre || 'non'; $('#sPlaf').value = settings.plafond ?? ''; $('#sDebut').value = settings.debut || '';
+}
+$('#saveSettings').onclick = async () => {
+  const v = {objectif: num($('#sObj').value), taux_horaire: $('#sTaux').value === '' ? '' : num($('#sTaux').value), cotisations: num($('#sCot').value), acre: $('#sAcre').value, plafond: num($('#sPlaf').value), debut: $('#sDebut').value || ''};
+  try { if (!db) throw new Error('Données indisponibles'); settings = {...settings, ...v}; await db.doc('reglages/main').set(settings); toast('Réglages enregistrés'); renderAll(); } catch (e) { toast('Erreur : ' + (e.message || e)); }
+};
+
+// ---------- assistant ----------
+const agentPick = $('#agentPick');
+function buildPicker() { const v = agentPick.value || 'auto'; agentPick.replaceChildren(...AGENTS.map((a) => el('option', {value: a.id, text: a.id === 'auto' ? boss().p + ' choisit le bon agent' : fullName(a)}))); agentPick.value = v; }
+buildPicker();
+agentPick.addEventListener('change', paintWho);
+function paintWho() { const a = agentById(agentPick.value); const w = $('#chatWho'); if (w) w.replaceChildren(avatar(a, true), el('div', {}, el('div', {class: 'wn', text: a.p}), el('div', {class: 'wf', text: a.id === 'auto' ? (a.g === 'h' ? 'Ton assistant · il' : 'Ton assistante · elle') + ' passe la main au bon agent' : a.fn + ' · ' + famOf(a).label}))); }
+const prefill = (p, agent) => { openTab('assistant'); if (agent) agentPick.value = agent; const t = $('#input'); t.value = p; autoGrow(); t.focus(); t.setSelectionRange(p.length, p.length); };
+const needsMore = (p) => /(:|de)\s*$/.test(p) || /chez\s*$/.test(p);
+const CHIPS = [['sun', 'Mon point du jour', 'Fais mon point du jour : où j\'en suis et quoi faire aujourd\'hui, dans l\'ordre.', 'coach'], ['check', 'J\'ai fini…', 'J\'ai fini : '], ['walk', 'Je suis passé chez…', 'Je suis passé chez '], ['bell', 'Qui relancer ?', 'Qui dois-je relancer aujourd\'hui ? Donne-moi un message prêt pour chacun.', 'prospection'], ['chart', 'Bilan de la semaine', 'Fais mon bilan de la semaine.', 'coach']];
+$('#chips').replaceChildren(...CHIPS.map(([ic, l, p, ag]) => el('button', {class: 'chip', onclick: () => (needsMore(p) ? prefill(p, ag) : ask(p, ag))}, icon(ic), l)));
+function buildGrid() { $('#agentGrid').replaceChildren(...AGENTS.filter((a) => a.id !== 'auto').map((a) => el('div', {class: 'card agent', style: '--fc:' + famOf(a).col},
+  el('div', {class: 'h'}, avatar(a, true), el('div', {style: 'flex:1'}, el('div', {class: 'an', text: a.p}), el('div', {class: 'af'}, icon(a.i), a.n))), el('div', {class: 'fam', text: famOf(a).label}), el('div', {class: 'd', text: a.d}), a.lim ? el('div', {class: 'lim'}, icon('info'), el('span', {text: a.lim})) : null,
+  el('div', {class: 'row'}, ...(a.a || []).map(([l, p]) => el('button', {class: 'btn sm', onclick: () => (needsMore(p) ? prefill(p, a.id) : ask(p, a.id))}, l)), el('button', {class: 'btn sm pri', onclick: () => prefill('', a.id)}, icon('message'), 'Parler'))))); }
+buildGrid();
+
+function mdToNodes(text, withCursor) {
+  const box = el('div'); const lines = String(text || '').replace(/\r/g, '').split('\n'); let ul = null;
+  const inline = (s, parent) => { s.split(/(\*\*[^*]+\*\*)/g).forEach((p) => { if (/^\*\*[^*]+\*\*$/.test(p)) parent.append(el('b', {text: p.slice(2, -2)})); else if (p) parent.append(document.createTextNode(p.replace(/^#+\s*/, '').replace(/\*\*/g, ''))); }); };
+  lines.forEach((ln) => {
+    const m = ln.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)$/);
+    if (m) { if (!ul) { ul = el('ul'); box.append(ul); } const li = el('li'); inline(m[1], li); ul.append(li); }
+    else { ul = null; if (ln.trim() === '') box.append(el('div', {style: 'height:6px'})); else { const p = el('div'); if (/^#+\s/.test(ln)) p.style.fontWeight = '700'; inline(ln, p); box.append(p); } }
+  });
+  if (withCursor) { const last = box.lastElementChild && (box.lastElementChild.tagName === 'UL' ? box.lastElementChild.lastElementChild : box.lastElementChild); (last || box).append(el('span', {class: 'cursor'})); }
+  return box;
+}
+const msgsBox = $('#msgs');
+let lastSig = '';
+function allMsgs() {
+  const map = new Map(); state.messages.forEach((m) => map.set(m.id, m)); local.forEach((m, id) => { if (!map.has(id)) map.set(id, m); });
+  return Array.from(map.values()).sort((a, b) => String(a.at).localeCompare(String(b.at))).slice(-60);
+}
+function msgNode(m, isNew) {
+  const tm = m.at ? new Date(m.at).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'}) : '';
+  if (m.role === 'user') return el('div', {class: 'msg u' + (isNew ? ' new' : '')}, m.text, tm ? el('span', {class: 'time', text: tm}) : null);
+  const ag = agentById(m.agent || 'auto');
+  const d = el('div', {class: 'msg a' + (isNew ? ' new' : ''), style: '--fc:' + famOf(ag).col});
+  d.append(el('div', {class: 'who'}, avatar(ag), el('span', {text: fullName(ag)})));
+  d.append(mdToNodes(m.text));
+  if (tm) d.append(el('span', {class: 'time', text: tm}));
+  if (m.actions) d.append(el('div', {class: 'acts'}, ...String(m.actions).split(' · ').filter(Boolean).map((a) => el('div', {}, icon('check'), ' ' + a.replace(/^[^\wÀ-ÿ]+/, '')))));
+  return d;
+}
+function scrollChat(force) { if (force || msgsBox.scrollHeight - msgsBox.scrollTop - msgsBox.clientHeight < 120) msgsBox.scrollTop = msgsBox.scrollHeight; }
+function renderMsgs() {
+  const list = allMsgs(); const sig = list.map((m) => m.id + (m.text || '').length).join('|');
+  if (sig === lastSig && msgsBox.childElementCount) return;
+  const prevIds = new Set(lastSig.split('|').map((s) => s.replace(/\d+$/, '')));
+  lastSig = sig;
+  const nodes = list.length ? list.map((m) => msgNode(m, !prevIds.has(m.id) && lastSig !== '')) : [el('div', {class: 'msg sys', text: 'Dis-moi ce que tu as fait, ce qui te bloque, ou demande un message, un devis, un planning. Je mets tes données à jour et je te dis quoi faire ensuite.'})];
+  const live = $('#liveMsg');
+  msgsBox.replaceChildren(...nodes); if (live) msgsBox.append(live);
+  scrollChat(true);
+}
+
+// live bubble, updated in place
+let live = null, liveText = '', liveRaf = 0, liveActs = [];
+let liveAgent = 'auto';
+const TAG = /^\s*\[\[([a-z]+)\]\]\s*/;
+function liveWho(id) { if (!live) return; const a = agentById(id); live.style.setProperty('--fc', famOf(a).col); const w = live.querySelector('.who'); w.replaceChildren(avatar(a), el('span', {text: fullName(a)})); }
+function startLive(agent) {
+  liveAgent = agent || 'auto';
+  live = el('div', {class: 'msg a new', id: 'liveMsg'});
+  live.append(el('div', {class: 'who'}));
+  live.append(el('div', {class: 'body'}, el('span', {class: 'typing'}, el('i'), el('i'), el('i'))));
+  live.append(el('div', {class: 'acts', hidden: true}));
+  liveWho(liveAgent);
+  msgsBox.append(live); scrollChat(true);
+}
+function paintLive() {
+  liveRaf = 0; if (!live) return;
+  const body = live.querySelector('.body'); let shown = liveText.replace(/^Thinking\.*\s*/i, '');
+  const m = shown.match(TAG); if (m) { if (AGENTS.some((a) => a.id === m[1]) && m[1] !== liveAgent) { liveAgent = m[1]; liveWho(liveAgent); } shown = shown.replace(TAG, ''); }
+  else if (/^\s*\[\[?[a-z]*\]?$/.test(shown)) shown = '';
+  body.replaceChildren(shown ? mdToNodes(shown, true) : el('span', {class: 'typing'}, el('i'), el('i'), el('i')));
+  const acts = live.querySelector('.acts'); acts.hidden = !liveActs.length; acts.replaceChildren(...liveActs.map((a) => el('div', {}, icon('check'), ' ' + a)));
+  scrollChat(false);
+}
+const queuePaint = () => { if (!liveRaf) liveRaf = requestAnimationFrame(paintLive); };
+function endLive() { if (live) live.remove(); live = null; liveText = ''; liveActs = []; }
+
+function setStatus(txt, kind) {
+  const s = $('#status'); s.replaceChildren();
+  if (kind === 'rec') s.append(el('span', {class: 'wave'}, el('i'), el('i'), el('i'), el('i')));
+  if (kind === 'speak') s.append(icon('volume'));
+  if (txt) s.append(el('span', {text: txt}));
+}
+
+function contextBlock(agentId) {
+  const c = calc(); const a = agentById(agentId);
+  const short = (r, keys) => keys.map((k) => r[k] !== undefined && r[k] !== '' ? k + '=' + r[k] : '').filter(Boolean).join(', ');
+  const L = [];
+  L.push('Tu es l\'assistant de pilotage de LM Propel, la micro-entreprise de Léo Mugnier (Vesoul, 70). LM Propel vend des sites et applications créés avec Claude (hébergement géré par Léo), des automatisations et des assistants IA, surtout aux commerces et associations locaux. Léo a environ 35 h par semaine et 0 € de budget.');
+  L.push('Date du jour : ' + new Date().toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}) + ' (ISO ' + todayIso() + ').');
+  L.push('RÈGLES : réponds en français, tutoie Léo, sois direct et concret, court (8 lignes max sauf document demandé), sans emoji. Quand Léo raconte ce qu\'il a fait, mets ses données à jour avec les outils, puis confirme en une phrase. Ne supprime jamais rien. Tu ne peux rien envoyer à personne : tu rédiges, Léo envoie. N\'invente ni prix ni faits : utilise la bibliothèque et les réglages, sinon demande. Dates au format AAAA-MM-JJ dans les outils. Si tu ne sais pas de quelle fiche il parle, demande. Termine par une ligne « Prochaine action : … ».');
+L.push('ÉQUIPE : ' + (boss().g === 'h' ? 'l\'assistant principal s\'appelle ' : 'l\'assistante principale s\'appelle ') + boss().p + '. Agents : ' + AGENTS.filter((x) => x.id !== 'auto').map((x) => x.p + ' (' + x.n + ', id ' + x.id + ')').join(', ') + '.');
+  if (a.id !== 'auto') L.push('Tu es ' + a.p + ', l\'agent ' + a.n + ' de l\'équipe de ' + boss().p + '. Tu es ' + (a.g === 'h' ? 'un homme' : 'une femme') + '. Parle en ton nom (je). Consignes : ' + a.c + ' Commence ta réponse par [[' + a.id + ']].');
+  else L.push('Choisis qui répond : ' + boss().p + ' (id auto) pour le pilotage général, ou l\'agent le plus adapté. COMMENCE OBLIGATOIREMENT ta réponse par la balise [[id]] de celui qui répond (ex. [[prospection]] ou [[auto]]), puis réponds en tant que ce personnage, à la première personne. Consignes des agents : ' + AGENTS.filter((x) => x.c).map((x) => x.p + ' (' + (x.g === 'h' ? 'homme' : 'femme') + ')/' + x.n + ' — ' + x.c).join(' | '));
+  L.push('Réponses lues à voix haute : phrases courtes et naturelles, pas de tableaux.');
+  L.push('MÉMOIRE (leçons à appliquer) : ' + (state.memoire.slice(-25).map((m) => '[' + (m.agent || 'général') + '] ' + m.lecon).join(' ; ') || 'aucune'));
+  L.push('Après un résultat instructif (message qui a eu une réponse, prix accepté ou refusé, objection), propose d\'enregistrer une leçon avec l\'outil memoriser ; enregistre directement si Léo l\'a demandé.');
+  L.push('RÉGLAGES : objectif mensuel ' + settings.objectif + ' €, taux horaire min ' + (settings.taux_horaire || 'non défini') + ' €/h, cotisations ' + settings.cotisations + ' %' + (settings.acre === 'oui' ? ' (ACRE : −25 %)' : '') + ', plafond ' + settings.plafond + ' €, début d\'activité ' + (settings.debut || 'pas encore') + '.');
+  L.push('CHIFFRES : étapes ' + c.faites + '/' + c.total + ' faites ; CA encaissé ce mois ' + Math.round(c.caMois) + ' € ; année ' + Math.round(c.caAn) + ' € ; à mettre de côté ce mois ' + Math.round(c.aMettre) + ' € ; devis en attente ' + Math.round(c.devisAttente) + ' € ; récurrent ' + c.recurrent + ' €/mois ; heures ' + c.heures + '.');
+  L.push('ÉTAPES (id|num|statut|étape|quand) : ' + c.et.map((e) => e.id + '|' + e.num + '|' + e.statut + '|' + e.etape + '|' + (e.quand || '')).join(' ; '));
+  const cap = (coll, keys, n = 40) => { const rows = state[coll].slice(-n); return rows.length ? rows.map((r) => 'id=' + r.id + ' ' + short(r, keys)).join(' ; ') : 'aucun'; };
+  L.push('PROSPECTS : ' + cap('prospects', ['nom', 'type', 'statut', 'relance', 'montant', 'contact', 'besoin', 'notes']));
+  L.push('RDV : ' + cap('rdv', ['titre', 'date', 'heure', 'avec', 'lieu']));
+  L.push('CLIENTS : ' + cap('clients', ['nom', 'statut', 'temoignage', 'avis', 'notes']));
+  L.push('PROJETS : ' + cap('projets', ['titre', 'client', 'statut', 'livraison', 'heures_prevues', 'prix']));
+  L.push('ABONNEMENTS : ' + cap('abonnements', ['libelle', 'client', 'mensuel', 'cout', 'renouvellement', 'url']));
+  L.push('FACTURES : ' + cap('factures', ['numero', 'client', 'date', 'montant', 'payee', 'date_paiement']));
+  L.push('SUPPORT : ' + cap('support', ['client', 'date', 'demande', 'statut']));
+  L.push('BIBLIOTHÈQUE : ' + (state.biblio.map((b) => b.titre + ' [' + b.categorie + '] : ' + String(b.contenu || '').slice(0, 400)).join(' || ') || 'vide'));
+  L.push('ALERTES : ' + actionsAndAlerts(c).alerts.map((x) => x.t).join(' ; '));
+  L.push('Collections et champs : ' + Object.keys(S).map((k) => k + '(' + S[k].fields.map((f) => f.k + (f.o ? ':' + f.o.join('/') : '')).join(', ') + ')').join(' ; '));
+  return L.join('\n');
+}
+
+function tools(acts) {
+  const collEnum = Object.keys(S);
+  const name = (r) => r.nom || r.titre || r.etape || r.libelle || r.numero || r.client || '';
+  return [
+    {name: 'ajouter', description: 'Ajoute une fiche dans une collection.', inputSchema: {type: 'object', properties: {collection: {type: 'string', enum: collEnum}, data: {type: 'object'}}, required: ['collection', 'data']},
+      execute: async ({collection, data}) => { if (!S[collection]) throw new Error('Collection inconnue'); const id = uid(); const d = clean(collection, data || {}); d.cree = new Date().toISOString(); await save(collection, id, d); acts.push('Ajouté (' + S[collection].label + ') : ' + name(d)); queuePaint(); return {ok: true, id}; }},
+    {name: 'modifier', description: 'Modifie les champs d\'une fiche existante, par son id.', inputSchema: {type: 'object', properties: {collection: {type: 'string', enum: collEnum}, id: {type: 'string'}, data: {type: 'object'}}, required: ['collection', 'id', 'data']},
+      execute: async ({collection, id, data}) => { if (!S[collection]) throw new Error('Collection inconnue'); const row = state[collection].find((r) => r.id === id); if (!row) throw new Error('Fiche introuvable : ' + id); const d = clean(collection, data || {}, true); await patch(collection, id, d); acts.push('Mis à jour : ' + name(row) + (d.statut ? ' → ' + d.statut : '')); queuePaint(); return {ok: true}; }},
+    {name: 'memoriser', description: 'Enregistre une leçon apprise pour améliorer les prochaines réponses.', inputSchema: {type: 'object', properties: {agent: {type: 'string'}, lecon: {type: 'string'}}, required: ['lecon']},
+      execute: async ({agent, lecon}) => { await save('memoire', uid(), {agent: String(agent || 'Général').slice(0, 40), lecon: String(lecon).slice(0, 600), date: todayIso()}); acts.push('Leçon mémorisée'); queuePaint(); return {ok: true}; }},
+    {name: 'reglages', description: 'Met à jour un réglage : objectif (€/mois), taux_horaire (€/h), acre (oui/non), debut (AAAA-MM-JJ).', inputSchema: {type: 'object', properties: {objectif: {type: 'number'}, taux_horaire: {type: 'number'}, acre: {type: 'string', enum: ['oui', 'non']}, debut: {type: 'string'}}},
+      execute: async (v) => { const nv = {}; if (v.objectif != null) nv.objectif = num(v.objectif); if (v.taux_horaire != null) nv.taux_horaire = num(v.taux_horaire); if (v.acre) nv.acre = v.acre === 'oui' ? 'oui' : 'non'; if (v.debut && /^\d{4}-\d{2}-\d{2}$/.test(v.debut)) nv.debut = v.debut; settings = {...settings, ...nv}; await db.doc('reglages/main').set(settings); acts.push('Réglages mis à jour'); queuePaint(); return {ok: true}; }},
+  ];
+}
+
+// voice output
+let speakOn = lsGet('lm_tts') === '1';
+function paintTts() { const b = $('#ttsToggle'); b.classList.toggle('on', speakOn); b.setAttribute('aria-pressed', speakOn ? 'true' : 'false'); }
+function setupTts() {
+  paintTts();
+  $('#ttsToggle').onclick = () => { speakOn = !speakOn; lsSet('lm_tts', speakOn ? '1' : '0'); paintTts(); if (!speakOn && tts) { try { tts.stop(); } catch (e) {} } };
+  try { tts.onState(({state: st}) => { if (st === 'speaking') setStatus('Lecture de la réponse… (clique sur le haut-parleur pour couper)', 'speak'); else if (!busy && !listening) setStatus(''); }); } catch (e) {}
+}
+function speak(text, agentId) {
+  if (!tts) return Promise.resolve(false);
+  const voice = teamCfg(agentById(agentId || 'auto').f).voice;
+  const plain = String(text).replace(/\*\*/g, '').replace(/^#+\s*/gm, '').replace(/^\s*[-*•]\s+/gm, '').replace(/\n{2,}/g, '\n').slice(0, 1900);
+  const go = () => tts.speak(plain, {language: 'fr', rate: 1.3, voice, g: teamCfg(agentById(agentId || 'auto').f).g}).then(() => true);
+  return go().catch((e) => { if (e && e.code === 'busy') return new Promise((r) => setTimeout(r, 700)).then(go).catch(() => false); return false; });
+}
+
+let busy = false;
+async function ask(text, agentId, fromVoice) {
+  openTab('assistant');
+  if (agentId) agentPick.value = agentId;
+  const t = String(text || '').trim(); if (!t) return;
+  if (busy) { toast('Attends la fin de la réponse en cours.'); return; }
+  if (!sample) { toast('L\'assistant n\'est pas disponible ici.'); return; }
+  if (!db) { toast('Données indisponibles.'); return; }
+  busy = true; $('#sendBtn').disabled = true; $('#input').value = ''; autoGrow();
+  if (tts) { try { tts.stop(); } catch (e) {} }
+  const agent = agentPick.value || 'auto';
+  const history = allMsgs().slice(-10).map((m) => ({role: m.role === 'user' ? 'user' : 'assistant', content: m.text}));
+  const at = new Date().toISOString(); const uId = uid();
+  local.set(uId, {id: uId, role: 'user', text: t, at, agent}); renderMsgs();
+  save('messages', uId, {role: 'user', text: t, at, agent}).catch(() => {});
+  while (history.length && history[0].role !== 'user') history.shift();
+  const merged = []; history.forEach((m) => { if (merged.length && merged[merged.length - 1].role === m.role) merged[merged.length - 1].content += '\n' + m.content; else merged.push({...m}); });
+  if (merged.length && merged[merged.length - 1].role === 'user') merged.pop();
+  merged.push({role: 'user', content: '<contexte>\n' + contextBlock(agent) + '\n</contexte>\n\nMessage de Léo : ' + t});
+  startLive(agent); setStatus('L\'assistant répond…');
+  const acts = []; liveActs = acts;
+  let answer = '';
+  try {
+    const res = await sample(merged, {cache: false, modelTier: 'default', tools: tools(acts), onText: ({text: tx}) => { liveText = tx || ''; queuePaint(); }});
+    answer = ((res && res.text) || liveText || '').replace(/^Thinking\.*\s*/i, '').trim() || '(pas de réponse)';
+  } catch (e) {
+    const msg = e && e.code === 'not_granted' ? 'Tu as refusé l\'accès à l\'assistant. Réactive-le pour l\'utiliser.' : e && e.code === 'rate_limited' ? 'Trop de demandes d\'un coup, réessaie dans une minute.' : (e && ['config', 'quota', 'ia'].includes(e.code) ? e.message : 'Erreur de l\'assistant : ' + ((e && e.message) || e));
+    answer = (liveText ? liveText.replace(/^Thinking\.*\s*/i, '') + '\n\n' : '') + msg;
+  }
+  let who = agent; const tm = answer.match(TAG);
+  if (tm) { if (AGENTS.some((a) => a.id === tm[1])) who = tm[1]; answer = answer.replace(TAG, ''); }
+  else if (liveAgent && liveAgent !== 'auto') who = liveAgent;
+  answer = answer.replace(/\[\[[a-z]+\]\]\s*/g, '').trim() || '(pas de réponse)';
+  const aId = uid(); const aMsg = {id: aId, role: 'assistant', text: answer, at: new Date(Date.now() + 5).toISOString(), agent: who, actions: acts.join(' · ')};
+  local.set(aId, aMsg); endLive(); busy = false; $('#sendBtn').disabled = false; setStatus(''); renderMsgs();
+  const {id: _x, ...store} = aMsg; save('messages', aId, store).catch(() => {});
+  if (speakOn || fromVoice) {
+    setStatus(agentById(who).p + ' te répond…', 'speak');
+    const spoken = await speak(answer, who);
+    setStatus('');
+    if (fromVoice && convo) relisten(spoken);
+  }
+}
+const autoGrow = () => { const t = $('#input'); t.style.height = 'auto'; t.style.height = Math.min(240, t.scrollHeight) + 'px'; };
+$('#sendBtn').onclick = () => ask($('#input').value);
+$('#input').addEventListener('input', autoGrow);
+$('#input').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask($('#input').value); } });
+$('#clearChat').onclick = async () => {
+  const b = $('#clearChat'); if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.lastChild.textContent = 'Confirmer ?'; setTimeout(() => { b.dataset.armed = ''; b.lastChild.textContent = 'Effacer'; }, 3000); return; }
+  b.dataset.armed = ''; b.lastChild.textContent = 'Effacer'; local.clear();
+  for (const m of state.messages) { try { await remove('messages', m.id); } catch (e) {} }
+};
+
+// voice input — mode conversation : un clic pour démarrer, envoi automatique quand tu te tais,
+// et le micro se relance tout seul après la réponse.
+let listening = false;
+let convo = lsGet('lm_convo') !== '0';
+let relistenFn = () => {};
+function relisten(spoken) { relistenFn(spoken); }
+function setupMic() {
+  const mic = $('#micBtn'); mic.hidden = false;
+  const ct = $('#convoToggle'); ct.hidden = false;
+  const paintConvo = () => { ct.classList.toggle('on', convo); ct.setAttribute('aria-pressed', convo ? 'true' : 'false'); };
+  paintConvo();
+  ct.onclick = () => { convo = !convo; lsSet('lm_convo', convo ? '1' : '0'); paintConvo(); };
+  let base = '', finals = '', partial = '', stopping = false, silenceT = 0, session = false;
+  const SILENCE = 1600;
+  const show = () => { $('#input').value = (base + ' ' + finals + ' ' + partial).replace(/\s+/g, ' ').trim(); autoGrow(); };
+  const arm = () => { clearTimeout(silenceT); if (convo && (finals || partial)) silenceT = setTimeout(finish, SILENCE); };
+  dictation.onPartial(({text}) => { partial = text || ''; show(); arm(); });
+  dictation.onFinal(({text}) => { finals = (finals + ' ' + (text || '')).trim(); partial = ''; show(); arm(); });
+  dictation.onState(({state: st, reason}) => {
+    listening = st === 'listening';
+    mic.classList.toggle('rec', listening); mic.replaceChildren(icon(listening ? 'stop' : 'mic'));
+    mic.setAttribute('aria-label', listening ? 'Arrêter et envoyer' : 'Parler');
+    if (listening) setStatus(convo ? 'Je t\'écoute… j\'envoie dès que tu t\'arrêtes de parler.' : 'Je t\'écoute… clique sur le carré pour envoyer.', 'rec');
+    else { if (!busy) setStatus(session ? 'Appuie sur Espace ou sur le micro pour reprendre.' : '');
+      if (!stopping && convo && (finals || partial) && reason !== 'viewer_stopped') finish(); }
+  });
+  async function finish() {
+    clearTimeout(silenceT);
+    if (stopping) return; stopping = true;
+    try { if (listening) await dictation.stop(); } catch (e) {}
+    await new Promise((r) => setTimeout(r, 200));
+    partial = ''; show(); stopping = false;
+    const v = $('#input').value.trim(); base = ''; finals = '';
+    if (v) ask(v, null, true);
+  }
+  function begin() {
+    if (busy) { toast('Attends la fin de la réponse en cours.'); return; }
+    if (tts) { try { tts.stop(); } catch (e) {} }
+    base = $('#input').value.trim(); finals = ''; partial = ''; session = true;
+    return dictation.start().catch((e) => { if (e && e.code === 'not_granted') { mic.hidden = true; session = false; toast('Micro refusé : tu peux continuer à écrire.'); } throw e; });
+  }
+  mic.onclick = () => {
+    if (listening) { if (convo) { session = false; } finish(); return; }
+    const p = begin(); if (p) p.catch(() => {});
+  };
+  // Espace (hors champ de texte) = parler / envoyer
+  document.addEventListener('keydown', (e) => {
+    if (e.code !== 'Space' || e.repeat) return;
+    const tg = e.target; if (tg && (tg.tagName === 'TEXTAREA' || tg.tagName === 'INPUT' || tg.tagName === 'SELECT' || tg.isContentEditable)) return;
+    if ($('#p-assistant').hidden || !$('#ov').hidden) return;
+    e.preventDefault(); mic.click();
+  });
+  relistenFn = () => {
+    if (!session || !convo) return;
+    setTimeout(() => {
+      if (busy || listening) return;
+      const p = begin(); if (p) p.catch(() => setStatus('À toi : appuie sur Espace ou sur le micro pour répondre.', 'rec'));
+    }, 350);
+  };
+}
+
+
+// ---------- voix des équipes ----------
+function refreshTeams() {
+  teamOv = settings.equipes || {}; applyNames(); buildPicker(); buildGrid(); paintWho(); buildVoices();
+  lastSig = ''; renderMsgs();
+}
+function buildVoices() {
+  const box = $('#voiceRows'); if (!box) return;
+  box.replaceChildren(...Object.keys(FAM).map((f) => {
+    const cfg = teamCfg(f); const members = AGENTS.filter((a) => a.f === f);
+    const vs = el('select', {'aria-label': 'Voix'}, ...VOICES.map(([v, l]) => el('option', {value: v, text: l})));
+    vs.value = cfg.voice;
+    const gs = el('select', {'aria-label': 'Genre'}, el('option', {value: 'f', text: 'Voix de femme'}), el('option', {value: 'h', text: 'Voix d\'homme'}));
+    gs.value = cfg.g;
+    const saveTeam = async () => {
+      const eq = {...(settings.equipes || {})}; eq[f] = {voice: vs.value, g: gs.value}; settings = {...settings, equipes: eq};
+      refreshTeams();
+      try { if (db) await db.doc('reglages/main').set(settings); toast('Voix enregistrée'); } catch (e) { toast('Erreur : ' + (e.message || e)); }
+    };
+    vs.onchange = saveTeam; gs.onchange = saveTeam;
+    const test = el('button', {class: 'btn sm', type: 'button', onclick: () => {
+      if (!tts) { toast('La voix n\'est pas disponible ici.'); return; }
+      const lead = members[0];
+      tts.speak('Bonjour Léo, je suis ' + lead.p + ', de l\'' + FAM[f].label.toLowerCase() + '.', {language: 'fr', voice: vs.value, rate: 1.15, g: gs.value}).catch(() => {});
+    }}, icon('volume'), 'Écouter');
+    return el('div', {class: 'vrow'}, el('div', {class: 'tn'}, el('span', {class: 'av', style: 'background:' + FAM[f].bg + ';color:' + FAM[f].col}, icon(f === 'assistant' ? 'headset' : f === 'vente' ? 'target' : f === 'argent' ? 'piggy' : 'users')), el('div', {}, FAM[f].label, el('small', {text: members.map((a) => a.p).join(', ')}))), vs, gs, test);
+  }));
+}
+buildVoices();
+
+// ---------- boot ----------
+openTab((location.hash || '').slice(1) || 'assistant');
+renderAll(); renderMsgs(); paintWho();
+init();
+setInterval(() => scheduleRender(), 60000);
+})();
+</script>
+<script>
+{
+  document.getElementById('installBtn')?.remove();
+  const $i = (id) => document.getElementById(id);
+  const msg = $i('iaMsg'), dot = $i('iaDot'), foot = $i('iaFoot');
+  const remplir = () => { const c = window.LM_IA.cfg(); $i('kGoogle').value = c.google || ''; $i('kOR').value = c.openrouter || ''; $i('kRelais').value = c.relais || ''; $i('kCode').value = c.relaisCode || ''; $i('kOllama').value = c.ollama ? 'oui' : 'non'; };
+  const heure = (t) => new Date(t).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
+  const paint = () => {
+    const e = window.LM_IA.etat(); const ok = e.modeles.some((m) => m.dispo);
+    msg.textContent = e.msg || ''; msg.style.color = ok ? 'var(--ok)' : 'var(--bad)';
+    dot.style.background = ok ? 'var(--ok)' : 'var(--bad)';
+    foot.textContent = ok ? (e.dernier ? 'IA : ' + e.dernier : 'IA gratuites prêtes') : 'IA à configurer';
+    $i('iaListe').replaceChildren(...e.modeles.map((m, i) => { const d = document.createElement('div'); d.style.cssText = 'display:flex;gap:8px;align-items:center';
+      const p = document.createElement('span'); p.style.cssText = 'width:8px;height:8px;border-radius:50%;flex:none;background:' + (m.dispo ? 'var(--ok)' : 'var(--warn)');
+      const t = document.createElement('span'); t.textContent = (i + 1) + '. ' + m.nom + (m.dispo ? '' : ' · en pause jusqu\'à ' + heure(m.jusqua)); d.append(p, t); return d; }));
+  };
+  window.LM_IA.surChange(paint); remplir(); paint();
+  $i('iaSave').onclick = () => { msg.textContent = 'Vérification des clés…'; msg.style.color = 'var(--muted)';
+    window.LM_IA.enregistrer({google: $i('kGoogle').value.trim(), openrouter: $i('kOR').value.trim(), relais: $i('kRelais').value.trim(), relaisCode: $i('kCode').value.trim(), ollama: $i('kOllama').value === 'oui'}); };
+  $i('iaTest').onclick = () => { msg.textContent = 'Recherche des IA…'; msg.style.color = 'var(--muted)'; window.LM_IA.verifier(); };
+  $i('dataExport').onclick = () => {
+    const a = document.createElement('a'); const d = new Date();
+    a.href = URL.createObjectURL(new Blob([window.LM_LOCAL.exporter()], {type: 'application/json'}));
+    a.download = 'cockpit-lmpropel-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + '.json'; a.click();
+  };
+  const importer = async (e) => { const f = e.target.files[0]; if (!f) return;
+    try { window.LM_LOCAL.importer(await f.text()); $i('bienvenue').hidden = true; notice2('Sauvegarde importée.'); } catch (err) { notice2('Fichier illisible.'); }
+    e.target.value = ''; };
+  const notice2 = (t) => { const d = document.createElement('div'); d.textContent = t; d.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#232836;border:1px solid #262b36;color:#e7e9ee;padding:10px 16px;border-radius:12px;z-index:99'; document.body.appendChild(d); setTimeout(() => d.remove(), 3000); };
+  $i('dataImport').onchange = importer; $i('dataImport2').onchange = importer;
+  try { const st = JSON.parse(localStorage.getItem('lmpropel_cockpit_db_v1') || 'null'); if (!st || !st.etapes || !Object.keys(st.etapes).length) $i('bienvenue').hidden = false; } catch (e) { $i('bienvenue').hidden = false; }
+}
+</script>
+</body>
+</html>
