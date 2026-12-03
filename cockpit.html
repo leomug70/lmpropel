@@ -536,7 +536,7 @@ details.bib pre{white-space:pre-wrap;font-family:inherit;margin:10px 0 0;font-si
     rafraichir: () => { if (cfg.clientId && tok && !valide()) connecter(true).catch(() => {}); else if (cfg.clientId && valide() && Date.now() - indexAt > 120000) rafraichirIndex().catch(() => {}); },
     actif: () => !!(cfg.clientId && valide()),
     etat: () => etat || (!cfg.clientId ? 'Non configuré' : valide() ? 'Connecté · ' + index.filter((x) => !x.dossier).length + ' documents dans « ' + cfg.dossier + ' »' : 'Non connecté'),
-    resume: () => index.filter((x) => !x.dossier).sort((a, b) => String(b.modifiedTime).localeCompare(String(a.modifiedTime))).slice(0, 60).map((f) => f.chemin + ' (id ' + f.id + ', ' + String(f.modifiedTime || '').slice(0, 10) + ')').join(' ; '),
+    resume: () => index.filter((x) => !x.dossier).sort((a, b) => String(b.modifiedTime).localeCompare(String(a.modifiedTime))).slice(0, 25).map((f) => f.chemin + ' (id ' + f.id + ', ' + String(f.modifiedTime || '').slice(0, 10) + ')').join(' ; '),
     surChange: (f) => subs.add(f),
     outils: (acts) => [
       {name: 'drive_lister', lecture: true, description: 'Liste les documents du dossier Drive LM PROPEL (chemin, id, date).', inputSchema: {type: 'object', properties: {filtre: {type: 'string', description: 'Mot à chercher dans le chemin, facultatif'}}},
@@ -544,7 +544,7 @@ details.bib pre{white-space:pre-wrap;font-family:inherit;margin:10px 0 0;font-si
       {name: 'drive_chercher', lecture: true, description: 'Cherche un mot (nom de client, sujet) dans le contenu et le nom des documents du Drive LM PROPEL.', inputSchema: {type: 'object', properties: {texte: {type: 'string'}}, required: ['texte']},
         execute: async ({texte}) => chercher(String(texte || '')) },
       {name: 'drive_lire', lecture: true, description: 'Lit le contenu d\'un document du Drive par son id.', inputSchema: {type: 'object', properties: {id: {type: 'string'}}, required: ['id']},
-        execute: async ({id}) => lire(String(id)) },
+        execute: async ({id}) => { const d = await lire(String(id)); return {nom: d.nom, contenu: d.contenu.length > 7000 ? d.contenu.slice(0, 7000) + '\n…(coupé)' : d.contenu}; } },
       {name: 'drive_maquette', description: 'Fabrique la maquette du site d\'un client : lit tout seul ses documents dans le Drive (entretien, notes), écrit une page HTML complète et soignée et la range dans Clients/<client>. Utilise CET outil dès que Léo demande une maquette.', inputSchema: {type: 'object', properties: {client: {type: 'string', description: 'Nom du client, ex. Coiff Moa'}, consignes: {type: 'string', description: 'Demandes particulières de Léo, facultatif'}}, required: ['client']},
         execute: async ({client, consignes}) => {
           const nom = String(client || '').trim(); if (!nom) throw new Error('Nom du client manquant');
@@ -832,11 +832,27 @@ async function sample(messages, opts = {}) {
   const onText = (t) => { vu = t || vu; if (opts.onText) opts.onText({text: t}); };
   const base = [{role: 'system', content: 'Utilise les outils (ou le bloc d\'actions) pour ajouter ou modifier des fiches quand Léo te raconte ce qu\'il a fait. Réponds toujours en français. N\'invente jamais un fait, une heure ou un rendez-vous que Léo n\'a pas donné.'}, ...messages.map((x) => ({role: x.role, content: x.content}))];
   if (!modeles.length) { const e = new Error(etatMsg || 'Aucune IA configurée : ouvre Réglages et ajoute ta clé Google.'); e.code = 'config'; throw e; }
-  if (!modeles.filter(dispo).length) { const e = new Error('Toutes les IA gratuites ont atteint leur limite pour aujourd\'hui. Elles reviennent demain matin (ou ajoute une autre clé dans Réglages).'); e.code = 'quota'; throw e; }
+  if (!modeles.filter(dispo).length && !modeles.some((m) => epuise[m.id] - Date.now() < 70000)) { const e = new Error('Toutes les IA gratuites ont atteint leur limite pour aujourd\'hui. Elles reviennent demain matin (ou ajoute une autre clé dans Réglages).'); e.code = 'quota'; throw e; }
   let derniereErreur = null;
   const tentes = new Set();
-  for (let passe = 0; passe < 3; passe++) {
-    const candidats = modeles.filter((m) => dispo(m) && !tentes.has(m.id));
+  const jetons = () => Math.round((JSON.stringify(base).length + JSON.stringify(outils.map((t) => [t.name, t.description, t.inputSchema])).length) / 3.2);
+  // Groq gratuit : 6 000 à 8 000 jetons par minute. Une requête plus grosse échoue forcément : on ne l'essaie pas.
+  const tropGros = (m) => m.fournisseur === 'groq' && jetons() > 5500;
+  let attendu = false;
+  for (let passe = 0; passe < 4; passe++) {
+    let candidats = modeles.filter((m) => dispo(m) && !tentes.has(m.id) && !tropGros(m));
+    if (!candidats.length && !attendu) {
+      // Toutes en pause « par minute » : on attend la première qui revient (70 s max) plutôt que d'abandonner.
+      const retours = modeles.filter((m) => !tropGros(m) && epuise[m.id] && epuise[m.id] - Date.now() < 70000).map((m) => epuise[m.id]);
+      if (retours.length) {
+        attendu = true;
+        const ms = Math.max(1000, Math.min(...retours) - Date.now() + 1500);
+        if (opts.onText) opts.onText({text: 'Les IA gratuites sont saturées pour cette minute, je réessaie dans ' + Math.ceil(ms / 1000) + ' s…'});
+        await new Promise((r) => setTimeout(r, ms));
+        tentes.clear();
+        candidats = modeles.filter((m) => dispo(m) && !tropGros(m));
+      }
+    }
     if (!candidats.length) break;
     for (const m of candidats) {
       // Après des actions déjà faites : plus d'outils, juste la rédaction.
@@ -866,7 +882,7 @@ async function sample(messages, opts = {}) {
     if (vu.trim()) return {text: vu.trim()};
     return {text: 'Les actions ci-dessous sont faites, mais je n\'ai pas pu rédiger la réponse (' + raisonCourte(derniereErreur) + '). Renvoie ton message dans une minute si tu veux la suite.'};
   }
-  const e = new Error('Aucune IA n\'a pu répondre. Dernière erreur : ' + String((derniereErreur && derniereErreur.message) || derniereErreur).slice(0, 200));
+  const e = new Error('Aucune IA gratuite n\'a pu répondre (' + raisonCourte(derniereErreur) + '). Réessaie dans une minute ; si ça se répète, regarde Réglages > IA gratuites pour voir lesquelles sont en pause.');
   e.code = 'ia'; throw e;
 }
 
@@ -1615,12 +1631,12 @@ L.push('ÉQUIPE : ' + (boss().g === 'h' ? 'l\'assistant principal s\'appelle ' :
   if (a.id !== 'auto') L.push('Tu es ' + a.p + ', l\'agent ' + a.n + ' de l\'équipe de ' + boss().p + '. Tu es ' + (a.g === 'h' ? 'un homme' : 'une femme') + '. Parle en ton nom (je). Consignes : ' + a.c + ' Commence ta réponse par [[' + a.id + ']].');
   else L.push('Choisis qui répond : ' + boss().p + ' (id auto) pour le pilotage général, ou l\'agent le plus adapté. COMMENCE OBLIGATOIREMENT ta réponse par la balise [[id]] de celui qui répond (ex. [[prospection]] ou [[auto]]), puis réponds en tant que ce personnage, à la première personne. Consignes des agents : ' + AGENTS.filter((x) => x.c).map((x) => x.p + ' (' + (x.g === 'h' ? 'homme' : 'femme') + ')/' + x.n + ' — ' + x.c).join(' | '));
   L.push('Réponses lues à voix haute : phrases courtes et naturelles, pas de tableaux.');
-  L.push('MÉMOIRE (leçons à appliquer) : ' + (state.memoire.slice(-25).map((m) => '[' + (m.agent || 'général') + '] ' + m.lecon).join(' ; ') || 'aucune'));
+  L.push('MÉMOIRE (leçons à appliquer) : ' + (state.memoire.slice(-12).map((m) => '[' + (m.agent || 'général') + '] ' + m.lecon).join(' ; ') || 'aucune'));
   L.push('Après un résultat instructif (message qui a eu une réponse, prix accepté ou refusé, objection), propose d\'enregistrer une leçon avec l\'outil memoriser ; enregistre directement si Léo l\'a demandé.');
   L.push('RÉGLAGES : objectif mensuel ' + settings.objectif + ' €, taux horaire min ' + (settings.taux_horaire || 'non défini') + ' €/h, cotisations ' + settings.cotisations + ' %' + (settings.acre === 'oui' ? ' (ACRE : −25 %)' : '') + ', plafond ' + settings.plafond + ' €, début d\'activité ' + (settings.debut || 'pas encore') + '.');
   L.push('CHIFFRES : étapes ' + c.faites + '/' + c.total + ' faites ; CA encaissé ce mois ' + Math.round(c.caMois) + ' € ; année ' + Math.round(c.caAn) + ' € ; à mettre de côté ce mois ' + Math.round(c.aMettre) + ' € ; devis en attente ' + Math.round(c.devisAttente) + ' € ; récurrent ' + c.recurrent + ' €/mois ; heures ' + c.heures + '.');
   L.push('ÉTAPES (id|num|statut|étape|quand) : ' + c.et.map((e) => e.id + '|' + e.num + '|' + e.statut + '|' + e.etape + '|' + (e.quand || '')).join(' ; '));
-  const cap = (coll, keys, n = 40) => { const rows = state[coll].slice(-n); return rows.length ? rows.map((r) => 'id=' + r.id + ' ' + short(r, keys)).join(' ; ') : 'aucun'; };
+  const cap = (coll, keys, n = 20) => { const rows = state[coll].slice(-n); return rows.length ? rows.map((r) => 'id=' + r.id + ' ' + short(r, keys)).join(' ; ') : 'aucun'; };
   L.push('PROSPECTS : ' + cap('prospects', ['nom', 'type', 'statut', 'relance', 'montant', 'contact', 'besoin', 'notes']));
   L.push('RDV : ' + cap('rdv', ['titre', 'date', 'heure', 'avec', 'lieu']));
   L.push('CLIENTS : ' + cap('clients', ['nom', 'statut', 'temoignage', 'avis', 'notes']));
@@ -1628,7 +1644,7 @@ L.push('ÉQUIPE : ' + (boss().g === 'h' ? 'l\'assistant principal s\'appelle ' :
   L.push('ABONNEMENTS : ' + cap('abonnements', ['libelle', 'client', 'mensuel', 'cout', 'renouvellement', 'url']));
   L.push('FACTURES : ' + cap('factures', ['numero', 'client', 'date', 'montant', 'payee', 'date_paiement']));
   L.push('SUPPORT : ' + cap('support', ['client', 'date', 'demande', 'statut']));
-  L.push('BIBLIOTHÈQUE : ' + (state.biblio.map((b) => b.titre + ' [' + b.categorie + '] : ' + String(b.contenu || '').slice(0, 400)).join(' || ') || 'vide'));
+  L.push('BIBLIOTHÈQUE : ' + (state.biblio.map((b) => b.titre + ' [' + b.categorie + '] : ' + String(b.contenu || '').slice(0, 250)).join(' || ') || 'vide'));
   L.push('ALERTES : ' + actionsAndAlerts(c).alerts.map((x) => x.t).join(' ; '));
   if (window.LM_DRIVE && window.LM_DRIVE.actif()) {
     L.push('GOOGLE DRIVE (dossier ' + window.LM_DRIVE.cfg().dossier + ') connecté. Documents récents : ' + (window.LM_DRIVE.resume() || 'liste en cours de chargement, utilise drive_lister'));
@@ -1682,7 +1698,7 @@ async function ask(text, agentId, fromVoice) {
   busy = true; $('#sendBtn').disabled = true; $('#input').value = ''; autoGrow();
   if (tts) { try { tts.stop(); } catch (e) {} }
   const agent = agentPick.value || 'auto';
-  const history = allMsgs().slice(-10).map((m) => ({role: m.role === 'user' ? 'user' : 'assistant', content: m.text}));
+  const history = allMsgs().slice(-6).map((m) => ({role: m.role === 'user' ? 'user' : 'assistant', content: String(m.text || '').slice(0, 700)}));
   const at = new Date().toISOString(); const uId = uid();
   local.set(uId, {id: uId, role: 'user', text: t, at, agent}); renderMsgs();
   save('messages', uId, {role: 'user', text: t, at, agent}).catch(() => {});
