@@ -419,8 +419,8 @@ window.LM_SEED = {"etapes": {}, "prospects": {}, "rdv": {}, "clients": {}, "proj
 </script>
 <script>
 // ===== LM Propel : cockpit 100 % local =====
-// Remplace les services Claude : données dans le navigateur, IA gratuites en relais
-// (Google, Groq, OpenRouter, Ollama), voix et dictée du navigateur. 0 jeton Claude.
+// Remplace les services Claude par : stockage dans le navigateur (données),
+// Ollama sur ce PC (assistant IA), synthèse et reconnaissance vocales du navigateur.
 (() => {
 'use strict';
 const KEY = 'lmpropel_cockpit_db_v1';
@@ -481,9 +481,15 @@ const choisir = (noms, prefs, max) => {
   return out;
 };
 
+function urlRelais() {
+  let u = (cfg.relais || '').trim().replace(/\/+$/, '');
+  if (!u) return '';
+  u = u.replace(/^h?t?t?p?s?:?\/*/i, '');
+  return 'https://' + u;
+}
 async function decouvrir() {
   const liste = []; const erreurs = [];
-  const relaisUrl = (cfg.relais || '').trim().replace(/\/+$/, '');
+  const relaisUrl = urlRelais();
   const taches = [];
   if (cfg.google) taches.push(avecDelai(10000, (signal) => fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000&key=' + encodeURIComponent(cfg.google), {signal}))
     .then(async (r) => {
@@ -503,7 +509,7 @@ async function decouvrir() {
       const j = await r.json(); const ids = (j.data || []).filter((m) => m.active !== false).map((m) => ({id: m.id}));
       return choisir(ids, [/gpt-oss-120b/, /llama-3\.3-70b/, /llama-4-maverick/, /qwen/, /kimi/, /llama-4-scout/, /gpt-oss-20b/], 4)
         .map((m) => ({id: 'groq:' + m.id, fournisseur: 'groq', modele: m.id, nom: 'Groq · ' + m.id.replace(/^.*\//, '')}));
-    }).catch((e) => { erreurs.push('Groq : ' + (e.name === 'AbortError' ? 'pas de réponse' : e.message)); return []; }));
+    }).catch((e) => { erreurs.push('Groq : ' + (e.name === 'AbortError' ? 'pas de réponse' : /fetch/i.test(e.message) ? 'relais injoignable (vérifie l\'adresse et que le code du Worker est bien déployé)' : e.message)); return []; }));
   if (cfg.openrouter) taches.push(avecDelai(10000, (signal) => fetch('https://openrouter.ai/api/v1/models', {signal}))
     .then(async (r) => {
       const j = await r.json();
@@ -592,7 +598,7 @@ async function runGoogle(m, conv, outils, executer, onText) {
 
 // ----- API compatibles OpenAI (Groq via le relais, OpenRouter) -----
 async function runOpenAI(m, conv, outils, executer, onText) {
-  const relaisUrl = (cfg.relais || '').trim().replace(/\/+$/, '');
+  const relaisUrl = urlRelais();
   const url = m.fournisseur === 'groq' ? relaisUrl + '/groq/chat' : 'https://openrouter.ai/api/v1/chat/completions';
   const headers = {'Content-Type': 'application/json'};
   if (m.fournisseur === 'groq') headers['X-Relais-Code'] = cfg.relaisCode;
