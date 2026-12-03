@@ -802,16 +802,26 @@ async function runOllama(m, conv, outils, executer, onText) {
 // ----- le relais : on essaie chaque IA dans l'ordre -----
 // Si une IA tombe APRÈS avoir fait des actions (souvent la limite par minute de l'offre gratuite),
 // on ne refait pas les actions : on passe à l'IA suivante uniquement pour rédiger la réponse.
+const raisons = {};
 function classerErreur(m, e) {
   const corps = String(e.corps || e.message || '');
+  raisons[m.id] = (e.status ? e.status + ' ' : '') + corps.replace(/\s+/g, ' ').slice(0, 140);
   if (e.status === 429 || /RESOURCE_EXHAUSTED|rate.?limit|quota/i.test(corps)) {
-    const parJour = /per ?day|PerDay|RPD|daily|free-models-per-day/i.test(corps);
-    epuise[m.id] = parJour ? (m.fournisseur === 'google' ? prochainUTC(8, 5) : prochainUTC(0, 5)) : Date.now() + 65000;
+    // Limite par jour seulement si la réponse le dit ET ne parle pas de minute.
+    const jour = /per ?day|PerDay|RPD|TPD|daily|free-models-per-day/i.test(corps);
+    const minute = /per ?minute|PerMinute|RPM|TPM/i.test(corps);
+    const delai = corps.match(/"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"/) || corps.match(/try again in\s*(?:(\d+)m)?\s*(\d+(?:\.\d+)?)s/i);
+    let fin = Date.now() + 65000;
+    if (delai) fin = Date.now() + (delai.length > 2 ? (Number(delai[1] || 0) * 60 + Number(delai[2])) : Number(delai[1])) * 1000 + 2000;
+    if (jour && !minute) fin = m.fournisseur === 'google' ? prochainUTC(8, 5) : prochainUTC(0, 5);
+    epuise[m.id] = fin;
   } else if (e.status === 401 || e.status === 403) { epuise[m.id] = Date.now() + 3600000; }
-  else if (e.status === 404 || e.status === 400) { epuise[m.id] = Date.now() + 6 * 3600000; }
+  else if (e.status === 404) { epuise[m.id] = Date.now() + 6 * 3600000; }
+  else if (e.status === 400 || e.status === 413) { epuise[m.id] = Date.now() + 10 * 60000; }
   else { epuise[m.id] = Date.now() + 120000; }
   saveEpuise(); notifier();
 }
+const etatModeles = (trop) => modeles.map((m) => m.nom + ' : ' + (trop && trop(m) ? 'requête trop grosse pour son quota gratuit' : dispo(m) ? 'disponible' : 'en pause jusqu\'à ' + new Date(epuise[m.id]).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'}) + (raisons[m.id] ? ' (' + raisons[m.id].slice(0, 90) + ')' : ''))).join(' ; ');
 const raisonCourte = (e) => {
   const c = String((e && (e.corps || e.message)) || e || '');
   if ((e && e.status === 429) || /RESOURCE_EXHAUSTED|rate.?limit|quota/i.test(c)) return 'limite de l\'IA gratuite atteinte';
@@ -882,7 +892,7 @@ async function sample(messages, opts = {}) {
     if (vu.trim()) return {text: vu.trim()};
     return {text: 'Les actions ci-dessous sont faites, mais je n\'ai pas pu rédiger la réponse (' + raisonCourte(derniereErreur) + '). Renvoie ton message dans une minute si tu veux la suite.'};
   }
-  const e = new Error('Aucune IA gratuite n\'a pu répondre (' + raisonCourte(derniereErreur) + '). Réessaie dans une minute ; si ça se répète, regarde Réglages > IA gratuites pour voir lesquelles sont en pause.');
+  const e = new Error('Aucune IA gratuite n\'a pu répondre' + (derniereErreur ? ' (' + raisonCourte(derniereErreur) + ')' : '') + '. État des IA → ' + etatModeles(tropGros) + '. Dans Réglages > IA gratuites, le bouton « Tester » remet les pauses à zéro.');
   e.code = 'ia'; throw e;
 }
 
@@ -910,7 +920,7 @@ window.LM_IA = {
   generer,
   cfg: () => ({...cfg}),
   enregistrer: (n) => { cfg = {...cfg, ...n}; lsSet(CFG_KEY, JSON.stringify(cfg)); pretP = null; epuise = {}; saveEpuise(); return pret(); },
-  verifier: () => { pretP = null; return pret(); },
+  verifier: () => { pretP = null; epuise = {}; saveEpuise(); return pret(); },
   etat: () => ({msg: etatMsg, dernier, modeles: modeles.map((m) => ({nom: m.nom, dispo: dispo(m), jusqua: epuise[m.id] || 0}))}),
   surChange: (f) => listeners.add(f),
 };
