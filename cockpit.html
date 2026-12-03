@@ -831,6 +831,7 @@ const raisonCourte = (e) => {
 };
 async function sample(messages, opts = {}) {
   await pret();
+  if (cfg.google && !modeles.some((m) => m.fournisseur === 'google')) { pretP = null; await pret(); }
   const outils = opts.tools || [];
   const journal = [];
   let vu = '';
@@ -847,7 +848,18 @@ async function sample(messages, opts = {}) {
   const tentes = new Set();
   const jetons = () => Math.round((JSON.stringify(base).length + JSON.stringify(outils.map((t) => [t.name, t.description, t.inputSchema])).length) / 3.2);
   // Groq gratuit : 6 000 à 8 000 jetons par minute. Une requête plus grosse échoue forcément : on ne l'essaie pas.
-  const tropGros = (m) => m.fournisseur === 'groq' && jetons() > 5500;
+  // Groq gratuit : 6 000 à 8 000 jetons par minute. On lui envoie un contexte raccourci ; s'il reste trop gros, on ne l'essaie pas.
+  const BUDGET = 5200;
+  const compacte = (conv) => {
+    const out = conv.map((x) => ({...x})); const schema = JSON.stringify(outils.map((t) => [t.name, t.description, t.inputSchema])).length;
+    const i = out.map((x) => /<contexte>/.test(x.content)).lastIndexOf(true); if (i < 0) return out;
+    const reste = JSON.stringify(out).length + schema - out[i].content.length;
+    const place = Math.max(4000, BUDGET * 3.2 - reste);
+    out[i].content = out[i].content.replace(/<contexte>\n?([\s\S]*?)<\/contexte>/, (_, c) => '<contexte>\n' + (c.length > place ? c.slice(0, place) + '\n…(contexte raccourci)' : c) + '</contexte>');
+    return out;
+  };
+  const taille = (conv) => Math.round((JSON.stringify(conv).length + JSON.stringify(outils.map((t) => [t.name, t.description, t.inputSchema])).length) / 3.2);
+  const tropGros = (m) => m.fournisseur === 'groq' && taille(compacte(base)) > BUDGET + 600;
   let attendu = false;
   for (let passe = 0; passe < 4; passe++) {
     let candidats = modeles.filter((m) => dispo(m) && !tentes.has(m.id) && !tropGros(m));
@@ -874,7 +886,7 @@ async function sample(messages, opts = {}) {
       for (let essai = 0; essai < 2 && !fini; essai++) {
         try {
           const run = m.fournisseur === 'google' ? runGoogle : m.fournisseur === 'ollama' ? runOllama : runOpenAI;
-          const texte = await run(m, conv, redaction ? [] : outils, executer, onText);
+          const texte = await run(m, m.fournisseur === 'groq' ? compacte(conv) : conv, redaction ? [] : outils, executer, onText);
           if (!String(texte || '').trim() && journal.length === 0) { const v = new Error(m.nom + ' : réponse vide'); v.status = 502; throw v; }
           dernier = m.nom; notifier();
           return {text: String(texte || '').trim() || 'C\'est fait.'};
@@ -892,7 +904,7 @@ async function sample(messages, opts = {}) {
     if (vu.trim()) return {text: vu.trim()};
     return {text: 'Les actions ci-dessous sont faites, mais je n\'ai pas pu rédiger la réponse (' + raisonCourte(derniereErreur) + '). Renvoie ton message dans une minute si tu veux la suite.'};
   }
-  const e = new Error('Aucune IA gratuite n\'a pu répondre' + (derniereErreur ? ' (' + raisonCourte(derniereErreur) + ')' : '') + '. État des IA → ' + etatModeles(tropGros) + '. Dans Réglages > IA gratuites, le bouton « Tester » remet les pauses à zéro.');
+  const e = new Error('Aucune IA gratuite n\'a pu répondre' + (derniereErreur ? ' (' + raisonCourte(derniereErreur) + ')' : '') + '. État des IA → ' + etatModeles(tropGros) + (/Google|OpenRouter|Groq/.test(etatMsg) && /·/.test(etatMsg) ? ' · ' + etatMsg.split(' · ').slice(1).join(' · ') : '') + (cfg.google ? '' : ' · Aucune clé Google enregistrée dans ce navigateur') + '. Dans Réglages > IA gratuites, le bouton « Tester » remet les pauses à zéro.');
   e.code = 'ia'; throw e;
 }
 
