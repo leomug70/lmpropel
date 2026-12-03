@@ -396,6 +396,14 @@ details.bib pre{white-space:pre-wrap;font-family:inherit;margin:10px 0 0;font-si
         <div class="mrow"><span class="small sp" id="iaMsg">…</span><button class="btn pri" id="iaSave" type="button"><i data-i="check"></i>Enregistrer les clés</button></div>
         <div class="list small" id="iaListe" style="margin-top:10px"></div>
       </div>
+      <div class="card"><div class="ch"><i data-i="file"></i>Google Drive « LM PROPEL »<span class="sp"></span><button class="btn sm" id="drvCo" type="button"><i data-i="refresh"></i>Connecter</button></div>
+        <div class="small muted" style="margin-bottom:12px">Les agents lisent les documents du dossier (clients, rendez-vous, tarifs) et y rangent ce qu'ils créent (maquettes, fiches). Ils ne suppriment et ne modifient jamais un fichier existant.</div>
+        <div class="grid g2">
+          <div class="field"><label for="drvId">ID client OAuth Google</label><input id="drvId" type="text" autocomplete="off" placeholder="123…apps.googleusercontent.com"></div>
+          <div class="field"><label for="drvDos">Nom du dossier racine</label><input id="drvDos" type="text" autocomplete="off" placeholder="LM PROPEL"></div>
+        </div>
+        <div class="mrow"><span class="small sp" id="drvMsg">Non connecté</span><button class="btn pri" id="drvSave" type="button"><i data-i="check"></i>Enregistrer</button></div>
+      </div>
       <div class="card"><div class="ch"><i data-i="file"></i>Sauvegarde des données</div>
         <div class="small muted" style="margin-bottom:10px">Tes données sont enregistrées dans ce navigateur, sur cet appareil. Exporte une copie régulièrement (dans ton dossier Drive « LM PROPEL »). Pour passer du PC au téléphone : exporte ici, importe là-bas.</div>
         <div class="row"><button class="btn pri" id="dataExport" type="button"><i data-i="file"></i>Exporter (.json)</button><label class="btn" style="cursor:pointer"><i data-i="refresh"></i>Importer<input type="file" id="dataImport" accept=".json,application/json" hidden></label></div>
@@ -414,6 +422,131 @@ details.bib pre{white-space:pre-wrap;font-family:inherit;margin:10px 0 0;font-si
 <div class="ov" id="ov" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><h3 id="mTitle"></h3><form id="mForm"></form><div class="mrow"><button class="btn danger" id="mDel" type="button">Supprimer</button><span class="sp"></span><button class="btn" id="mCancel" type="button">Annuler</button><button class="btn pri" id="mSave" type="button">Enregistrer</button></div></div></div>
 <div class="toast" id="toast" hidden></div>
 
+<script>
+// ---------- Google Drive (dossier LM PROPEL) ----------
+// Connexion OAuth dans le navigateur (aucun serveur). Lecture de tout le dossier, création de fichiers uniquement.
+(() => {
+  const KEY = 'lm_drive_v1', TOK = 'lm_drive_tok_v1';
+  const ls = {get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }};
+  let cfg = {clientId: '', dossier: 'LM PROPEL'};
+  try { cfg = {...cfg, ...JSON.parse(ls.get(KEY) || '{}')}; } catch (e) {}
+  let tok = null; try { tok = JSON.parse(ls.get(TOK) || 'null'); } catch (e) {}
+  let client = null, gisP = null, racine = null, index = [], indexAt = 0, etat = '';
+  const subs = new Set(); const tell = () => subs.forEach((f) => { try { f(); } catch (e) {} });
+  const valide = () => tok && tok.exp > Date.now() + 60000;
+  const FOLDER = 'application/vnd.google-apps.folder';
+
+  const chargerGis = () => gisP = gisP || new Promise((ok, ko) => { if (window.google && google.accounts && google.accounts.oauth2) return ok();
+    const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.onload = () => ok(); sc.onerror = () => { gisP = null; ko(new Error('Script Google bloqué')); }; document.head.appendChild(sc); });
+  const preparer = async () => {
+    if (!cfg.clientId) throw new Error('ID client Google manquant (Réglages)');
+    await chargerGis();
+    if (!client || client._id !== cfg.clientId) {
+      client = google.accounts.oauth2.initTokenClient({client_id: cfg.clientId, scope: 'https://www.googleapis.com/auth/drive', callback: () => {}});
+      client._id = cfg.clientId;
+    }
+    return client;
+  };
+  // Doit être appelé pendant un clic (sinon le navigateur bloque la fenêtre Google).
+  const connecter = (silencieux) => new Promise((ok, ko) => {
+    const go = (c) => { c.callback = (r) => { if (r.error) { etat = 'Connexion refusée (' + r.error + ')'; tell(); return ko(new Error(r.error)); }
+      tok = {t: r.access_token, exp: Date.now() + (Number(r.expires_in) || 3600) * 1000}; ls.set(TOK, JSON.stringify(tok)); racine = null; etat = ''; tell(); rafraichirIndex().catch(() => {}); ok(true); };
+      c.error_callback = (e) => { etat = 'Fenêtre Google fermée ou bloquée'; tell(); ko(new Error(e.type || 'popup')); };
+      c.requestAccessToken({prompt: silencieux ? '' : 'consent'}); };
+    if (client && client._id === cfg.clientId && window.google) go(client); else preparer().then(go, (e) => { etat = e.message; tell(); ko(e); });
+  });
+
+  const api = async (url, opts = {}) => {
+    if (!valide()) { const e = new Error('Drive déconnecté : Léo doit cliquer sur « Connecter » dans Réglages > Google Drive.'); e.code = 'drive'; throw e; }
+    const r = await fetch(url.startsWith('http') ? url : 'https://www.googleapis.com/drive/v3/' + url, {...opts, headers: {Authorization: 'Bearer ' + tok.t, ...(opts.headers || {})}});
+    if (r.status === 401) { tok = null; ls.set(TOK, 'null'); tell(); throw new Error('Session Google expirée : reconnecte le Drive dans Réglages.'); }
+    if (!r.ok) throw new Error('Drive ' + r.status + ' : ' + (await r.text()).slice(0, 200));
+    return r;
+  };
+  const q = (s) => s.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  const lister = async (parent) => { const out = []; let page = '';
+    do { const r = await api('files?pageSize=200&fields=nextPageToken,files(id,name,mimeType,modifiedTime)&q=' + encodeURIComponent("'" + parent + "' in parents and trashed=false") + (page ? '&pageToken=' + page : ''));
+      const j = await r.json(); out.push(...(j.files || [])); page = j.nextPageToken || ''; } while (page && out.length < 1000);
+    return out; };
+  const trouverRacine = async () => {
+    if (racine) return racine;
+    const r = await api('files?pageSize=10&fields=files(id,name)&q=' + encodeURIComponent("name='" + q(cfg.dossier || 'LM PROPEL') + "' and mimeType='" + FOLDER + "' and trashed=false"));
+    const f = ((await r.json()).files || [])[0];
+    if (!f) throw new Error('Dossier « ' + cfg.dossier + ' » introuvable dans le Drive');
+    return racine = f.id;
+  };
+  async function rafraichirIndex() {
+    const rac = await trouverRacine(); const res = []; const file = [{id: rac, chemin: ''}];
+    while (file.length && res.length < 600) { const d = file.shift();
+      for (const f of await lister(d.id)) { const chemin = (d.chemin ? d.chemin + '/' : '') + f.name;
+        if (f.mimeType === FOLDER) { if (chemin.split('/').length <= 4) file.push({id: f.id, chemin}); res.push({...f, chemin, dossier: true}); }
+        else res.push({...f, chemin}); } }
+    index = res; indexAt = Date.now(); etat = ''; tell(); return index;
+  }
+  const indexFrais = () => (Date.now() - indexAt < 120000 && index.length ? Promise.resolve(index) : rafraichirIndex());
+
+  const lire = async (id) => {
+    const f = index.find((x) => x.id === id) || await (await api('files/' + id + '?fields=id,name,mimeType')).json();
+    const exp = {'application/vnd.google-apps.document': 'text/plain', 'application/vnd.google-apps.spreadsheet': 'text/csv', 'application/vnd.google-apps.presentation': 'text/plain'}[f.mimeType];
+    let t;
+    if (exp) t = await (await api('files/' + id + '/export?mimeType=' + encodeURIComponent(exp))).text();
+    else if (/^text\/|json|xml|javascript/.test(f.mimeType)) t = await (await api('files/' + id + '?alt=media')).text();
+    else if (f.mimeType === 'application/pdf' || /officedocument|msword/.test(f.mimeType)) {
+      // Conversion temporaire impossible sans écrire : on signale simplement le format.
+      return {nom: f.name, contenu: '(Fichier ' + f.mimeType + ' : convertis-le en Google Doc pour que je puisse le lire.)'}; }
+    else return {nom: f.name, contenu: '(Format non lisible : ' + f.mimeType + ')'};
+    return {nom: f.name, contenu: t.length > 20000 ? t.slice(0, 20000) + '\n…(coupé)' : t};
+  };
+  const dossierChemin = async (chemin) => {
+    let parent = await trouverRacine();
+    for (const nom of String(chemin || '').split('/').map((x) => x.trim()).filter(Boolean)) {
+      const r = await api('files?fields=files(id)&q=' + encodeURIComponent("'" + parent + "' in parents and name='" + q(nom) + "' and mimeType='" + FOLDER + "' and trashed=false"));
+      const ex = ((await r.json()).files || [])[0];
+      parent = ex ? ex.id : (await (await api('files?fields=id', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name: nom, mimeType: FOLDER, parents: [parent]})})).json()).id;
+    }
+    return parent;
+  };
+  const creer = async ({nom, contenu, dossier, format}) => {
+    const parent = await dossierChemin(dossier);
+    const html = format === 'html' || /^\s*<(!doctype|html)/i.test(contenu || '');
+    let name = String(nom || 'Sans titre').slice(0, 120); if (html && !/\.html?$/i.test(name)) name += '.html';
+    const meta = {name, parents: [parent]}; if (!html) meta.mimeType = 'application/vnd.google-apps.document';
+    const b = 'lm' + Math.random().toString(36).slice(2);
+    const corps = '--' + b + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(meta) + '\r\n--' + b + '\r\nContent-Type: ' + (html ? 'text/html' : 'text/plain') + '; charset=UTF-8\r\n\r\n' + String(contenu || '') + '\r\n--' + b + '--';
+    const j = await (await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink', {method: 'POST', headers: {'Content-Type': 'multipart/related; boundary=' + b}, body: corps})).json();
+    indexAt = 0; return {ok: true, id: j.id, nom: j.name, lien: j.webViewLink, dossier: (cfg.dossier || 'LM PROPEL') + (dossier ? '/' + dossier : '')};
+  };
+  const chercher = async (texte) => {
+    const tous = await indexFrais(); const ids = new Set(tous.map((x) => x.id));
+    const r = await api('files?pageSize=50&fields=files(id,name,mimeType,modifiedTime)&q=' + encodeURIComponent("(fullText contains '" + q(texte) + "' or name contains '" + q(texte) + "') and trashed=false"));
+    const res = ((await r.json()).files || []).filter((f) => ids.has(f.id)).map((f) => tous.find((x) => x.id === f.id));
+    return res.slice(0, 20).map((f) => ({id: f.id, chemin: f.chemin, modifie: f.modifiedTime}));
+  };
+
+  window.LM_DRIVE = {
+    cfg: () => ({...cfg}),
+    enregistrer: (n) => { cfg = {...cfg, ...n}; ls.set(KEY, JSON.stringify(cfg)); racine = null; index = []; tell(); },
+    connecter: () => connecter(false),
+    // Appelé au clic sur « Envoyer » / micro : renouvelle la session Google si elle expire bientôt.
+    rafraichir: () => { if (cfg.clientId && tok && !valide()) connecter(true).catch(() => {}); else if (cfg.clientId && valide() && Date.now() - indexAt > 120000) rafraichirIndex().catch(() => {}); },
+    actif: () => !!(cfg.clientId && valide()),
+    etat: () => etat || (!cfg.clientId ? 'Non configuré' : valide() ? 'Connecté · ' + index.filter((x) => !x.dossier).length + ' documents dans « ' + cfg.dossier + ' »' : 'Non connecté'),
+    resume: () => index.filter((x) => !x.dossier).sort((a, b) => String(b.modifiedTime).localeCompare(String(a.modifiedTime))).slice(0, 60).map((f) => f.chemin + ' (id ' + f.id + ', ' + String(f.modifiedTime || '').slice(0, 10) + ')').join(' ; '),
+    surChange: (f) => subs.add(f),
+    outils: (acts) => [
+      {name: 'drive_lister', description: 'Liste les documents du dossier Drive LM PROPEL (chemin, id, date).', inputSchema: {type: 'object', properties: {filtre: {type: 'string', description: 'Mot à chercher dans le chemin, facultatif'}}},
+        execute: async ({filtre}) => { const t = await indexFrais(); const f = String(filtre || '').toLowerCase(); return t.filter((x) => !x.dossier && (!f || x.chemin.toLowerCase().includes(f))).slice(0, 80).map((x) => ({id: x.id, chemin: x.chemin, modifie: String(x.modifiedTime || '').slice(0, 10)})); }},
+      {name: 'drive_chercher', description: 'Cherche un mot (nom de client, sujet) dans le contenu et le nom des documents du Drive LM PROPEL.', inputSchema: {type: 'object', properties: {texte: {type: 'string'}}, required: ['texte']},
+        execute: async ({texte}) => chercher(String(texte || '')) },
+      {name: 'drive_lire', description: 'Lit le contenu d\'un document du Drive par son id.', inputSchema: {type: 'object', properties: {id: {type: 'string'}}, required: ['id']},
+        execute: async ({id}) => lire(String(id)) },
+      {name: 'drive_creer', description: 'Crée un NOUVEAU fichier dans le Drive LM PROPEL (jamais de remplacement). format "doc" = Google Doc (fiche, compte rendu, devis) ; format "html" = page HTML complète (maquette de site). dossier = sous-dossier, ex. "Clients/Boulangerie Martin".', inputSchema: {type: 'object', properties: {nom: {type: 'string'}, contenu: {type: 'string'}, dossier: {type: 'string'}, format: {type: 'string', enum: ['doc', 'html']}}, required: ['nom', 'contenu']},
+        execute: async (a) => { const r = await creer(a); acts.push('Créé dans le Drive : ' + r.dossier + '/' + r.nom); return r; }},
+    ],
+  };
+  if (valide()) rafraichirIndex().catch((e) => { etat = e.message; tell(); });
+})();
+</script>
 <script>
 window.LM_SEED = {"etapes": {}, "prospects": {}, "rdv": {}, "clients": {}, "projets": {}, "abonnements": {}, "temps": {}, "support": {}, "factures": {}, "biblio": {}, "memoire": {}, "messages": {}, "reglages": {"main": {"acre": "non", "cotisations": 25.8, "debut": "", "objectif": 1000, "plafond": 83600, "taux_horaire": 25}}};
 </script>
@@ -925,7 +1058,7 @@ const AGENTS = [
     c: 'Avant un rendez-vous, prépare une fiche : qui est la personne, ses besoins probables, 5 questions à poser, l\'offre à proposer, les objections possibles et quoi répondre.',
     a: [['Préparer mon prochain RDV', 'Prépare la fiche de mon prochain rendez-vous.'], ['Noter un RDV', 'J\'ai un rendez-vous à noter : ']]},
   {id: 'demo', i: 'palette', n: 'Démo', d: 'Idée de démo personnalisée à montrer à un prospect.',
-    c: 'Propose une démo personnalisée : ce qu\'on montre, les écrans, le texte, l\'effet waouh. Pour fabriquer la maquette, dis à Léo de la demander à Claude dans le chat.',
+    c: 'Propose une démo personnalisée : ce qu\'on montre, les écrans, le texte, l\'effet waouh. Si le Drive est connecté et que Léo le demande, fabrique la maquette (page HTML complète) et range-la avec drive_creer dans Clients/<client> ; sinon, dis-lui de la demander à Claude dans le chat.',
     a: [['Démo pour un prospect', 'Imagine une démo personnalisée pour mon prospect le plus avancé.']]},
   {id: 'devis', i: 'receipt', n: 'Devis et factures', d: 'Documents conformes, suivi des paiements, relance des impayés.',
     c: 'Mentions obligatoires micro-entreprise : nom + « EI », LM Propel, adresse, SIRET, client, date, numéro unique (DEV-AAAA-NNN / FAC-AAAA-NNN), détail des prestations, total, « TVA non applicable, art. 293 B du CGI ». Facture : date de prestation, échéance, pénalités de retard et indemnité de 40 € si client pro. Pas de facture sans SIRET. Utilise les tarifs de la bibliothèque ; n\'invente pas de prix.',
@@ -1452,6 +1585,10 @@ L.push('ÉQUIPE : ' + (boss().g === 'h' ? 'l\'assistant principal s\'appelle ' :
   L.push('SUPPORT : ' + cap('support', ['client', 'date', 'demande', 'statut']));
   L.push('BIBLIOTHÈQUE : ' + (state.biblio.map((b) => b.titre + ' [' + b.categorie + '] : ' + String(b.contenu || '').slice(0, 400)).join(' || ') || 'vide'));
   L.push('ALERTES : ' + actionsAndAlerts(c).alerts.map((x) => x.t).join(' ; '));
+  if (window.LM_DRIVE && window.LM_DRIVE.actif()) {
+    L.push('GOOGLE DRIVE (dossier ' + window.LM_DRIVE.cfg().dossier + ') connecté. Documents récents : ' + (window.LM_DRIVE.resume() || 'liste en cours de chargement, utilise drive_lister'));
+    L.push('RÈGLE DRIVE : dès que Léo parle d\'un client, d\'un prospect ou d\'un rendez-vous, cherche et LIS d\'abord ses documents dans le Drive (drive_chercher puis drive_lire) et base-toi dessus, sans lui redemander ce qui y est écrit. Quand il dit « fais-le » (maquette, devis, fiche, compte rendu), crée le fichier avec drive_creer dans « Clients/<nom du client> » : maquette = format html, page complète et autonome (HTML + CSS intégré, responsive, textes réels du client) ; le reste = format doc. Ne crée jamais un fichier sans que Léo l\'ait demandé.');
+  } else L.push('GOOGLE DRIVE : non connecté. Si Léo parle de ses documents Drive, dis-lui de cliquer sur « Connecter » dans Réglages > Google Drive.');
   L.push('Collections et champs : ' + Object.keys(S).map((k) => k + '(' + S[k].fields.map((f) => f.k + (f.o ? ':' + f.o.join('/') : '')).join(', ') + ')').join(' ; '));
   return L.join('\n');
 }
@@ -1468,6 +1605,7 @@ function tools(acts) {
       execute: async ({agent, lecon}) => { await save('memoire', uid(), {agent: String(agent || 'Général').slice(0, 40), lecon: String(lecon).slice(0, 600), date: todayIso()}); acts.push('Leçon mémorisée'); queuePaint(); return {ok: true}; }},
     {name: 'reglages', description: 'Met à jour un réglage : objectif (€/mois), taux_horaire (€/h), acre (oui/non), debut (AAAA-MM-JJ).', inputSchema: {type: 'object', properties: {objectif: {type: 'number'}, taux_horaire: {type: 'number'}, acre: {type: 'string', enum: ['oui', 'non']}, debut: {type: 'string'}}},
       execute: async (v) => { const nv = {}; if (v.objectif != null) nv.objectif = num(v.objectif); if (v.taux_horaire != null) nv.taux_horaire = num(v.taux_horaire); if (v.acre) nv.acre = v.acre === 'oui' ? 'oui' : 'non'; if (v.debut && /^\d{4}-\d{2}-\d{2}$/.test(v.debut)) nv.debut = v.debut; settings = {...settings, ...nv}; await db.doc('reglages/main').set(settings); acts.push('Réglages mis à jour'); queuePaint(); return {ok: true}; }},
+    ...(window.LM_DRIVE && window.LM_DRIVE.actif() ? window.LM_DRIVE.outils(acts) : []),
   ];
 }
 
@@ -1493,6 +1631,7 @@ async function ask(text, agentId, fromVoice) {
   if (agentId) agentPick.value = agentId;
   const t = String(text || '').trim(); if (!t) return;
   if (busy) { toast('Attends la fin de la réponse en cours.'); return; }
+  if (window.LM_DRIVE) window.LM_DRIVE.rafraichir();
   if (!sample) { toast('L\'assistant n\'est pas disponible ici.'); return; }
   if (!db) { toast('Données indisponibles.'); return; }
   busy = true; $('#sendBtn').disabled = true; $('#input').value = ''; autoGrow();
@@ -1657,6 +1796,12 @@ setInterval(() => scheduleRender(), 60000);
   window.LM_IA.surChange(paint); remplir(); paint();
   $i('iaSave').onclick = () => { msg.textContent = 'Vérification des clés…'; msg.style.color = 'var(--muted)';
     window.LM_IA.enregistrer({google: $i('kGoogle').value.trim(), openrouter: $i('kOR').value.trim(), relais: $i('kRelais').value.trim(), relaisCode: $i('kCode').value.trim(), ollama: $i('kOllama').value === 'oui'}); };
+  if (window.LM_DRIVE) { const D = window.LM_DRIVE; const dm = $i('drvMsg');
+    const dp = () => { const c = D.cfg(); if (document.activeElement !== $i('drvId')) $i('drvId').value = c.clientId || ''; if (document.activeElement !== $i('drvDos')) $i('drvDos').value = c.dossier || 'LM PROPEL'; dm.textContent = D.etat(); dm.style.color = D.actif() ? 'var(--ok)' : 'var(--muted)'; };
+    D.surChange(dp); dp();
+    $i('drvSave').onclick = () => { D.enregistrer({clientId: $i('drvId').value.trim(), dossier: $i('drvDos').value.trim() || 'LM PROPEL'}); dp(); };
+    $i('drvCo').onclick = () => { D.enregistrer({clientId: $i('drvId').value.trim(), dossier: $i('drvDos').value.trim() || 'LM PROPEL'}); dm.textContent = 'Ouverture de Google…'; D.connecter().catch(() => {}); };
+  }
   $i('iaTest').onclick = () => { msg.textContent = 'Recherche des IA…'; msg.style.color = 'var(--muted)'; window.LM_IA.verifier(); };
   $i('dataExport').onclick = () => {
     const a = document.createElement('a'); const d = new Date();
