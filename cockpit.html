@@ -428,8 +428,10 @@ details.bib pre{white-space:pre-wrap;font-family:inherit;margin:10px 0 0;font-si
 (() => {
   const KEY = 'lm_drive_v1', TOK = 'lm_drive_tok_v1';
   const ls = {get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }};
-  let cfg = {clientId: '', dossier: 'LM PROPEL'};
+  const ID_DEFAUT = '276558193737-rqfl38hsdheh8nd614i54oc285fulk7g.apps.googleusercontent.com';
+  let cfg = {clientId: ID_DEFAUT, dossier: 'LM PROPEL'};
   try { cfg = {...cfg, ...JSON.parse(ls.get(KEY) || '{}')}; } catch (e) {}
+  if (!cfg.clientId) cfg.clientId = ID_DEFAUT;
   let tok = null; try { tok = JSON.parse(ls.get(TOK) || 'null'); } catch (e) {}
   let client = null, gisP = null, racine = null, index = [], indexAt = 0, etat = '';
   const subs = new Set(); const tell = () => subs.forEach((f) => { try { f(); } catch (e) {} });
