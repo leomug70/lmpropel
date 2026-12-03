@@ -506,7 +506,7 @@ details.bib pre{white-space:pre-wrap;font-family:inherit;margin:10px 0 0;font-si
       const r = await api('files?pageSize=200&fields=files(id,name)&q=' + encodeURIComponent("'" + parent + "' in parents and mimeType='" + FOLDER + "' and trashed=false"));
       const norm = (x) => String(x).toLowerCase().replace(/^\s*\d+\s*[–—-]\s*/, '').trim();
       const fs = (await r.json()).files || [];
-      const ex = fs.find((f) => f.name === nom) || fs.find((f) => norm(f.name) === norm(nom));
+      const ex = fs.find((f) => /^\s*\d/.test(f.name) && norm(f.name) === norm(nom)) || fs.find((f) => f.name === nom) || fs.find((f) => norm(f.name) === norm(nom));
       parent = ex ? ex.id : (await (await api('files?fields=id', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name: nom, mimeType: FOLDER, parents: [parent]})})).json()).id;
     }
     return parent;
@@ -539,12 +539,30 @@ details.bib pre{white-space:pre-wrap;font-family:inherit;margin:10px 0 0;font-si
     resume: () => index.filter((x) => !x.dossier).sort((a, b) => String(b.modifiedTime).localeCompare(String(a.modifiedTime))).slice(0, 60).map((f) => f.chemin + ' (id ' + f.id + ', ' + String(f.modifiedTime || '').slice(0, 10) + ')').join(' ; '),
     surChange: (f) => subs.add(f),
     outils: (acts) => [
-      {name: 'drive_lister', description: 'Liste les documents du dossier Drive LM PROPEL (chemin, id, date).', inputSchema: {type: 'object', properties: {filtre: {type: 'string', description: 'Mot à chercher dans le chemin, facultatif'}}},
+      {name: 'drive_lister', lecture: true, description: 'Liste les documents du dossier Drive LM PROPEL (chemin, id, date).', inputSchema: {type: 'object', properties: {filtre: {type: 'string', description: 'Mot à chercher dans le chemin, facultatif'}}},
         execute: async ({filtre}) => { const t = await indexFrais(); const f = String(filtre || '').toLowerCase(); return t.filter((x) => !x.dossier && (!f || x.chemin.toLowerCase().includes(f))).slice(0, 80).map((x) => ({id: x.id, chemin: x.chemin, modifie: String(x.modifiedTime || '').slice(0, 10)})); }},
-      {name: 'drive_chercher', description: 'Cherche un mot (nom de client, sujet) dans le contenu et le nom des documents du Drive LM PROPEL.', inputSchema: {type: 'object', properties: {texte: {type: 'string'}}, required: ['texte']},
+      {name: 'drive_chercher', lecture: true, description: 'Cherche un mot (nom de client, sujet) dans le contenu et le nom des documents du Drive LM PROPEL.', inputSchema: {type: 'object', properties: {texte: {type: 'string'}}, required: ['texte']},
         execute: async ({texte}) => chercher(String(texte || '')) },
-      {name: 'drive_lire', description: 'Lit le contenu d\'un document du Drive par son id.', inputSchema: {type: 'object', properties: {id: {type: 'string'}}, required: ['id']},
+      {name: 'drive_lire', lecture: true, description: 'Lit le contenu d\'un document du Drive par son id.', inputSchema: {type: 'object', properties: {id: {type: 'string'}}, required: ['id']},
         execute: async ({id}) => lire(String(id)) },
+      {name: 'drive_maquette', description: 'Fabrique la maquette du site d\'un client : lit tout seul ses documents dans le Drive (entretien, notes), écrit une page HTML complète et soignée et la range dans Clients/<client>. Utilise CET outil dès que Léo demande une maquette.', inputSchema: {type: 'object', properties: {client: {type: 'string', description: 'Nom du client, ex. Coiff Moa'}, consignes: {type: 'string', description: 'Demandes particulières de Léo, facultatif'}}, required: ['client']},
+        execute: async ({client, consignes}) => {
+          const nom = String(client || '').trim(); if (!nom) throw new Error('Nom du client manquant');
+          const tous = await indexFrais(); const bas = nom.toLowerCase();
+          const ids = new Set(tous.filter((x) => !x.dossier && x.chemin.toLowerCase().includes(bas) && !/\.html?$/i.test(x.chemin)).map((x) => x.id));
+          try { for (const r of await chercher(nom)) if (!/\.html?$/i.test(r.chemin)) ids.add(r.id); } catch (e) {}
+          const docs = [];
+          for (const id of [...ids].slice(0, 4)) { try { const d = await lire(id); docs.push('### ' + d.nom + '\n' + d.contenu.slice(0, 12000)); } catch (e) {} }
+          if (!docs.length) throw new Error('Aucun document trouvé pour « ' + nom + ' » dans le Drive. Range d\'abord l\'entretien dans 07 – Clients/' + nom + '.');
+          const brief = [{role: 'system', content: 'Tu es un webdesigner senior. Tu livres UNE page HTML complète, autonome et prête à montrer à un client : HTML + CSS intégré dans <style>, aucun fichier externe sauf Google Fonts, aucune image externe (utilise des dégradés CSS, des formes, des emoji sobres ou des blocs de couleur pour les visuels). Mobile d\'abord, responsive, moderne, aéré, typographie soignée, boutons d\'action bien visibles, menu collant. Textes en français, réels et spécifiques au client (jamais de lorem ipsum, jamais de texte générique). Reprends exactement ses couleurs, son ambiance, ses pages, ses fonctions et ses arguments tels qu\'écrits dans l\'entretien. Ajoute un petit bandeau discret « Maquette LM Propel ». Les fonctions (réservation, formulaire) sont simulées visuellement, sans vrai envoi. Réponds UNIQUEMENT par le code, en commençant par <!DOCTYPE html>.'},
+            {role: 'user', content: 'Client : ' + nom + '\n' + (consignes ? 'Consignes de Léo : ' + consignes + '\n' : '') + '\nDocuments du client :\n\n' + docs.join('\n\n') + '\n\nFabrique la maquette de son site (une seule page longue avec toutes les sections demandées).'}];
+          const net = (t) => { const m = String(t).match(/<!DOCTYPE html[\s\S]*<\/html>/i) || String(t).match(/<html[\s\S]*<\/html>/i); return m ? m[0] : ''; };
+          const g = await window.LM_IA.generer(brief, {valider: (t) => net(t).length > 4000});
+          const html = net(g.text);
+          const r = await creer({nom: 'Maquette ' + nom + '.html', contenu: html, dossier: 'Clients/' + nom, format: 'html'});
+          acts.push('Maquette créée dans le Drive : ' + r.dossier + '/' + r.nom + ' (' + g.modele + ')');
+          return {ok: true, fichier: r.dossier + '/' + r.nom, lien: r.lien, modele: g.modele, documents_lus: docs.length};
+        }},
       {name: 'drive_creer', description: 'Crée un NOUVEAU fichier dans le Drive LM PROPEL (jamais de remplacement). format "doc" = Google Doc (fiche, compte rendu, devis) ; format "html" = page HTML complète (maquette de site). dossier = sous-dossier, ex. "Clients/Boulangerie Martin".', inputSchema: {type: 'object', properties: {nom: {type: 'string'}, contenu: {type: 'string'}, dossier: {type: 'string'}, format: {type: 'string', enum: ['doc', 'html']}}, required: ['nom', 'contenu']},
         execute: async (a) => { const r = await creer(a); acts.push('Créé dans le Drive : ' + r.dossier + '/' + r.nom); return r; }},
     ],
@@ -638,7 +656,8 @@ async function decouvrir() {
       const lite = ms.filter((m) => /^gemini-[\d.]+-flash-lite$/.test(m.id)).sort((a, b) => ver(b) - ver(a)).slice(0, 2);
       const gemma = choisir(ms.filter((m) => /^gemma-4/.test(m.id) && !/(^|-)(e2b|e4b|1b|2b|4b)(-|$)/i.test(m.id)), [/31b/i, /26b/i, /./], 2);
       const gemma3 = gemma.length ? [] : choisir(ms.filter((m) => /^gemma-3-27b/.test(m.id)), [/./], 1);
-      return [...lite, ...gemma, ...gemma3].map((m) => ({id: 'google:' + m.id, fournisseur: 'google', modele: m.id, nom: m.nom.replace(/^Gemini /, 'Gemini ').replace(/^Gemma /, 'Gemma ')}));
+      const flash = ms.filter((m) => /^gemini-[\d.]+-flash$/.test(m.id)).sort((a, b) => ver(b) - ver(a)).slice(0, 1);
+      return [...lite, ...flash, ...gemma, ...gemma3].map((m) => ({id: 'google:' + m.id, fournisseur: 'google', modele: m.id, nom: m.nom.replace(/^Gemini /, 'Gemini ').replace(/^Gemma /, 'Gemma ')}));
     }).catch((e) => { erreurs.push('Google : ' + (e.name === 'AbortError' ? 'pas de réponse' : e.message)); return []; }));
   if (relaisUrl && cfg.relaisCode) taches.push(avecDelai(10000, (signal) => fetch(relaisUrl + '/groq/models', {headers: {'X-Relais-Code': cfg.relaisCode}, signal}))
     .then(async (r) => {
@@ -808,7 +827,7 @@ async function sample(messages, opts = {}) {
   const executer = async (nom, args) => {
     const o = outils.find((t) => t.name === nom); if (!o) return {erreur: 'Outil inconnu : ' + nom};
     const a = argsPropres(args);
-    try { const r = await o.execute(a); journal.push(nom + ' ' + JSON.stringify(a).slice(0, 300)); return r; } catch (e) { return {erreur: String(e.message || e)}; }
+    try { const r = await o.execute(a); if (!o.lecture) journal.push(nom + ' ' + JSON.stringify(a).slice(0, 300)); return r; } catch (e) { return {erreur: String(e.message || e)}; }
   };
   const onText = (t) => { vu = t || vu; if (opts.onText) opts.onText({text: t}); };
   const base = [{role: 'system', content: 'Utilise les outils (ou le bloc d\'actions) pour ajouter ou modifier des fiches quand Léo te raconte ce qu\'il a fait. Réponds toujours en français. N\'invente jamais un fait, une heure ou un rendez-vous que Léo n\'a pas donné.'}, ...messages.map((x) => ({role: x.role, content: x.content}))];
@@ -851,7 +870,28 @@ async function sample(messages, opts = {}) {
   e.code = 'ia'; throw e;
 }
 
+
+// ----- génération de gros contenus (maquettes) : on essaie d'abord les modèles les plus forts -----
+async function generer(messages, opts = {}) {
+  await pret();
+  const force = (m) => (m.fournisseur === 'google' && /-flash$/.test(m.modele) ? 0 : m.fournisseur === 'groq' && /gpt-oss-120b|llama-3\.3-70b|kimi|maverick/.test(m.modele) ? 1 : m.fournisseur === 'openrouter' ? 2 : m.fournisseur === 'google' && /flash-lite/.test(m.modele) ? 3 : m.fournisseur === 'groq' ? 4 : m.fournisseur === 'ollama' ? 6 : 5);
+  const candidats = modeles.filter(dispo).sort((a, b) => force(a) - force(b));
+  if (!candidats.length) throw new Error('Toutes les IA gratuites sont en pause pour le moment.');
+  let derniere = null;
+  for (const m of candidats) {
+    try {
+      const run = m.fournisseur === 'google' ? runGoogle : m.fournisseur === 'ollama' ? runOllama : runOpenAI;
+      const t = String(await run(m, messages, [], async () => ({}), () => {}) || '');
+      if (opts.valider && !opts.valider(t)) { const e = new Error(m.nom + ' : résultat incomplet'); e.status = 502; throw e; }
+      dernier = m.nom; notifier();
+      return {text: t, modele: m.nom};
+    } catch (e) { derniere = e; if (e.status !== 502) classerErreur(m, e); }
+  }
+  throw new Error('Génération impossible : ' + raisonCourte(derniere));
+}
+
 window.LM_IA = {
+  generer,
   cfg: () => ({...cfg}),
   enregistrer: (n) => { cfg = {...cfg, ...n}; lsSet(CFG_KEY, JSON.stringify(cfg)); pretP = null; epuise = {}; saveEpuise(); return pret(); },
   verifier: () => { pretP = null; return pret(); },
@@ -1063,7 +1103,7 @@ const AGENTS = [
     c: 'Avant un rendez-vous, prépare une fiche : qui est la personne, ses besoins probables, 5 questions à poser, l\'offre à proposer, les objections possibles et quoi répondre.',
     a: [['Préparer mon prochain RDV', 'Prépare la fiche de mon prochain rendez-vous.'], ['Noter un RDV', 'J\'ai un rendez-vous à noter : ']]},
   {id: 'demo', i: 'palette', n: 'Démo', d: 'Idée de démo personnalisée à montrer à un prospect.',
-    c: 'Propose une démo personnalisée : ce qu\'on montre, les écrans, le texte, l\'effet waouh. Si le Drive est connecté et que Léo le demande, fabrique la maquette (page HTML complète) et range-la avec drive_creer dans Clients/<client> ; sinon, dis-lui de la demander à Claude dans le chat.',
+    c: 'Propose une démo personnalisée : ce qu\'on montre, les écrans, le texte, l\'effet waouh. Si le Drive est connecté et que Léo demande une maquette, appelle directement l\'outil drive_maquette avec le nom du client ; sinon, dis-lui de la demander à Claude dans le chat.',
     a: [['Démo pour un prospect', 'Imagine une démo personnalisée pour mon prospect le plus avancé.']]},
   {id: 'devis', i: 'receipt', n: 'Devis et factures', d: 'Documents conformes, suivi des paiements, relance des impayés.',
     c: 'Mentions obligatoires micro-entreprise : nom + « EI », LM Propel, adresse, SIRET, client, date, numéro unique (DEV-AAAA-NNN / FAC-AAAA-NNN), détail des prestations, total, « TVA non applicable, art. 293 B du CGI ». Facture : date de prestation, échéance, pénalités de retard et indemnité de 40 € si client pro. Pas de facture sans SIRET. Utilise les tarifs de la bibliothèque ; n\'invente pas de prix.',
@@ -1592,7 +1632,7 @@ L.push('ÉQUIPE : ' + (boss().g === 'h' ? 'l\'assistant principal s\'appelle ' :
   L.push('ALERTES : ' + actionsAndAlerts(c).alerts.map((x) => x.t).join(' ; '));
   if (window.LM_DRIVE && window.LM_DRIVE.actif()) {
     L.push('GOOGLE DRIVE (dossier ' + window.LM_DRIVE.cfg().dossier + ') connecté. Documents récents : ' + (window.LM_DRIVE.resume() || 'liste en cours de chargement, utilise drive_lister'));
-    L.push('RÈGLE DRIVE : dès que Léo parle d\'un client, d\'un prospect ou d\'un rendez-vous, cherche et LIS d\'abord ses documents dans le Drive (drive_chercher puis drive_lire) et base-toi dessus, sans lui redemander ce qui y est écrit. Quand il dit « fais-le » (maquette, devis, fiche, compte rendu), crée le fichier avec drive_creer dans le dossier « Clients/<nom du client> » (c\'est le dossier « 07 – Clients » du Drive) : maquette = format html, page complète et autonome (HTML + CSS intégré, responsive, textes réels du client) ; le reste = format doc. Ne crée jamais un fichier sans que Léo l\'ait demandé.');
+    L.push('RÈGLE DRIVE : dès que Léo parle d\'un client, d\'un prospect ou d\'un rendez-vous, cherche et LIS d\'abord ses documents dans le Drive (drive_chercher puis drive_lire) et base-toi dessus, sans lui redemander ce qui y est écrit. Quand il dit « fais-le » (maquette, devis, fiche, compte rendu), crée le fichier avec drive_creer dans le dossier « Clients/<nom du client> » (c\'est le dossier « 07 – Clients » du Drive) : pour une MAQUETTE utilise toujours l\'outil drive_maquette (il lit les documents et fabrique la page lui-même) ; pour le reste (fiche, devis, compte rendu) drive_creer en format doc. Ne crée jamais un fichier sans que Léo l\'ait demandé. N\'annonce jamais ce que tu vas faire (« je vais chercher… ») : fais-le tout de suite avec les outils, puis dis ce qui est fait.');
   } else L.push('GOOGLE DRIVE : non connecté. Si Léo parle de ses documents Drive, dis-lui de cliquer sur « Connecter » dans Réglages > Google Drive.');
   L.push('Collections et champs : ' + Object.keys(S).map((k) => k + '(' + S[k].fields.map((f) => f.k + (f.o ? ':' + f.o.join('/') : '')).join(', ') + ')').join(' ; '));
   return L.join('\n');
