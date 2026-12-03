@@ -141,7 +141,9 @@ tr.tot td{font-weight:700;color:var(--ink);border-bottom:0;font-size:13.5px}
   </details>
 
   <details id="dDrive"><summary>Envoi vers Google Drive</summary>
-    <p class="hint" style="margin-top:0">Une fois réglé, chaque devis enregistré arrive en PDF dans le dossier « LM PROPEL / 05 – Devis » de ton Drive.</p>
+    <p class="hint" style="margin-top:0">Chaque devis enregistré arrive en PDF dans le dossier « LM PROPEL / 05 – Devis » de ton Drive.</p>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 12px"><button class="btn" type="button" id="bGoogle">Se connecter à Google</button><span class="hint" id="gEtat" style="margin:0">…</span></div>
+    <p class="hint">Même connexion que le cockpit : si le Drive est connecté là-bas dans ce navigateur, rien à faire ici. Les réglages ci-dessous (ancien script) sont facultatifs.</p>
     <label for="gUrl">Adresse du script Google (finit par /exec)</label><input type="text" id="gUrl" placeholder="https://script.google.com/macros/s/…/exec">
     <label for="gKey">Clé secrète (la même sur tous tes appareils)</label><input type="text" id="gKey" autocomplete="off" spellcheck="false">
     <label class="chk" style="font-weight:500"><input type="checkbox" id="gAuto" checked> Envoyer automatiquement à chaque enregistrement</label>
@@ -266,7 +268,7 @@ function save() {
   const m = /^D-(\d{4})-(\d+)$/.exec(d.num);
   if (isNew && m) { const c = ls.get('lmp_counter', {}); c[m[1]] = Math.max(c[m[1]] || 0, +m[2]); ls.set('lmp_counter', c); }
   hist(); flash('Devis ' + d.num + ' enregistré');
-  if (cfg().url && cfg().auto) toDrive();
+  if (cfg().auto) toDrive();
 }
 const FOLDER_ID = '1GEG8z0NRiq_YV4mtAzVKAIcRY35b7CDm';
 function cfg() { const c = ls.get('lmp_drive', {}); if (!c.key) { c.key = Array.from(crypto.getRandomValues(new Uint8Array(18)), (b) => b.toString(16).padStart(2, '0')).join(''); ls.set('lmp_drive', c); } return { url: c.url || '', auto: c.auto !== false, key: c.key }; }
@@ -343,8 +345,57 @@ async function makePdf() {
     return uri.slice(uri.indexOf(',') + 1);
   } finally { ov.remove(); msg.remove(); window.scrollTo(x, y); }
 }
+// ---- Connexion Google directe (même identifiant et même session que le cockpit) ----
+const GID = '276558193737-rqfl38hsdheh8nd614i54oc285fulk7g.apps.googleusercontent.com';
+const TOK = 'lm_drive_tok_v1';
+function jeton() { try { const t = JSON.parse(localStorage.getItem(TOK) || 'null'); return t && t.exp > Date.now() + 60000 ? t.t : ''; } catch (e) { return ''; } }
+let gisP = null, client = null;
+function gis() { return gisP || (gisP = new Promise((ok, ko) => { if (window.google && google.accounts && google.accounts.oauth2) return ok(); const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.onload = ok; sc.onerror = () => { gisP = null; ko(new Error('connexion Google bloquée par le navigateur')); }; document.head.appendChild(sc); })); }
+gis().catch(() => {});
+// Doit partir d'un clic : ouvre la fenêtre Google seulement si nécessaire.
+function connecter() {
+  return new Promise((ok, ko) => {
+    const go = () => {
+      client = client || google.accounts.oauth2.initTokenClient({client_id: GID, scope: 'https://www.googleapis.com/auth/drive', callback: () => {}});
+      client.callback = (r) => { if (r.error) return ko(new Error('connexion Google refusée')); try { localStorage.setItem(TOK, JSON.stringify({t: r.access_token, exp: Date.now() + (Number(r.expires_in) || 3600) * 1000})); } catch (e) {} etatG(); ok(r.access_token); };
+      client.error_callback = () => ko(new Error('fenêtre Google fermée ou bloquée'));
+      client.requestAccessToken({prompt: ''});
+    };
+    if (window.google && google.accounts && google.accounts.oauth2) go(); else gis().then(go, ko);
+  });
+}
+function etatG() { const e = $('gEtat'); if (e) e.textContent = jeton() ? 'Connecté à Google ✓' : 'Pas connecté'; }
+async function envoyerOAuth(t, name, pdf) {
+  const api = (u, o = {}) => fetch(u, {...o, headers: {Authorization: 'Bearer ' + t, ...(o.headers || {})}});
+  const nom = name.replace(/[\\/:*?"<>|]/g, '-').slice(0, 120) + '.pdf';
+  // L'ancienne version du même devis part à la corbeille
+  const q = encodeURIComponent("'" + FOLDER_ID + "' in parents and name='" + nom.replace(/'/g, "\\'") + "' and trashed=false");
+  const ex = await api('https://www.googleapis.com/drive/v3/files?fields=files(id)&q=' + q);
+  if (ex.status === 401) { try { localStorage.removeItem(TOK); } catch (e) {} throw new Error('session Google expirée, reclique'); }
+  for (const f of ((await ex.json()).files || [])) await api('https://www.googleapis.com/drive/v3/files/' + f.id, {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({trashed: true})});
+  const b = 'lm' + Math.random().toString(36).slice(2);
+  const corps = '--' + b + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify({name: nom, parents: [FOLDER_ID], mimeType: 'application/pdf'}) + '\r\n--' + b + '\r\nContent-Type: application/pdf\r\nContent-Transfer-Encoding: base64\r\n\r\n' + pdf + '\r\n--' + b + '--';
+  const r = await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink', {method: 'POST', headers: {'Content-Type': 'multipart/related; boundary=' + b}, body: corps});
+  if (!r.ok) throw new Error('Drive ' + r.status + ' : ' + (await r.text()).slice(0, 120));
+  const j = await r.json(); return {ok: true, name: j.name, url: j.webViewLink};
+}
+
 async function toDrive() {
-  const c = cfg(); if (!c.url) { $('dDrive').open = true; status("Règle d'abord l'envoi vers Google Drive (panneau à gauche).", 'err'); return; }
+  const c = cfg();
+  // Priorité à la connexion Google directe ; l'ancien script ne sert que s'il est réglé et qu'aucune session Google n'existe.
+  let t = jeton(); let attente = null;
+  if (!t && !c.url) attente = connecter(); // lancé tout de suite, pendant le clic
+  if (t || attente) {
+    const d = read(); const name = (d.num || 'Devis') + ' – ' + (d.cName || 'client');
+    status('Envoi de ' + name + ' vers Google Drive…', 'wait');
+    try {
+      if (!t) t = await attente;
+      const pdf = await makePdf();
+      const j = await envoyerOAuth(t, name, pdf);
+      status('PDF « ' + j.name + ' » enregistré dans Drive.', 'ok', j.url);
+    } catch (e) { status("Échec de l'envoi vers Drive : " + e.message + '. Le devis reste enregistré ici.', 'err'); }
+    return;
+  }
   const d = read(); const name = (d.num || 'Devis') + ' – ' + (d.cName || 'client');
   status('Envoi de ' + name + ' vers Google Drive…', 'wait');
   try {
@@ -376,11 +427,13 @@ const pr = ls.get('lmp_presta', null); if (pr) PFIELDS.forEach((k) => { if (pr[k
 if (!$('pSiret').value || !$('pAddr').value) $('dPresta').open = true;
 const dr = ls.get('lmp_draft', null); if (dr && dr.num) { fill(dr); render(); } else newDevis();
 hist();
-{ const c = cfg(); $('gUrl').value = c.url; $('gKey').value = c.key; $('gAuto').checked = c.auto; $('gCode').value = scriptCode(); if (!c.url) $('dDrive').open = true; }
+{ const c = cfg(); $('gUrl').value = c.url; $('gKey').value = c.key; $('gAuto').checked = c.auto; $('gCode').value = scriptCode(); if (!c.url && !jeton()) $('dDrive').open = true; }
 const saveCfg = () => { const c = ls.get('lmp_drive', {}); c.url = $('gUrl').value.trim(); c.auto = $('gAuto').checked; const k = $('gKey').value.trim(); if (/^[0-9a-f]{16,}$/i.test(k)) c.key = k; ls.set('lmp_drive', c); $('gCode').value = scriptCode(); };
 $('gUrl').addEventListener('change', saveCfg); $('gKey').addEventListener('change', saveCfg); $('gAuto').addEventListener('change', saveCfg);
 $('bCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('gCode').value); $('bCopy').textContent = 'Code copié ✓'; } catch (e) { $('gCode').select(); $('bCopy').textContent = 'Sélectionné : Ctrl+C'; } setTimeout(() => { $('bCopy').textContent = 'Copier le code'; }, 2500); });
 $('bTest').addEventListener('click', () => { saveCfg(); toDrive(); });
+$('bGoogle').addEventListener('click', () => { connecter().then(() => status('Connecté à Google : les devis enregistrés partiront dans « 05 – Devis ».', 'ok')).catch((e) => status(e.message, 'err')); });
+etatG();
 }
 </script>
 </body>
