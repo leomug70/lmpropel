@@ -643,42 +643,71 @@ async function runOllama(m, conv, outils, executer, onText) {
 }
 
 // ----- le relais : on essaie chaque IA dans l'ordre -----
+// Si une IA tombe APRÈS avoir fait des actions (souvent la limite par minute de l'offre gratuite),
+// on ne refait pas les actions : on passe à l'IA suivante uniquement pour rédiger la réponse.
+function classerErreur(m, e) {
+  const corps = String(e.corps || e.message || '');
+  if (e.status === 429 || /RESOURCE_EXHAUSTED|rate.?limit|quota/i.test(corps)) {
+    const parJour = /per ?day|PerDay|RPD|daily|free-models-per-day/i.test(corps);
+    epuise[m.id] = parJour ? (m.fournisseur === 'google' ? prochainUTC(8, 5) : prochainUTC(0, 5)) : Date.now() + 65000;
+  } else if (e.status === 401 || e.status === 403) { epuise[m.id] = Date.now() + 3600000; }
+  else if (e.status === 404 || e.status === 400) { epuise[m.id] = Date.now() + 6 * 3600000; }
+  else { epuise[m.id] = Date.now() + 120000; }
+  saveEpuise(); notifier();
+}
+const raisonCourte = (e) => {
+  const c = String((e && (e.corps || e.message)) || e || '');
+  if ((e && e.status === 429) || /RESOURCE_EXHAUSTED|rate.?limit|quota/i.test(c)) return 'limite de l\'IA gratuite atteinte';
+  if (e && e.name === 'AbortError') return 'l\'IA a mis trop de temps à répondre';
+  if (/failed to fetch|network/i.test(c)) return 'connexion perdue';
+  return 'erreur de l\'IA (' + c.slice(0, 80) + ')';
+};
 async function sample(messages, opts = {}) {
   await pret();
   const outils = opts.tools || [];
-  let actions = 0;
+  const journal = [];
+  let vu = '';
   const executer = async (nom, args) => {
     const o = outils.find((t) => t.name === nom); if (!o) return {erreur: 'Outil inconnu : ' + nom};
-    try { const r = await o.execute(argsPropres(args)); actions++; return r; } catch (e) { return {erreur: String(e.message || e)}; }
+    const a = argsPropres(args);
+    try { const r = await o.execute(a); journal.push(nom + ' ' + JSON.stringify(a).slice(0, 300)); return r; } catch (e) { return {erreur: String(e.message || e)}; }
   };
-  const conv = [{role: 'system', content: 'Utilise les outils (ou le bloc d\'actions) pour ajouter ou modifier des fiches quand Léo te raconte ce qu\'il a fait. Réponds toujours en français.'}, ...messages.map((x) => ({role: x.role, content: x.content}))];
-  const candidats = modeles.filter(dispo);
+  const onText = (t) => { vu = t || vu; if (opts.onText) opts.onText({text: t}); };
+  const base = [{role: 'system', content: 'Utilise les outils (ou le bloc d\'actions) pour ajouter ou modifier des fiches quand Léo te raconte ce qu\'il a fait. Réponds toujours en français. N\'invente jamais un fait, une heure ou un rendez-vous que Léo n\'a pas donné.'}, ...messages.map((x) => ({role: x.role, content: x.content}))];
   if (!modeles.length) { const e = new Error(etatMsg || 'Aucune IA configurée : ouvre Réglages et ajoute ta clé Google.'); e.code = 'config'; throw e; }
-  if (!candidats.length) { const e = new Error('Toutes les IA gratuites ont atteint leur limite pour aujourd\'hui. Elles reviennent demain matin (ou ajoute une autre clé dans Réglages).'); e.code = 'quota'; throw e; }
+  if (!modeles.filter(dispo).length) { const e = new Error('Toutes les IA gratuites ont atteint leur limite pour aujourd\'hui. Elles reviennent demain matin (ou ajoute une autre clé dans Réglages).'); e.code = 'quota'; throw e; }
   let derniereErreur = null;
-  for (const m of candidats) {
-    for (let essai = 0; essai < 2; essai++) {
-      try {
-        const run = m.fournisseur === 'google' ? runGoogle : m.fournisseur === 'ollama' ? runOllama : runOpenAI;
-        const texte = await run(m, conv, outils, executer, (t) => opts.onText && opts.onText({text: t}));
-        if (!String(texte || '').trim() && actions === 0) { const v = new Error(m.nom + ' : réponse vide'); v.status = 502; throw v; }
-        dernier = m.nom; notifier();
-        return {text: String(texte || '').trim() || 'C\'est fait.'};
-      } catch (e) {
-        derniereErreur = e;
-        const corps = String(e.corps || e.message || '');
-        if (actions > 0) { dernier = m.nom; notifier(); return {text: '(Réponse interrompue, mais les actions ci-dessous ont bien été faites.)'}; }
-        if (!m.sansOutils && e.status === 400 && /function|tool|calling/i.test(corps)) { m.sansOutils = true; continue; }
-        if (e.status === 429 || /RESOURCE_EXHAUSTED|rate.?limit|quota/i.test(corps)) {
-          const parJour = /per ?day|PerDay|RPD|daily|free-models-per-day/i.test(corps);
-          epuise[m.id] = parJour ? (m.fournisseur === 'google' ? prochainUTC(8, 5) : prochainUTC(0, 5)) : Date.now() + 65000;
-        } else if (e.status === 401 || e.status === 403) { epuise[m.id] = Date.now() + 3600000; }
-        else if (e.status === 404 || e.status === 400) { epuise[m.id] = Date.now() + 6 * 3600000; }
-        else { epuise[m.id] = Date.now() + 120000; }
-        saveEpuise(); notifier();
-        break;
+  const tentes = new Set();
+  for (let passe = 0; passe < 3; passe++) {
+    const candidats = modeles.filter((m) => dispo(m) && !tentes.has(m.id));
+    if (!candidats.length) break;
+    for (const m of candidats) {
+      // Après des actions déjà faites : plus d'outils, juste la rédaction.
+      const redaction = journal.length > 0;
+      const conv = redaction
+        ? [...base, {role: 'system', content: 'Ces actions ont DÉJÀ été faites, ne les refais pas : ' + journal.join(' ; ') + '. Rédige seulement ta réponse à Léo, courte, en t\'appuyant uniquement sur ce qu\'il a dit.'}]
+        : base;
+      let fini = false;
+      for (let essai = 0; essai < 2 && !fini; essai++) {
+        try {
+          const run = m.fournisseur === 'google' ? runGoogle : m.fournisseur === 'ollama' ? runOllama : runOpenAI;
+          const texte = await run(m, conv, redaction ? [] : outils, executer, onText);
+          if (!String(texte || '').trim() && journal.length === 0) { const v = new Error(m.nom + ' : réponse vide'); v.status = 502; throw v; }
+          dernier = m.nom; notifier();
+          return {text: String(texte || '').trim() || 'C\'est fait.'};
+        } catch (e) {
+          derniereErreur = e;
+          const corps = String(e.corps || e.message || '');
+          if (!redaction && journal.length === 0 && !m.sansOutils && e.status === 400 && /function|tool|calling/i.test(corps)) { m.sansOutils = true; continue; }
+          tentes.add(m.id); classerErreur(m, e); fini = true;
+        }
       }
     }
+  }
+  if (journal.length) {
+    dernier = ''; notifier();
+    if (vu.trim()) return {text: vu.trim()};
+    return {text: 'Les actions ci-dessous sont faites, mais je n\'ai pas pu rédiger la réponse (' + raisonCourte(derniereErreur) + '). Renvoie ton message dans une minute si tu veux la suite.'};
   }
   const e = new Error('Aucune IA n\'a pu répondre. Dernière erreur : ' + String((derniereErreur && derniereErreur.message) || derniereErreur).slice(0, 200));
   e.code = 'ia'; throw e;
