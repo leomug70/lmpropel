@@ -502,8 +502,11 @@ details.bib pre{white-space:pre-wrap;font-family:inherit;margin:10px 0 0;font-si
   const dossierChemin = async (chemin) => {
     let parent = await trouverRacine();
     for (const nom of String(chemin || '').split('/').map((x) => x.trim()).filter(Boolean)) {
-      const r = await api('files?fields=files(id)&q=' + encodeURIComponent("'" + parent + "' in parents and name='" + q(nom) + "' and mimeType='" + FOLDER + "' and trashed=false"));
-      const ex = ((await r.json()).files || [])[0];
+      // Accepte les dossiers numérotés : « Clients » retrouve « 07 – Clients ».
+      const r = await api('files?pageSize=200&fields=files(id,name)&q=' + encodeURIComponent("'" + parent + "' in parents and mimeType='" + FOLDER + "' and trashed=false"));
+      const norm = (x) => String(x).toLowerCase().replace(/^\s*\d+\s*[–—-]\s*/, '').trim();
+      const fs = (await r.json()).files || [];
+      const ex = fs.find((f) => f.name === nom) || fs.find((f) => norm(f.name) === norm(nom));
       parent = ex ? ex.id : (await (await api('files?fields=id', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name: nom, mimeType: FOLDER, parents: [parent]})})).json()).id;
     }
     return parent;
@@ -1589,7 +1592,7 @@ L.push('ÉQUIPE : ' + (boss().g === 'h' ? 'l\'assistant principal s\'appelle ' :
   L.push('ALERTES : ' + actionsAndAlerts(c).alerts.map((x) => x.t).join(' ; '));
   if (window.LM_DRIVE && window.LM_DRIVE.actif()) {
     L.push('GOOGLE DRIVE (dossier ' + window.LM_DRIVE.cfg().dossier + ') connecté. Documents récents : ' + (window.LM_DRIVE.resume() || 'liste en cours de chargement, utilise drive_lister'));
-    L.push('RÈGLE DRIVE : dès que Léo parle d\'un client, d\'un prospect ou d\'un rendez-vous, cherche et LIS d\'abord ses documents dans le Drive (drive_chercher puis drive_lire) et base-toi dessus, sans lui redemander ce qui y est écrit. Quand il dit « fais-le » (maquette, devis, fiche, compte rendu), crée le fichier avec drive_creer dans « Clients/<nom du client> » : maquette = format html, page complète et autonome (HTML + CSS intégré, responsive, textes réels du client) ; le reste = format doc. Ne crée jamais un fichier sans que Léo l\'ait demandé.');
+    L.push('RÈGLE DRIVE : dès que Léo parle d\'un client, d\'un prospect ou d\'un rendez-vous, cherche et LIS d\'abord ses documents dans le Drive (drive_chercher puis drive_lire) et base-toi dessus, sans lui redemander ce qui y est écrit. Quand il dit « fais-le » (maquette, devis, fiche, compte rendu), crée le fichier avec drive_creer dans le dossier « Clients/<nom du client> » (c\'est le dossier « 07 – Clients » du Drive) : maquette = format html, page complète et autonome (HTML + CSS intégré, responsive, textes réels du client) ; le reste = format doc. Ne crée jamais un fichier sans que Léo l\'ait demandé.');
   } else L.push('GOOGLE DRIVE : non connecté. Si Léo parle de ses documents Drive, dis-lui de cliquer sur « Connecter » dans Réglages > Google Drive.');
   L.push('Collections et champs : ' + Object.keys(S).map((k) => k + '(' + S[k].fields.map((f) => f.k + (f.o ? ':' + f.o.join('/') : '')).join(', ') + ')').join(' ; '));
   return L.join('\n');
