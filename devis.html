@@ -219,16 +219,21 @@ function compute(d) {
     push(c.name + (it.s ? ' : ' + it.s : ''), c.desc || '', c.qty ? it.q : 1, it.p, it.r, c.base && d.launch ? 'Offre de lancement' : ''); });
   const cp = parseFloat(String(d.custP).replace(',', '.'));
   if (d.custD && !isNaN(cp)) push(d.custD, '', 1, cp, d.custR, '');
+  // Total de la création seule (base de l'acompte de 30 %)
+  const creation = Math.round(lines.reduce((s, l) => s + l.tot, 0) * 100) / 100;
+  // Premier mois (ou première année) d'abonnement : ajouté au devis, réglé avec le solde à la mise en ligne
+  const sub = SUBS[d.sub]; let abo = 0;
+  if (sub) { abo = d.per === 'y' ? sub.y : sub.m; push('Abonnement ' + sub.n + (d.per === 'y' ? ' – 1re année' : ' – 1er mois'), sub.d + ' · facturé à la mise en ligne', 1, abo, '', ''); }
   const gross = Math.round(lines.reduce((s, l) => s + l.gross, 0) * 100) / 100;
   const total = Math.round(lines.reduce((s, l) => s + l.tot, 0) * 100) / 100;
-  const acompte = Math.round(total * 30) / 100;
-  return { lines, gross, remises: Math.round((gross - total) * 100) / 100, total, acompte, solde: Math.round((total - acompte) * 100) / 100 };
+  const acompte = Math.round(creation * 30) / 100;
+  return { lines, gross, remises: Math.round((gross - total) * 100) / 100, creation, abo, total, acompte, solde: Math.round((total - acompte) * 100) / 100 };
 }
 const B = (v, ph) => v ? esc(v) : `<span class="blank">${ph || '…'}</span>`;
 function render() {
   const d = read(); const p = {}; PFIELDS.forEach((k) => p[k] = $(k).value); const r = compute(d);
   const sub = SUBS[d.sub];
-  const subTxt = sub ? `${sub.n} (${sub.d}) : ${d.per === 'y' ? eur(sub.y) + ' par an, 2 mois offerts' : eur(sub.m) + ' par mois'}, sans engagement, facturé à partir de la mise en ligne.` : 'Sans abonnement : hébergement et nom de domaine à la charge du client.';
+  const subTxt = sub ? `${sub.n} (${sub.d}) : ${d.per === 'y' ? eur(sub.y) + ' par an, 2 mois offerts' : eur(sub.m) + ' par mois'}, sans engagement, à partir de la mise en ligne. ${d.per === 'y' ? 'La 1re année est incluse dans ce devis ; la suivante est facturée à la date anniversaire.' : 'Le 1er mois est inclus dans ce devis ; les suivants sont facturés chaque mois.'}` : 'Sans abonnement : hébergement et nom de domaine à la charge du client.';
   $('paper').innerHTML = `
   <div class="ph"><div><div class="brand"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#2F5BEA"/><path d="M26 47 H15 V19 L28 34 L44 15" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 15 H44 V25" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="47" cy="46" r="4" fill="#FF8A3D"/></svg><span>LM<b> Propel</b></span></div>
     <div style="margin-top:6px;color:#64748B">Création de sites web et automatisations</div></div>
@@ -242,9 +247,10 @@ function render() {
   <table><thead><tr><th>Prestation</th><th class="n">Qté</th><th class="n">Prix unitaire</th><th class="n">Remise</th><th class="n">Total</th></tr></thead><tbody>
   ${r.lines.length ? r.lines.map((l) => `<tr><td><strong>${esc(l.name)}</strong>${l.note ? ' <span style="color:#C2410C;font-weight:600">· ' + esc(l.note) + '</span>' : ''}${l.desc ? '<br><span style="color:#64748B">' + esc(l.desc) + '</span>' : ''}</td><td class="n">${l.q}</td><td class="n">${eur(l.pu)}</td><td class="n" style="color:#C2410C">${l.rem ? esc(l.rem.label) : '—'}</td><td class="n">${eur(l.tot)}</td></tr>`).join('') : '<tr><td colspan="5" class="blank">Cochez une formule ou une option à gauche.</td></tr>'}
   ${r.remises > 0 ? `<tr><td colspan="4" class="n" style="border-bottom:0;color:#64748B">Total avant remises</td><td class="n" style="border-bottom:0;color:#64748B">${eur(r.gross)}</td></tr><tr><td colspan="4" class="n" style="color:#C2410C">Remises</td><td class="n" style="color:#C2410C">-${eur(r.remises)}</td></tr>` : ''}
-  <tr class="tot"><td colspan="4">Total création</td><td class="n">${eur(r.total)}</td></tr></tbody></table>
+  ${r.abo ? `<tr><td colspan="4" class="n" style="border-bottom:0;color:#64748B">dont création</td><td class="n" style="border-bottom:0;color:#64748B">${eur(r.creation)}</td></tr><tr><td colspan="4" class="n" style="color:#64748B">dont abonnement (${d.per === 'y' ? '1re année' : '1er mois'})</td><td class="n" style="color:#64748B">${eur(r.abo)}</td></tr>` : ''}
+  <tr class="tot"><td colspan="4">${r.abo ? 'Total du devis' : 'Total création'}</td><td class="n">${eur(r.total)}</td></tr></tbody></table>
   <div class="pay">
-    <div class="box"><h3>Paiement</h3>Acompte de 30 % à la signature : <strong>${eur(r.acompte)}</strong><br>Solde à la mise en ligne, sous 15 jours : <strong>${eur(r.solde)}</strong><br>Par virement – IBAN : ${B(p.pIban, 'à compléter')}</div>
+    <div class="box"><h3>Paiement</h3>Acompte de 30 % de la création à la signature : <strong>${eur(r.acompte)}</strong><br>Solde à la mise en ligne, sous 15 jours : <strong>${eur(r.solde)}</strong>${r.abo ? ' (dont ' + (d.per === 'y' ? '1re année' : '1er mois') + ' d\'abonnement)' : ''}<br>Par virement – IBAN : ${B(p.pIban, 'à compléter')}</div>
     <div class="box"><h3>Hébergement et suivi</h3>${esc(subTxt)}</div>
   </div>
   <div class="cond">
