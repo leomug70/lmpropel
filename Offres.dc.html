@@ -175,14 +175,14 @@ class Component extends DCLogic {
       { q: 'Dois-je fournir les textes et les photos ?', a: "Oui. Je vous dis précisément quoi préparer, puis je mets vos textes et vos photos en forme sur le site." },
       { q: "Que se passe-t-il si j'arrête l'abonnement ?", a: "Vous arrêtez quand vous voulez : l'abonnement est sans engagement. Vous récupérez votre site et votre nom de domaine." },
       { q: 'Comment se passe la formation ?', a: 'Une séance en visio d’1 h, incluse dans chaque formule : je vous montre comment modifier votre site (textes, photos, horaires), puis je réponds à toutes vos questions.' },
-      { q: 'Pouvez-vous animer mon logo sans refaire de site ?', a: "Oui. L'animation de logo se commande seule ou avec un site, dès 90 €. Vous m'envoyez votre logo, je vous propose une animation de 3 à 5 secondes, avec deux séries de retouches, puis je vous livre les fichiers en MP4, GIF et version web." },
+      { q: 'Pouvez-vous animer mon logo sans refaire de site ?', a: "Oui. L'animation de logo se commande seule ou avec un site : 29 € l'animation, 89 € les 4, 179 € les 10. Vous m'envoyez votre logo et je vous livre une animation de 3 à 5 secondes en MP4." },
       { q: 'Travaillez-vous à distance ?', a: 'Oui, partout en France. Tout se fait par téléphone, visio et e-mail.' },
       { q: 'Comment se passe le paiement ?', a: 'Un acompte de 30 % à la signature du devis, le solde à la mise en ligne. TVA non applicable.' }
     ];
     const openQ = this.state.openQ;
     const S = this.state;
     const bases = [{ name: 'Site vitrine', p: 390 }, { name: 'Site + Automatisation', p: 850 }];
-    const optDefs = [{ name: 'Inscriptions et paiements en ligne', p: 150 }, { name: 'Réservation en ligne', p: 150 }, { name: 'Espace admin', p: 50 }, { name: 'QR code et flyer', p: 40 }, { name: 'Photos sur place', p: 80 }, { name: 'Référencement local Google', p: 100 }, { name: 'Générateur de devis personnalisé', p: 150 }, { name: 'Animation de logo', p: 90 }];
+    const optDefs = [{ name: 'Inscriptions et paiements en ligne', p: 150 }, { name: 'Réservation en ligne', p: 150 }, { name: 'Espace admin', p: 50 }, { name: 'QR code et flyer', p: 40 }, { name: 'Photos sur place', p: 80 }, { name: 'Référencement local Google', p: 100 }, { name: 'Générateur de devis personnalisé', p: 150 }, { name: 'Animation de logo', p: 29 }];
     const subs = [{ name: 'Sans abonnement', p: 0 }, { name: 'Essentiel · 29 €/mois', p: 29 }, { name: 'Pro · 49 €/mois', p: 49 }];
     const eur = (n) => n.toLocaleString('fr-FR') + ' €';
     const lines = [{ label: bases[S.base].name, amount: eur(bases[S.base].p) }, { label: 'Formation en ligne 1 h', amount: 'incluse' }];
@@ -217,7 +217,7 @@ class Component extends DCLogic {
         { label: 'Petite boutique ou click & collect', price: 'dès 300 €' },
         { label: 'Générateur de devis personnalisé : vos devis en PDF à votre nom, en un clic, rangés dans votre Google Drive', price: '150 €' },
         { label: 'Espace admin : modifiez vous-même votre site', price: '50 €' },
-        { label: 'Animation de logo : votre logo animé (3 à 5 s) pour le site, les réseaux sociaux et vos vidéos, en MP4, GIF et version web', price: 'dès 90 €' },
+        { label: 'Animation de logo : votre logo animé de 3 à 5 s, livré en MP4 (29 € l’une, 89 € les 4, 179 € les 10)', price: 'dès 29 €' },
         { label: 'QR code et flyer vers le site', price: '40 €' },
         { label: 'Photos prises sur place', price: '80 €' },
         { label: 'Référencement local : fiche Google, Search Console, pages optimisées pour votre ville', price: '100 €' },
