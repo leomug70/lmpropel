@@ -32,6 +32,21 @@ h1{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(30px,5
 .contact a{color:#FFFFFF;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.45);padding-bottom:2px}
 .contact a:hover{border-color:#FFFFFF}
 
+/* Fond animé : flèches qui avancent en diagonale + formes du logo qui flottent */
+body{overflow:hidden}
+.pattern{position:fixed;inset:-80px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M26 38 L38 26 M30 26 H38 V34' fill='none' stroke='%23FFFFFF' stroke-opacity='.08' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-size:64px 64px;animation:slide 5s linear infinite;pointer-events:none}
+.shape{position:fixed;border:2px solid rgba(255,255,255,.16);border-radius:25%;pointer-events:none}
+.s1{width:380px;height:380px;left:-120px;top:-140px;animation:turn 40s linear infinite}
+.s2{width:260px;height:260px;right:-70px;bottom:-60px;animation:turn 30s linear infinite reverse}
+.s3{width:140px;height:140px;right:12%;top:14%;background:rgba(255,255,255,.07);border:0;animation:bob 7s ease-in-out infinite}
+.s4{width:90px;height:90px;left:10%;bottom:16%;background:rgba(255,255,255,.07);border:0;animation:bob 9s ease-in-out -3s infinite}
+.spot{position:fixed;width:12px;height:12px;border-radius:50%;background:#FF8A3D;pointer-events:none;animation:up 14s linear infinite}
+.p1{left:18%;animation-delay:-2s}.p2{left:46%;animation-delay:-9s;width:8px;height:8px}.p3{left:72%;animation-delay:-5s}.p4{left:88%;animation-delay:-12s;width:8px;height:8px}
+main{position:relative;z-index:1}
+@keyframes slide{to{background-position:64px -64px}}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes bob{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(18px,-26px) rotate(12deg)}}
+@keyframes up{0%{transform:translateY(105vh);opacity:0}10%{opacity:.9}90%{opacity:.9}100%{transform:translateY(-10vh);opacity:0}}
 @keyframes in{to{transform:none;opacity:1}}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes pop{to{transform:none}}
@@ -44,6 +59,15 @@ h1{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(30px,5
 </style>
 </head>
 <body>
+<div class="pattern" aria-hidden="true"></div>
+<span class="shape s1" aria-hidden="true"></span>
+<span class="shape s2" aria-hidden="true"></span>
+<span class="shape s3" aria-hidden="true"></span>
+<span class="shape s4" aria-hidden="true"></span>
+<span class="spot p1" aria-hidden="true"></span>
+<span class="spot p2" aria-hidden="true"></span>
+<span class="spot p3" aria-hidden="true"></span>
+<span class="spot p4" aria-hidden="true"></span>
 <main>
 <svg class="logo" viewBox="0 0 64 64" role="img" aria-label="Logo LM Propel">
 <rect class="sq" width="64" height="64" rx="16" fill="#FFFFFF"/>
