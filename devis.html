@@ -175,7 +175,7 @@ const CAT = [
   { id: 'seo', name: 'Référencement local Google (fiche Google, Search Console, pages optimisées)', p: 100 },
   { id: 'form', name: 'Heure de formation supplémentaire', p: 40, qty: true }
 ];
-const SUBS = { ess: { n: 'Essentiel', d: 'hébergement, nom de domaine, HTTPS, sauvegardes, corrections', m: 29, y: 290 }, pro: { n: 'Pro', d: "tout l'Essentiel + 1 h de modifications par mois + réponse sous 48 h", m: 49, y: 490 } };
+const SUBS = { ess: { n: 'Essentiel', d: "hébergement, nom de domaine à votre nom, HTTPS, mises à jour de sécurité, sauvegardes, surveillance 24 h/24, corrections, bilan mensuel, réponse sous 72 h ouvrées", m: 29, y: 290 }, pro: { n: 'Pro', d: "tout l'Essentiel + 1 h de modifications par mois (reportable 3 mois, fiche Google comprise) + suivi des automatisations + bilan mensuel avec visites + point de 30 min chaque trimestre + réponse sous 24 h ouvrées", m: 49, y: 490 } };
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const eur = (n) => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
