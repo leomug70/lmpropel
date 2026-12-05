@@ -205,9 +205,9 @@ function read() {
   CAT.forEach((c) => { d.items[c.id] = { on: $('on_' + c.id).checked, q: +$('q_' + c.id).value || 1, p: +$('p_' + c.id).value || 0, r: $('r_' + c.id).value, s: $('s_' + c.id) ? $('s_' + c.id).value : '' }; });
   return d;
 }
-function fill(d) {
+function fill(d, fresh) {
   DFIELDS.forEach((k) => { if (d[k] !== undefined) $(k).value = d[k]; }); $('launch').checked = !!d.launch;
-  CAT.forEach((c) => { const it = (d.items || {})[c.id] || {}; $('on_' + c.id).checked = !!it.on; $('q_' + c.id).value = it.q || 1; $('p_' + c.id).value = it.p ?? c.p; $('r_' + c.id).value = it.r ?? ((d.launch && c.base && it.r === undefined) ? '50' : ''); if ($('s_' + c.id)) $('s_' + c.id).value = it.s || ''; });
+  CAT.forEach((c) => { const it = (d.items || {})[c.id] || {}; $('on_' + c.id).checked = !!it.on; $('q_' + c.id).value = it.q || 1; $('p_' + c.id).value = (fresh && !c.editP) ? c.p : (it.p ?? c.p); $('r_' + c.id).value = it.r ?? ((d.launch && c.base && it.r === undefined) ? '50' : ''); if ($('s_' + c.id)) $('s_' + c.id).value = it.s || ''; });
 }
 function parseR(v, gross) {
   const t = String(v || '').trim().replace(',', '.'); if (!t) return null;
@@ -435,7 +435,7 @@ $('bPrint').addEventListener('click', () => { save(); const old = document.title
 
 const pr = ls.get('lmp_presta', null); if (pr) PFIELDS.forEach((k) => { if (pr[k]) $(k).value = pr[k]; });
 if (!$('pSiret').value || !$('pAddr').value) $('dPresta').open = true;
-const dr = ls.get('lmp_draft', null); if (dr && dr.num) { fill(dr); render(); } else newDevis();
+const dr = ls.get('lmp_draft', null); if (dr && dr.num) { fill(dr, true); render(); } else newDevis();
 hist();
 { const c = cfg(); $('gUrl').value = c.url; $('gKey').value = c.key; $('gAuto').checked = c.auto; $('gCode').value = scriptCode(); if (!c.url && !jeton()) $('dDrive').open = true; }
 const saveCfg = () => { const c = ls.get('lmp_drive', {}); c.url = $('gUrl').value.trim(); c.auto = $('gAuto').checked; const k = $('gKey').value.trim(); if (/^[0-9a-f]{16,}$/i.test(k)) c.key = k; ls.set('lmp_drive', c); $('gCode').value = scriptCode(); };
