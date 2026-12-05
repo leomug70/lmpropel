@@ -682,6 +682,66 @@
   .adm-onglets button{flex:none}
   .adm-pref{font-size:.84rem;color:#3F7048;font-weight:600;margin-top:2px}
   .adm-h4{font-size:1rem;margin:16px 0 8px}
+  /* Générateur de devis (feuille A4, numérotation, historique, PDF) */
+  .dv-outils{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+  .dv-outils .titre{margin-right:auto;color:var(--creme)}
+  .dv-outils .titre b{font-family:var(--serif);font-size:1.4rem;display:block}
+  .dv-outils .titre small{opacity:.75;font-size:.8rem}
+  .dv-meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+  .dv-meta .champ input{padding:10px 12px}
+  .dv-libre{display:grid;grid-template-columns:1fr 90px;gap:8px;margin-top:6px}
+  .dv-infos summary{cursor:pointer;font-weight:700;margin-top:16px;font-size:.92rem}
+  .dv-infos .champs{margin-top:8px}
+  .dv-apercu{margin-top:14px}
+  .dv-apercu-tete{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .dv-feuille-boite{background:#E9E2D8;border-radius:16px;padding:clamp(10px,2.5vw,26px);overflow:auto}
+  .dv-feuille{background:#fff;color:#1d2b38;width:100%;max-width:794px;margin:0 auto;padding:clamp(20px,4vw,44px) clamp(16px,4.4vw,48px);box-shadow:0 20px 50px rgba(2,36,60,.18);border-radius:4px;font-size:12.5px;line-height:1.45;font-family:Montserrat,system-ui,sans-serif}
+  .dv-feuille h2,.dv-feuille h3{color:#02243C;margin:0}
+  .dvf-tete{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;border-bottom:3px solid #70A479;padding-bottom:14px}
+  .dvf-logo b{display:block;font-family:Georgia,serif;font-size:24px;letter-spacing:.04em;color:#02243C}
+  .dvf-logo small{color:#70A479;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:10px}
+  .dvf-num{text-align:right}.dvf-num h2{font-size:24px;color:#4F8559}
+  .dvf-parties{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+  .dvf-parties div{background:#FFF7EF;border-radius:8px;padding:10px 12px}
+  .dvf-parties h3{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:#4A6175;margin-bottom:4px;font-family:inherit}
+  .dvf-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+  .dvf-meta div{border:1px solid #E7DED3;border-radius:8px;padding:6px 10px}.dvf-meta small{display:block;color:#4A6175;font-size:10.5px}
+  .dv-feuille table{width:100%;border-collapse:collapse;margin-top:14px}
+  .dv-feuille th{background:#02243C;color:#fff;text-align:left;font-weight:600;padding:7px 8px;font-size:11.5px}
+  .dv-feuille td{padding:7px 8px;border-bottom:1px solid #EEE6DC;vertical-align:top}
+  .dv-feuille .n{text-align:right;white-space:nowrap}
+  .dv-feuille tr.rem td{color:#4F8559}
+  .dv-feuille tr.tot td{font-weight:700;color:#02243C;border-bottom:0;font-size:14px}
+  .dvf-bas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+  .dvf-bas .boite{border:1px solid #E7DED3;border-radius:8px;padding:10px 12px}
+  .dvf-bas h3{font-size:12px;margin-bottom:6px;font-family:inherit}
+  .dvf-cond{margin-top:12px;font-size:11px;color:#4A6175}.dvf-cond p{margin:3px 0}
+  .dvf-sign{border:1px dashed #9AA8B4!important;min-height:96px}
+  .dv-vide{color:#B45309;font-weight:600}
+  .dv-histo{list-style:none;margin:0;padding:0}
+  .dv-histo li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-top:1px solid #EEE6DC;font-size:.86rem}
+  .dv-histo li:first-child{border-top:0}
+  .dv-histo b{color:#02243C}
+  .dv-histo small{display:block;color:#4A6175}
+  .dv-histo .actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .dv-histo .actions button{font-size:.74rem;font-weight:700;padding:6px 10px;border-radius:999px;background:#FFEFDF;color:#02243C}
+  .dv-histo .actions button.ok{background:#DCEBDF;color:#2f6b3b}
+  .dv-statut{display:inline-block;font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle;background:#EEF1F4;color:#4A6175}
+  .dv-statut.accepte{background:#DCEBDF;color:#2f6b3b}.dv-statut.refuse{background:#F6DCD8;color:#a23b30}
+  #dvImpression{display:none}
+  @media (max-width:820px){.dv-meta{grid-template-columns:1fr}.dvf-parties,.dvf-bas,.dvf-meta{grid-template-columns:1fr}}
+  @media print{
+    @page{size:A4;margin:12mm}
+    body.dv-print>*:not(#dvImpression){display:none!important}
+    body.dv-print{background:#fff!important}
+    body.dv-print #dvImpression{display:block}
+    #dvImpression .dv-feuille{box-shadow:none;max-width:none;padding:0;border-radius:0}
+    #dvImpression,#dvImpression *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    #dvImpression .dvf-parties,#dvImpression .dvf-bas{grid-template-columns:1fr 1fr!important}
+    #dvImpression .dvf-meta{grid-template-columns:repeat(3,1fr)!important}
+    #dvImpression .dv-vide{color:inherit}
+    #dvImpression tr,#dvImpression .dvf-bas{break-inside:avoid}
+  }
   /* Atelier */
   .adm-job{background:#fff;color:#02243C;border-radius:var(--r-s);padding:16px 18px;margin-bottom:10px;border-left:5px solid #E0A23B}
   .adm-job.prete{border-left-color:#70A479}.adm-job.recue{border-left-color:#9fb2c2}.adm-job.rendue{border-left-color:#c9d3dc;opacity:.75}
@@ -756,7 +816,7 @@
       <a href="#sneakers" data-lien="sneakers">Boutique</a>
       <a href="#contact" data-lien="contact">Contact & rachat</a>
     </div>
-    <div class="reseaux-nav"><a class="rond" href="https://www.instagram.com/ar_sneakers/" target="_blank" rel="noopener" aria-label="Instagram @AR_Sneakers (nouvel onglet)">IG</a><a class="rond" href="https://www.tiktok.com/@ar_sneakers" target="_blank" rel="noopener" aria-label="TikTok @AR_Sneakers (nouvel onglet)">TT</a></div>
+    <div class="reseaux-nav"><a class="rond" href="https://www.instagram.com/ar_sneakers/" target="_blank" rel="noopener" aria-label="Instagram @AR_Sneakers (nouvel onglet)">IG</a><a class="rond" href="https://www.tiktok.com/@ar_sneakers_" target="_blank" rel="noopener" aria-label="TikTok @ar_sneakers_ (nouvel onglet)">TT</a></div>
     <button class="burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false"><i></i><i></i><i></i></button>
   </nav>
 </header>
@@ -782,7 +842,7 @@
           <h2 id="ap-titre">Moi, c'est Anthony Richardot.</h2>
           <p>J'ai commencé en 2023 sur mes propres paires, parce que je n'avais pas envie de jeter des sneakers pour une semelle jaunie. Depuis, je fais la même chose pour les vôtres, à la main, avec un produit adapté à chaque matière.</p>
           <p>C'est moi qui réponds aux messages, en général dans la journée.</p>
-          <div class="signature"><span class="avatar">AR</span><div><b>Anthony Richardot</b><small>AR Sneakers, Vesoul</small></div></div>
+          <div class="signature"><span class="avatar">AR</span><div><b>Anthony Richardot</b><small>AR Sneakers</small></div></div>
         </aside>
       </div>
     </section>
@@ -1132,10 +1192,21 @@
           </div>
 
           <div id="admDevis" data-panneau="devis" hidden>
+            <div class="dv-outils">
+              <div class="titre"><b>Générateur de devis</b><small>Coche, vérifie la feuille, enregistre : numéro automatique, PDF et historique.</small></div>
+              <button class="btn btn-ligne btn-sm" type="button" id="dvNouveau">Nouveau devis</button>
+              <button class="btn btn-vert btn-sm" type="button" id="dvEnregistrer">Enregistrer</button>
+              <button class="btn btn-nuit btn-sm" type="button" id="dvImprimer">Imprimer / PDF</button>
+            </div>
             <div class="adm-devis">
               <div class="carte-blanche">
-                <h3>Devis rapide</h3>
-                <p class="sous">Coche ce qu'il faut faire : le total et le message se calculent tout seuls.</p>
+                <h3>Devis <span id="dvNumTitre"></span></h3>
+                <p class="sous">Coche ce qu'il faut faire : le total, la feuille de devis et le message se remplissent tout seuls.</p>
+                <div class="dv-meta">
+                  <label class="champ">Numéro<input id="dvNum"></label>
+                  <label class="champ">Date<input id="dvDate" type="date"></label>
+                  <label class="champ">Valable (jours)<input id="dvValid" type="number" min="1" value="30"></label>
+                </div>
                 <div class="champs">
                   <label class="champ">Prénom et nom<input id="dvNom" placeholder="Ex. : Lucas Martin"></label>
                   <label class="champ">E-mail<input id="dvEmail" type="email" placeholder="client@mail.fr"></label>
@@ -1147,6 +1218,20 @@
                 <div class="dv-lignes" id="dvFormules"></div>
                 <h4 class="adm-h4">À la carte</h4>
                 <div class="dv-lignes" id="dvOptions"></div>
+                <h4 class="adm-h4">Ligne libre <small style="font-weight:500;color:#4A6175">(facultatif)</small></h4>
+                <div class="dv-libre"><input id="dvLibreTxt" class="dv-prix" style="text-align:left;font-weight:500" placeholder="Ex. : Envoi retour en colis suivi"><input id="dvLibrePrix" class="dv-prix" type="number" step="0.01" placeholder="€"></div>
+                <div class="dv-libre"><input id="dvRemiseTxt" class="dv-prix" style="text-align:left;font-weight:500" value="Geste commercial"><input id="dvRemise" class="dv-prix" type="number" min="0" step="0.01" placeholder="Remise €"></div>
+                <details class="dv-infos">
+                  <summary>Mes infos sur le devis</summary>
+                  <div class="champs">
+                    <label class="champ">Nom<input id="dvPNom" value="Anthony Richardot"></label>
+                    <label class="champ">Adresse<input id="dvPAdr" value="70120 Confracourt"></label>
+                    <label class="champ">SIRET<input id="dvPSiret" placeholder="à compléter"></label>
+                    <label class="champ">Téléphone<input id="dvPTel" placeholder="06…"></label>
+                    <label class="champ">E-mail<input id="dvPMail" value="anthony.richardot7@gmail.com"></label>
+                    <label class="champ">Mention TVA<input id="dvPTva" value="TVA non applicable, art. 293 B du CGI"></label>
+                  </div>
+                </details>
               </div>
               <div class="carte-blanche dv-resultat">
                 <small class="adm-lab">Total</small>
@@ -1156,6 +1241,14 @@
                 <div class="adm-contact" id="dvEnvoi"></div>
                 <button class="btn btn-ligne btn-sm" id="dvAtelier" style="margin-top:8px">Devis accepté : ajouter à l'atelier</button>
               </div>
+            </div>
+            <div class="carte-blanche dv-apercu">
+              <div class="dv-apercu-tete"><h3>Aperçu du devis</h3><small class="adm-lab" style="margin:0">C'est cette feuille qui sort en PDF</small></div>
+              <div class="dv-feuille-boite"><div class="dv-feuille" id="dvFeuille"></div></div>
+            </div>
+            <div class="carte-blanche dv-apercu">
+              <div class="dv-apercu-tete"><h3>Devis enregistrés</h3><small class="adm-lab" style="margin:0" id="dvHistoResume"></small></div>
+              <ul class="dv-histo" id="dvHisto"></ul>
             </div>
           </div>
 
@@ -1269,7 +1362,7 @@
             <details><summary>Peut-on mettre ses sneakers en machine ?</summary><p>C'est déconseillé : la chaleur et l'eau abîment les colles et déforment la paire. Un nettoyage à la main est plus sûr.</p></details>
             <details><summary>Comment entretenir le daim ?</summary><p>Brosse spéciale daim à sec, gomme pour les taches et imperméabilisant avant de sortir.</p></details>
           </div>
-          <div class="info"><h3>Suivre AR Sneakers</h3><p>Les avant/après et les nouvelles paires passent d'abord sur <a href="https://www.instagram.com/ar_sneakers/" target="_blank" rel="noopener"><b>Instagram</b></a> et <a href="https://www.tiktok.com/@ar_sneakers" target="_blank" rel="noopener"><b>TikTok</b></a> : <b>@AR_Sneakers</b></p></div>
+          <div class="info"><h3>Suivre AR Sneakers</h3><p>Les avant/après et les nouvelles paires passent d'abord sur <a href="https://www.instagram.com/ar_sneakers/" target="_blank" rel="noopener"><b>Instagram</b></a> et <a href="https://www.tiktok.com/@ar_sneakers_" target="_blank" rel="noopener"><b>TikTok</b></a> : <b>@AR_Sneakers</b> et <b>@ar_sneakers_</b></p></div>
         </div>
       </div>
     </section>
@@ -1370,7 +1463,7 @@
     <div class="pied">
       <div><a href="#accueil" class="logo"><span class="nom">AR Sneakers<sup>®</sup></span><span class="devise">Restore ta paire.</span></a><p style="margin-top:14px">Rénovation, nettoyage, vente et rachat de sneakers. Vesoul, Besançon et toute la France.</p></div>
       <div><h4>Pages</h4><ul><li><a href="#renovation">Rénovation</a></li><li><a href="#produits">Produits d'entretien</a></li><li><a href="#sneakers">Boutique</a></li><li><a href="#contact">Contact et rachat</a></li></ul></div>
-      <div><h4>Réseaux</h4><ul><li><a href="https://www.instagram.com/ar_sneakers/" target="_blank" rel="noopener">Instagram · @AR_Sneakers</a></li><li><a href="https://www.tiktok.com/@ar_sneakers" target="_blank" rel="noopener">TikTok · @AR_Sneakers</a></li></ul></div>
+      <div><h4>Réseaux</h4><ul><li><a href="https://www.instagram.com/ar_sneakers/" target="_blank" rel="noopener">Instagram · @AR_Sneakers</a></li><li><a href="https://www.tiktok.com/@ar_sneakers_" target="_blank" rel="noopener">TikTok · @ar_sneakers_</a></li></ul></div>
     </div>
     <div class="bas-pied"><span>© 2026 AR Sneakers · <a href="#mentions">Mentions légales</a> · <a href="#confidentialite">Confidentialité</a> · <a href="#admin">Espace pro</a></span><span>Site réalisé par LM Propel</span></div>
   </div>
@@ -2004,18 +2097,138 @@
     const lignes = []; let total = 0;
     if (fi) { const p = +document.querySelector('[data-dvf="' + fi + '"]').value || 0; lignes.push([F.l.replace(/ \(.*\)/, '') + (etu ? ' (tarif étudiant)' : ''), p]); total += p; }
     document.querySelectorAll('[data-o]:checked').forEach((c) => { const i = +c.dataset.o, p = +document.querySelector('[data-op="' + i + '"]').value || 0; lignes.push([DV_OPTIONS[i][0].replace(/ \(.*\)/, ''), p]); total += p; });
-    $('dvTotal').textContent = total + ' €';
+    const base = lignes.slice(), T = dvTotaux(base);
+    if (T.l.length > base.length) lignes.push(T.l[T.l.length - 1]);
+    if (T.rem > 0) lignes.push([$('dvRemiseTxt').value.trim() || 'Remise', -T.rem]);
+    total = T.net;
+    $('dvTotal').textContent = total.toLocaleString('fr-FR') + ' €';
     const nom = $('dvNom').value.trim(), paire = $('dvPaire').value.trim();
     if (!dvTexteManuel) $('dvTexte').value = 'Bonjour' + (nom ? ' ' + nom.split(' ')[0] : '') + ',\n\nVoici mon devis pour ' + (paire ? 'ta paire (' + paire + ')' : 'ta paire') + ' :\n' + (lignes.length ? lignes.map(([l, p]) => '- ' + l + ' : ' + (p ? p + ' €' : 'sur devis')).join('\n') : '- (rien de coché)') + '\n\nTotal : ' + total + ' €\n\nDépôt à Vesoul ou à Besançon, ou envoi par colis. Dis-moi quand tu veux déposer ta paire !\n\nAnthony, AR Sneakers';
+    if (window.dessinerFeuille) dessinerFeuille(base);
     $('dvEnvoi').innerHTML = contactBtns({email: $('dvEmail').value.trim(), tel: $('dvTel').value.trim(), mode: $('dvTel').value.trim() ? 'tel' : 'email'}, $('dvTexte').value, 'AR Sneakers · ton devis') + '<button class="btn btn-ligne btn-sm" id="dvCopier" type="button">Copier</button>';
-    return {total, lignes};
+    return {total, lignes, base};
   }
   $('admDevis').addEventListener('input', (e) => { if (e.target.id === 'dvTexte') { dvTexteManuel = true; calcDevis(); return; } calcDevis(); });
   $('admDevis').addEventListener('change', (e) => { if (e.target.id !== 'dvTexte') { dvTexteManuel = false; calcDevis(); } });
   $('admDevis').addEventListener('click', (e) => { if (e.target.id === 'dvCopier') { try { navigator.clipboard.writeText($('dvTexte').value); toast('Devis copié'); } catch (er) { $('dvTexte').select(); } } });
-  $('dvAtelier').addEventListener('click', () => { const r = calcDevis(); ouvrirAtForm({nom: $('dvNom').value.trim(), email: $('dvEmail').value.trim(), tel: $('dvTel').value.trim(), paire: $('dvPaire').value.trim(), prix: r.total}); });
-  function ouvrirDevis(d) { $('dvNom').value = d.nom || ''; $('dvEmail').value = d.email || ''; $('dvTel').value = d.tel || ''; $('dvPaire').value = (d.details || [])[0] || ''; $('dvEtudiant').checked = (d.details || []).includes('Étudiant'); dvTexteManuel = false; calcDevis(); allerOnglet('devis'); }
-  calcDevis();
+  $('dvAtelier').addEventListener('click', () => { const r = calcDevis(); const f = window.dvAccepter && window.dvAccepter(); ouvrirAtForm({nom: $('dvNom').value.trim(), email: $('dvEmail').value.trim(), tel: $('dvTel').value.trim(), paire: $('dvPaire').value.trim(), prix: f ? f.total : r.total}); });
+  function ouvrirDevis(d) { nouveauDevis(); $('dvNom').value = d.nom || ''; $('dvEmail').value = d.email || ''; $('dvTel').value = d.tel || ''; $('dvPaire').value = (d.details || [])[0] || ''; $('dvEtudiant').checked = (d.details || []).includes('Étudiant'); dvTexteManuel = false; calcDevis(); allerOnglet('devis'); }
+
+  // ----- Générateur de devis : feuille A4, numérotation, historique, PDF -----
+  const DV_INFOS = ['dvPNom', 'dvPAdr', 'dvPSiret', 'dvPTel', 'dvPMail', 'dvPTva'];
+  const DV_CHAMPS = ['dvNom', 'dvEmail', 'dvTel', 'dvPaire', 'dvNum', 'dvDate', 'dvValid', 'dvLibreTxt', 'dvLibrePrix', 'dvRemiseTxt', 'dvRemise', 'dvTexte'];
+  db.devis = db.devis || [];
+  db.dvInfos = db.dvInfos || {};
+  DV_INFOS.forEach((k) => { if (db.dvInfos[k] !== undefined) $(k).value = db.dvInfos[k]; });
+  let dvOuvert = null;
+  const eur2 = (n) => n.toLocaleString('fr-FR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' €';
+  const plusJours = (isoD, n) => { const [y, m, d] = isoD.split('-').map(Number); return iso(new Date(y, m - 1, d + n).getTime()); };
+  const dateFr = (isoD) => isoD ? new Date(isoD + 'T12:00').toLocaleDateString('fr-FR') : '…';
+  const V = (v, ph) => v ? echap(v) : '<span class="dv-vide">' + (ph || 'à compléter') + '</span>';
+  // Numéro suivant : on part du plus grand numéro déjà enregistré cette année (jamais deux fois le même)
+  function numSuivant() {
+    const an = new Date().getFullYear(), pre = 'AR-' + an + '-';
+    const max = db.devis.reduce((m, d) => d.num && d.num.indexOf(pre) === 0 ? Math.max(m, parseInt(d.num.slice(pre.length), 10) || 0) : m, 0);
+    return pre + String(max + 1).padStart(3, '0');
+  }
+  function dvLire() {
+    const d = {}; DV_CHAMPS.forEach((k) => d[k] = $(k).value);
+    d.etudiant = $('dvEtudiant').checked; d.formule = +document.querySelector('[name=dvF]:checked').value;
+    d.formulePrix = {}; document.querySelectorAll('[data-dvf]').forEach((i) => d.formulePrix[i.dataset.dvf] = i.value);
+    d.options = {}; document.querySelectorAll('[data-o]').forEach((c) => { if (c.checked) d.options[c.dataset.o] = document.querySelector('[data-op="' + c.dataset.o + '"]').value; });
+    return d;
+  }
+  function dvRemplir(d) {
+    DV_CHAMPS.forEach((k) => { if (d[k] !== undefined) $(k).value = d[k]; });
+    $('dvEtudiant').checked = !!d.etudiant;
+    const r = document.querySelector('[name=dvF][value="' + (d.formule || 0) + '"]'); if (r) r.checked = true;
+    Object.entries(d.formulePrix || {}).forEach(([i, v]) => { const el = document.querySelector('[data-dvf="' + i + '"]'); if (el) el.value = v; });
+    document.querySelectorAll('[data-o]').forEach((c) => { const v = (d.options || {})[c.dataset.o]; c.checked = v !== undefined; if (v !== undefined) document.querySelector('[data-op="' + c.dataset.o + '"]').value = v; });
+    dvTexteManuel = !!d.dvTexte; calcDevis();
+  }
+  function nouveauDevis() {
+    dvOuvert = null;
+    ['dvNom', 'dvEmail', 'dvTel', 'dvPaire', 'dvLibreTxt', 'dvLibrePrix', 'dvRemise'].forEach((k) => $(k).value = '');
+    $('dvRemiseTxt').value = 'Geste commercial'; $('dvValid').value = 30;
+    $('dvNum').value = numSuivant(); $('dvDate').value = iso(Date.now()); $('dvEtudiant').checked = false;
+    const r = document.querySelector('[name=dvF][value="1"]'); if (r) r.checked = true;
+    document.querySelectorAll('[data-o]').forEach((c) => c.checked = false);
+    dvTexteManuel = false; calcDevis();
+  }
+  function dvTotaux(lignes) {
+    const l = lignes.slice(), libre = parseFloat(String($('dvLibrePrix').value).replace(',', '.'));
+    if ($('dvLibreTxt').value.trim() && !isNaN(libre)) l.push([$('dvLibreTxt').value.trim(), libre]);
+    const brut = l.reduce((s, [, p]) => s + (+p || 0), 0), rem = Math.min(Math.max(+$('dvRemise').value || 0, 0), brut);
+    return {l, brut, rem, net: Math.round((brut - rem) * 100) / 100};
+  }
+  function dessinerFeuille(lignes) {
+    const t = dvTotaux(lignes), dt = $('dvDate').value, p = {}; DV_INFOS.forEach((k) => p[k] = $(k).value.trim());
+    $('dvNumTitre').textContent = $('dvNum').value ? '· ' + $('dvNum').value : '';
+    $('dvFeuille').innerHTML =
+      '<div class="dvf-tete"><div class="dvf-logo"><b>AR SNEAKERS®</b><small>Restore ta paire.</small><div style="margin-top:6px;color:#4A6175">Nettoyage, rénovation, vente et rachat de sneakers</div></div>' +
+      '<div class="dvf-num"><h2>Devis</h2><div>N° ' + V($('dvNum').value, '…') + '</div></div></div>' +
+      '<div class="dvf-parties"><div><h3>Prestataire</h3><strong>' + V(p.dvPNom, 'Nom') + '</strong> – AR Sneakers<br>' + V(p.dvPAdr, 'Adresse à compléter') + '<br>SIRET : ' + V(p.dvPSiret) + '<br>' + [p.dvPMail, p.dvPTel].filter(Boolean).map(echap).join(' · ') + '</div>' +
+      '<div><h3>Client</h3><strong>' + V($('dvNom').value.trim(), 'Nom du client') + '</strong><br>' + [$('dvEmail').value.trim(), $('dvTel').value.trim()].filter(Boolean).map(echap).join(' · ') + '</div></div>' +
+      '<div class="dvf-meta"><div><small>Date du devis</small>' + dateFr(dt) + '</div><div><small>Valable jusqu\'au</small>' + (dt ? dateFr(plusJours(dt, +$('dvValid').value || 30)) : '…') + '</div><div><small>Paire</small>' + V($('dvPaire').value.trim(), 'à préciser') + '</div></div>' +
+      '<table><thead><tr><th>Prestation</th><th class="n">Prix</th></tr></thead><tbody>' +
+      (t.l.length ? t.l.map(([l, px]) => '<tr><td><strong>' + echap(l) + '</strong></td><td class="n">' + (+px ? eur2(+px) : 'sur devis') + '</td></tr>').join('') : '<tr><td colspan="2" style="color:#4A6175">Aucune prestation cochée</td></tr>') +
+      (t.rem > 0 ? '<tr><td class="n" style="border-bottom:0;color:#4A6175">Sous-total</td><td class="n" style="border-bottom:0;color:#4A6175">' + eur2(t.brut) + '</td></tr><tr class="rem"><td class="n">' + echap($('dvRemiseTxt').value.trim() || 'Remise') + '</td><td class="n">-' + eur2(t.rem) + '</td></tr>' : '') +
+      '<tr class="tot"><td>Total à payer</td><td class="n">' + eur2(t.net) + '</td></tr></tbody></table>' +
+      '<div class="dvf-bas"><div class="boite"><h3>Dépôt et paiement</h3>Dépôt de la paire à Vesoul, à Besançon ou par colis.<br>Paiement au retrait de la paire, ou avant le renvoi par colis.' + ($('dvEtudiant').checked ? '<br>Tarif étudiant appliqué sur justificatif.' : '') + '</div>' +
+      '<div class="boite dvf-sign"><h3>Bon pour accord</h3><span style="color:#4A6175">Date et signature du client</span></div></div>' +
+      '<div class="dvf-cond"><p>Le prix est confirmé après examen de la paire. Si un défaut caché change le travail à faire, un nouveau prix est proposé avant de commencer.</p><p>' + V(p.dvPTva, 'Mention TVA à compléter') + '.</p></div>';
+    return t;
+  }
+  window.dessinerFeuille = dessinerFeuille;
+  function dvHisto() {
+    const acc = db.devis.filter((d) => d.statut === 'accepte');
+    $('dvHistoResume').textContent = db.devis.length ? db.devis.length + ' devis · ' + acc.length + ' accepté' + (acc.length > 1 ? 's' : '') + ' · ' + eur2(acc.reduce((s, d) => s + d.total, 0)) : '';
+    $('dvHisto').innerHTML = db.devis.length ? db.devis.map((d) => '<li><div><b>' + echap(d.num) + '</b> · ' + echap(d.client || 'Sans nom') + '<span class="dv-statut ' + (d.statut || '') + '">' + ({accepte: 'Accepté', refuse: 'Refusé'}[d.statut] || 'Envoyé') + '</span><small>' + dateFr(d.date) + ' · ' + eur2(d.total) + (d.paire ? ' · ' + echap(d.paire) : '') + '</small></div>' +
+      '<div class="actions"><button type="button" data-dvouvrir="' + d.id + '">Ouvrir</button><button type="button" data-dvpdf="' + d.id + '">PDF</button>' + (d.statut === 'accepte' ? '' : '<button type="button" class="ok" data-dvaccepte="' + d.id + '">Accepté</button>') + (d.statut ? '' : '<button type="button" data-dvrefuse="' + d.id + '">Refusé</button>') + '<button type="button" data-dvsuppr="' + d.id + '">Supprimer</button></div></li>').join('') : '<li style="display:block;color:#4A6175">Aucun devis enregistré pour l\'instant.</li>';
+  }
+  function dvEnregistrer() {
+    const r = calcDevis(), t = dvTotaux(r.base), d = dvLire();
+    if (!$('dvNom').value.trim()) { toast('Indique le nom du client'); $('dvNom').focus(); return null; }
+    if (!d.dvNum) d.dvNum = $('dvNum').value = numSuivant();
+    if (db.devis.some((x) => x.num === d.dvNum && x.id !== dvOuvert)) { d.dvNum = $('dvNum').value = numSuivant(); calcDevis(); }
+    const fiche = {num: d.dvNum, client: $('dvNom').value.trim(), paire: $('dvPaire').value.trim(), date: d.dvDate, total: t.net, donnees: d};
+    const ex = db.devis.find((x) => x.id === dvOuvert);
+    if (ex) Object.assign(ex, fiche); else { dvOuvert = Date.now(); db.devis.unshift(Object.assign({id: dvOuvert, statut: ''}, fiche)); }
+    DV_INFOS.forEach((k) => db.dvInfos[k] = $(k).value); sauver(); dvHisto(); toast('Devis ' + fiche.num + ' enregistré');
+    return fiche;
+  }
+  function dvImprimer() {
+    calcDevis(); const n = $('dvNum').value || 'devis';
+    let z = $('dvImpression'); if (!z) { z = document.createElement('div'); z.id = 'dvImpression'; document.body.appendChild(z); }
+    z.innerHTML = '<div class="dv-feuille">' + $('dvFeuille').innerHTML + '</div>';
+    const titre = document.title; document.title = 'Devis ' + n + ' - AR Sneakers';
+    document.body.classList.add('dv-print');
+    const fin = () => { document.body.classList.remove('dv-print'); document.title = titre; removeEventListener('afterprint', fin); };
+    addEventListener('afterprint', fin); window.print(); setTimeout(fin, 1500);
+  }
+  $('dvNouveau').addEventListener('click', () => { nouveauDevis(); toast('Nouveau devis ' + $('dvNum').value); });
+  $('dvEnregistrer').addEventListener('click', dvEnregistrer);
+  $('dvImprimer').addEventListener('click', () => { if (!dvOuvert && $('dvNom').value.trim()) dvEnregistrer(); dvImprimer(); });
+  DV_INFOS.forEach((k) => $(k).addEventListener('change', () => { db.dvInfos[k] = $(k).value; sauver(); }));
+  $('dvHisto').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const id = +(b.dataset.dvouvrir || b.dataset.dvpdf || b.dataset.dvaccepte || b.dataset.dvrefuse || b.dataset.dvsuppr), d = db.devis.find((x) => x.id === id); if (!d) return;
+    if (b.dataset.dvsuppr) { if (confirmeSuppr(b, 'Supprimer')) { db.devis = db.devis.filter((x) => x.id !== id); if (dvOuvert === id) nouveauDevis(); sauver(); dvHisto(); } return; }
+    if (b.dataset.dvrefuse) { d.statut = 'refuse'; sauver(); dvHisto(); return; }
+    dvOuvert = id; dvRemplir(d.donnees || {});
+    if (b.dataset.dvpdf) { dvImprimer(); return; }
+    if (b.dataset.dvaccepte) { d.statut = 'accepte'; sauver(); dvHisto(); ouvrirAtForm({nom: d.client, email: (d.donnees || {}).dvEmail || '', tel: (d.donnees || {}).dvTel || '', paire: d.paire, prix: d.total}); toast('Devis accepté : ajouté à l\'atelier'); return; }
+    $('admDevis').scrollIntoView({behavior: 'smooth', block: 'start'});
+  });
+  // Exemple de devis déjà enregistré pour la démonstration
+  if (!db.devisDemo) {
+    db.devisDemo = true;
+    db.devis.push({id: 1, num: 'AR-' + new Date().getFullYear() + '-001', client: 'Lucas Martin', paire: 'Jordan Future noires', date: iso(Date.now() - 2 * J), total: 35, statut: 'accepte',
+      donnees: {dvNom: 'Lucas Martin', dvEmail: 'lucas.m@mail.fr', dvTel: '06 41 22 87 15', dvPaire: 'Jordan Future noires', dvNum: 'AR-' + new Date().getFullYear() + '-001', dvDate: iso(Date.now() - 2 * J), dvValid: '30', etudiant: true, formule: 2, formulePrix: {2: '35'}, options: {}}});
+    sauver();
+  }
+  window.dvAccepter = () => { const f = dvEnregistrer(); if (!f) return null; const d = db.devis.find((x) => x.id === dvOuvert); if (d) { d.statut = 'accepte'; sauver(); dvHisto(); } return f; };
+  nouveauDevis(); dvHisto();
 
   // ----- Bilan du mois -----
   function dessinerBilan() {
