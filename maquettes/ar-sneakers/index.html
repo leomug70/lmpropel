@@ -78,6 +78,24 @@
   .reseaux-nav{display:flex;gap:8px}
   .rond{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--nuit);color:var(--creme);font-size:.72rem;font-weight:700;transition:background .2s}
   .rond:hover{background:var(--vert)}
+  .rond .ico{width:19px;height:19px}
+  .rond[data-res]{transition:background .25s,color .25s,transform .25s}
+  .rond[data-res]:hover{transform:translateY(-2px);color:#fff}
+  .rond[data-res="ig"]:hover{background:radial-gradient(circle at 30% 110%,#feda75 0%,#fa7e1e 25%,#d62976 55%,#962fbf 78%,#4f5bd5 100%)}
+  .rond[data-res="tt"]:hover{background:#010101}
+  .rond[data-res="tt"]:hover .ico{filter:drop-shadow(-1.4px -1px 0 #25F4EE) drop-shadow(1.4px 1px 0 #FE2C55)}
+  .lien-res{display:inline-flex;align-items:center;gap:8px}
+  .lien-res .ico{width:17px;height:17px;flex:none}
+  .boutons-res{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .btn-res{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;color:#fff;transition:transform .2s,box-shadow .2s}
+  .btn-res:hover{transform:translateY(-2px);box-shadow:0 14px 28px -14px rgba(0,0,0,.5)}
+  .btn-res .ico{width:26px;height:26px;flex:none}
+  .btn-res b{display:block;font-size:.92rem;line-height:1.1}
+  .btn-res small{display:block;font-size:.74rem;opacity:.85}
+  .btn-res.ig{background:radial-gradient(circle at 20% 120%,#feda75 0%,#fa7e1e 22%,#d62976 52%,#962fbf 78%,#4f5bd5 100%)}
+  .btn-res.tt{background:#010101}
+  .btn-res.tt .ico{filter:drop-shadow(-1.4px -1px 0 #25F4EE) drop-shadow(1.4px 1px 0 #FE2C55)}
+  @media (max-width:420px){.boutons-res{grid-template-columns:1fr}}
   .burger{display:none;width:46px;height:46px;border-radius:50%;background:var(--nuit)}
   .burger i{display:block;width:18px;height:2px;background:var(--creme);margin:4px auto;border-radius:2px}
 
@@ -816,7 +834,7 @@
       <a href="#sneakers" data-lien="sneakers">Boutique</a>
       <a href="#contact" data-lien="contact">Contact & rachat</a>
     </div>
-    <div class="reseaux-nav"><a class="rond" href="https://www.instagram.com/ar_sneakers__/" target="_blank" rel="noopener" aria-label="Instagram @ar_sneakers__ (nouvel onglet)">IG</a><a class="rond" href="https://www.tiktok.com/@ar_sneakers_" target="_blank" rel="noopener" aria-label="TikTok @ar_sneakers_ (nouvel onglet)">TT</a></div>
+    <div class="reseaux-nav"><a class="rond" href="https://www.instagram.com/ar_sneakers__/" target="_blank" rel="noopener" aria-label="Instagram @ar_sneakers__ (nouvel onglet)" data-res="ig"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.4" cy="6.6" r="1.05" fill="currentColor" stroke="none"/></svg></a><a class="rond" href="https://www.tiktok.com/@ar_sneakers_" target="_blank" rel="noopener" aria-label="TikTok @ar_sneakers_ (nouvel onglet)" data-res="tt"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.6 3.2v11.6a3.6 3.6 0 1 1-3.6-3.6"/><path d="M13.6 3.2c.5 2.8 2.4 4.6 5.4 4.8"/></svg></a></div>
     <button class="burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false"><i></i><i></i><i></i></button>
   </nav>
 </header>
@@ -1362,7 +1380,7 @@
             <details><summary>Peut-on mettre ses sneakers en machine ?</summary><p>C'est déconseillé : la chaleur et l'eau abîment les colles et déforment la paire. Un nettoyage à la main est plus sûr.</p></details>
             <details><summary>Comment entretenir le daim ?</summary><p>Brosse spéciale daim à sec, gomme pour les taches et imperméabilisant avant de sortir.</p></details>
           </div>
-          <div class="info"><h3>Suivre AR Sneakers</h3><p>Les avant/après et les nouvelles paires passent d'abord sur <a href="https://www.instagram.com/ar_sneakers__/" target="_blank" rel="noopener"><b>Instagram</b></a> et <a href="https://www.tiktok.com/@ar_sneakers_" target="_blank" rel="noopener"><b>TikTok</b></a>  : <b>@ar_sneakers__</b> sur Instagram, <b>@ar_sneakers_</b> sur TikTok</p></div>
+          <div class="info"><h3>Suivre AR Sneakers</h3><p>Les avant/après et les nouvelles paires passent d'abord sur les réseaux.</p><div class="boutons-res"><a class="btn-res ig" href="https://www.instagram.com/ar_sneakers__/" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.4" cy="6.6" r="1.05" fill="currentColor" stroke="none"/></svg><span><b>Instagram</b><small>@ar_sneakers__</small></span></a><a class="btn-res tt" href="https://www.tiktok.com/@ar_sneakers_" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.6 3.2v11.6a3.6 3.6 0 1 1-3.6-3.6"/><path d="M13.6 3.2c.5 2.8 2.4 4.6 5.4 4.8"/></svg><span><b>TikTok</b><small>@ar_sneakers_</small></span></a></div></div>
         </div>
       </div>
     </section>
@@ -1463,7 +1481,7 @@
     <div class="pied">
       <div><a href="#accueil" class="logo"><span class="nom">AR Sneakers<sup>®</sup></span><span class="devise">Restore ta paire.</span></a><p style="margin-top:14px">Rénovation, nettoyage, vente et rachat de sneakers. Vesoul, Besançon et toute la France.</p></div>
       <div><h4>Pages</h4><ul><li><a href="#renovation">Rénovation</a></li><li><a href="#produits">Produits d'entretien</a></li><li><a href="#sneakers">Boutique</a></li><li><a href="#contact">Contact et rachat</a></li></ul></div>
-      <div><h4>Réseaux</h4><ul><li><a href="https://www.instagram.com/ar_sneakers__/" target="_blank" rel="noopener">Instagram · @ar_sneakers__</a></li><li><a href="https://www.tiktok.com/@ar_sneakers_" target="_blank" rel="noopener">TikTok · @ar_sneakers_</a></li></ul></div>
+      <div><h4>Réseaux</h4><ul><li><a class="lien-res" href="https://www.instagram.com/ar_sneakers__/" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.4" cy="6.6" r="1.05" fill="currentColor" stroke="none"/></svg> Instagram · @ar_sneakers__</a></li><li><a class="lien-res" href="https://www.tiktok.com/@ar_sneakers_" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.6 3.2v11.6a3.6 3.6 0 1 1-3.6-3.6"/><path d="M13.6 3.2c.5 2.8 2.4 4.6 5.4 4.8"/></svg> TikTok · @ar_sneakers_</a></li></ul></div>
     </div>
     <div class="bas-pied"><span>© 2026 AR Sneakers · <a href="#mentions">Mentions légales</a> · <a href="#confidentialite">Confidentialité</a> · <a href="#admin">Espace pro</a></span><span>Site réalisé par LM Propel</span></div>
   </div>
