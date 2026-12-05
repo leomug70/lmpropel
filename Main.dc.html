@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <title>LM Propel – Création de sites web pour les commerces et asso</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Création de sites web et d'automatisations pour associations, commerces et entreprises. Prix fixe dès 390 €, en ligne en 2 semaines, hébergement compris.">
+<meta name="description" content="Création de sites web, d'automatisations et d'animations de logo pour associations, commerces et entreprises. Prix fixe dès 390 €, en ligne en 2 semaines, hébergement compris.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LM Propel">
 <meta property="og:title" content="LM Propel – Création de sites web pour les commerces et asso">
-<meta property="og:description" content="Création de sites web et d'automatisations pour associations, commerces et entreprises. Prix fixe dès 390 €, en ligne en 2 semaines, hébergement compris.">
+<meta property="og:description" content="Création de sites web, d'automatisations et d'animations de logo pour associations, commerces et entreprises. Prix fixe dès 390 €, en ligne en 2 semaines, hébergement compris.">
 <meta property="og:url" content="https://leomug70.github.io/lmpropel/">
 <meta property="og:image" content="https://leomug70.github.io/lmpropel/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -91,8 +91,8 @@
 <span>Clubs sportifs</span><span style="color: #2F5BEA">✦</span><span>Associations</span><span style="color: #E8590C">✦</span><span>Commerces</span><span style="color: #2F5BEA">✦</span><span>Artisans</span><span style="color: #E8590C">✦</span><span>Restaurants</span><span style="color: #2F5BEA">✦</span><span>Entreprises</span><span style="color: #E8590C">✦</span>
 </div>
 <div class="ticker-r" style="display: flex; gap: 48px; width: max-content; font-family: 'Space Grotesk', sans-serif; font-size: clamp(18px, 2.4vw, 24px); font-weight: 500; color: #94A3B8; white-space: nowrap">
-<span>Sites vitrines</span><span>·</span><span>Réservation en ligne</span><span>·</span><span>Automatisations</span><span>·</span><span>Hébergement</span><span>·</span><span>Inscriptions en ligne</span><span>·</span><span>Adapté au téléphone</span><span>·</span>
-<span>Sites vitrines</span><span>·</span><span>Réservation en ligne</span><span>·</span><span>Automatisations</span><span>·</span><span>Hébergement</span><span>·</span><span>Inscriptions en ligne</span><span>·</span><span>Adapté au téléphone</span><span>·</span>
+<span>Sites vitrines</span><span>·</span><span>Réservation en ligne</span><span>·</span><span>Automatisations</span><span>·</span><span>Hébergement</span><span>·</span><span>Inscriptions en ligne</span><span>·</span><span>Animation de logo</span><span>·</span><span>Adapté au téléphone</span><span>·</span>
+<span>Sites vitrines</span><span>·</span><span>Réservation en ligne</span><span>·</span><span>Automatisations</span><span>·</span><span>Hébergement</span><span>·</span><span>Inscriptions en ligne</span><span>·</span><span>Animation de logo</span><span>·</span><span>Adapté au téléphone</span><span>·</span>
 </div>
 </div>
 
@@ -101,8 +101,8 @@
 <p class="sr" style="color: #2F5BEA; font-weight: 600; font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase">Ce que je fais</p>
 <h2 class="sr" style="font-size: clamp(30px, 4.5vw, 44px); line-height: 1.15; margin-top: 12px; max-width: 640px">Tout ce qu'il faut pour être trouvé et contacté en ligne.</h2>
 <div style="display: flex; flex-wrap: wrap; gap: 24px; margin-top: 56px">
-<sc-for list="{{services}}" as="s" hint-placeholder-count="3">
-<div class="tilt sr-zoom" style="flex: 1 1 280px; min-width: 0; border: 1px solid #E2E8F0; border-radius: 20px; padding: 36px">
+<sc-for list="{{services}}" as="s" hint-placeholder-count="4">
+<div class="tilt sr-zoom" style="flex: 1 1 220px; min-width: 0; border: 1px solid #E2E8F0; border-radius: 20px; padding: 36px">
 <div class="icon-bob" style="animation-delay: {{s.delay}}; width: 52px; height: 52px; border-radius: 14px; background: {{s.bg}}; display: flex; align-items: center; justify-content: center">
 <svg class="ic-hover" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{s.fg}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{s.icon}}"></path></svg>
 </div>
@@ -161,7 +161,8 @@ class Component extends DCLogic {
       services: [
         { title: 'Sites vitrines', text: 'Un site clair, rapide et adapté au téléphone, pour présenter votre activité et recevoir des demandes.', bg: '#EEF2FF', fg: '#2F5BEA', icon: 'M3 5h18v14H3z M3 9h18 M7 7h.01', delay: '0s' },
         { title: 'Automatisations', text: 'Réservations en ligne, formulaires reliés à Google Sheets, mails automatiques : moins de tâches répétitives.', bg: '#FFF4EC', fg: '#C2410C', icon: 'M13 2 4 14h7l-1 8 9-12h-7z', delay: '-1.3s' },
-        { title: 'Hébergement et suivi', text: "Je m'occupe du nom de domaine, de la sécurité, des sauvegardes et des petites modifications.", bg: '#ECFDF5', fg: '#047857', icon: 'M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z', delay: '-2.6s' }
+        { title: 'Hébergement et suivi', text: "Je m'occupe du nom de domaine, de la sécurité, des sauvegardes et des petites modifications.", bg: '#ECFDF5', fg: '#047857', icon: 'M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z', delay: '-2.6s' },
+        { title: 'Animation de logo', text: 'Votre logo prend vie en quelques secondes : pour votre site, vos réseaux sociaux et vos vidéos.', bg: '#F3E8FF', fg: '#7C3AED', icon: 'M5 3l14 9-14 9z', delay: '-3.9s' }
       ],
       reasons: [
         { n: '01', icon: 'M3 12l9-9h8v8l-9 9z M16 8h.01', color: '#2F5BEA', delay: '0s', title: 'Prix fixe', text: 'Un devis clair avant de commencer. Pas de facture surprise.' },
