@@ -15,27 +15,29 @@ html,body{height:100%;margin:0}
 body{background:#2F5BEA;color:#FFFFFF;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;min-height:100svh}
 
 main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;text-align:center}
-.logo{width:clamp(112px,18vw,148px);height:auto;overflow:visible}
+.logo{width:clamp(112px,18vw,148px);height:auto;overflow:visible;animation:float 3.2s ease-in-out 2s infinite}
 
-/* Animation du logo : une seule fois, puis la flèche bouge de temps en temps */
+/* Animation du logo : apparition, puis mouvement continu */
 .sq{transform-origin:32px 32px;transform:scale(.6);opacity:0;animation:in .5s cubic-bezier(.2,.7,.2,1) .15s forwards}
 .m{stroke-dasharray:90;stroke-dashoffset:90;animation:draw .9s cubic-bezier(.6,0,.3,1) .55s forwards}
-.arrow{stroke-dasharray:22;stroke-dashoffset:22;animation:draw .35s ease-out 1.35s forwards,nudge 4s ease-in-out 3s infinite}
-.pt{transform-origin:47px 46px;transform:scale(0);animation:pop .45s cubic-bezier(.3,1.6,.5,1) 1.6s forwards}
+.arrow{stroke-dasharray:22;stroke-dashoffset:22;animation:draw .35s ease-out 1.35s forwards,nudge 1.6s ease-in-out 2s infinite}
+.pt{transform-origin:47px 46px;transform:scale(0);animation:pop .45s cubic-bezier(.3,1.6,.5,1) 1.6s forwards,bounce 1.6s cubic-bezier(.3,0,.3,1) 2.1s infinite}
 
 h1{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(30px,5vw,44px);letter-spacing:-.02em;line-height:1;margin:32px 0 0;opacity:0;animation:fade .6s ease 1.9s forwards}
 .status{margin:14px 0 0;font-size:clamp(17px,2.2vw,19px);color:#DCE4FF;opacity:0;animation:fade .6s ease 2.1s forwards}
 .status::after{content:"";display:inline-block;width:2px;height:1em;background:#FF8A3D;margin-left:6px;vertical-align:-0.15em;animation:caret 1s steps(1) infinite}
 
-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding:20px clamp(20px,4vw,40px);border-top:1px solid rgba(255,255,255,.22);font-size:15px;color:#DCE4FF;opacity:0;animation:fade .6s ease 2.3s forwards}
-footer a{color:#FFFFFF;text-decoration:none}
-footer a:hover{text-decoration:underline}
-footer .c{display:flex;flex-wrap:wrap;gap:8px 24px}
+.sub{margin:28px 0 0;max-width:440px;color:#DCE4FF;font-size:clamp(15px,2vw,17px);line-height:1.6;opacity:0;animation:fade .6s ease 2.3s forwards}
+.contact{margin:16px 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px;font-size:16px;font-weight:500;opacity:0;animation:fade .6s ease 2.4s forwards}
+.contact a{color:#FFFFFF;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.45);padding-bottom:2px}
+.contact a:hover{border-color:#FFFFFF}
 
 @keyframes in{to{transform:none;opacity:1}}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes pop{to{transform:none}}
-@keyframes nudge{0%,88%,100%{transform:none}93%{transform:translate(2px,-2px)}}
+@keyframes nudge{0%,100%{transform:none}50%{transform:translate(2.5px,-2.5px)}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-6px) rotate(-3deg)}50%{transform:translateY(-10px) rotate(0)}75%{transform:translateY(-6px) rotate(3deg)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}45%{transform:translateY(-6px) scale(1.1)}70%{transform:translateY(0) scale(.92,1.08)}}
 @keyframes fade{to{opacity:1}}
 @keyframes caret{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important}}
@@ -51,10 +53,8 @@ footer .c{display:flex;flex-wrap:wrap;gap:8px 24px}
 </svg>
 <h1>LM Propel</h1>
 <p class="status">Développement en cours</p>
+<p class="sub">Le nouveau site arrive très bientôt. En attendant, je reste joignable pour vos projets de site, d'automatisation ou d'animation de logo.</p>
+<p class="contact"><a href="tel:+33631980368">06 31 98 03 68</a><a href="mailto:Leomug70@gmail.com">Leomug70@gmail.com</a></p>
 </main>
-<footer>
-<span>Sites web, automatisations et animations de logo</span>
-<span class="c"><a href="tel:+33631980368">06 31 98 03 68</a><a href="mailto:Leomug70@gmail.com">Leomug70@gmail.com</a></span>
-</footer>
 </body>
 </html>
