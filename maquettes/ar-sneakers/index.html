@@ -812,6 +812,15 @@
 </style>
 </head>
 <body>
+<script>
+  // Bandeau « Brouillon » : visible seulement à l'adresse de travail, jamais sur la version client
+  if (location.pathname.indexOf('brouillon') !== -1) document.addEventListener('DOMContentLoaded', function () {
+    var b = document.createElement('div');
+    b.textContent = 'BROUILLON · version de travail, pas encore envoyée au client';
+    b.style.cssText = 'position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99999;background:#B45309;color:#fff;font:700 12px/1 Montserrat,system-ui,sans-serif;letter-spacing:.06em;padding:9px 16px;border-radius:999px;box-shadow:0 10px 24px rgba(0,0,0,.3);pointer-events:none';
+    document.body.appendChild(b);
+  });
+</script>
 
 <!-- Intro : logo animé -->
 <div class="intro" id="intro" aria-hidden="true">
