@@ -116,6 +116,7 @@
   /* Accueil */
   .hero{padding:clamp(40px,6vw,70px) 0 clamp(50px,7vw,80px)}
   .hero-grille{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(30px,5vw,60px);align-items:center}
+  @media (min-width:1001px){.aa-grille{grid-template-columns:.95fr 1.05fr}.aa-grille>.aa{order:-1}}
   .hero h1{font-size:clamp(3rem,7vw,5.4rem);margin:14px 0 18px}
   .hero h1 em{font-style:normal;color:var(--vert)}
   .hero-btns{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0}
@@ -828,7 +829,7 @@
   .theme-btn i{width:24px;height:24px;border-radius:50%;background:linear-gradient(90deg,#02243C 50%,#FFEFDF 50%);box-shadow:0 0 0 2px var(--vert)}
   @media (max-width:1000px){.theme-btn span{display:none}.theme-btn{padding:8px;margin-left:auto}}
 
-  /* ---------- Thème 2 : couleurs échangées (beige en fond, bleu marine en blocs) ---------- */
+  /* ---------- Thème clair (thème 2) : couleurs échangées (beige en fond, bleu marine en blocs) ---------- */
   html.theme-2 body:not(.sur-admin){--nuit:#02243C;--nuit-2:#0B3352;--creme:#FFEFDF;--creme-2:#F8E3CF;--texte:#02243C;--doux:#4A6175;--vert-f:#4F8559;--ombre:0 24px 50px -28px rgba(2,36,60,.45)}
   html.theme-2 body:not(.sur-admin) header{background:rgba(255,239,223,.9);border-bottom-color:rgba(2,36,60,.08)}
   html.theme-2 body:not(.sur-admin) .menu{background:rgba(2,36,60,.05)}
@@ -918,7 +919,7 @@
       <a href="#sneakers" data-lien="sneakers">Boutique</a>
       <a href="#contact" data-lien="contact">Contact & rachat</a>
     </div>
-    <button class="theme-btn" id="themeBtn" type="button" aria-label="Changer de thème" title="Changer de thème"><i></i><span id="themeTxt">Thème 2</span></button>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Changer de thème" title="Changer de thème"><i></i><span id="themeTxt">Thème clair</span></button>
     <div class="reseaux-nav"><a class="rond" href="https://www.instagram.com/ar_sneakers__/" target="_blank" rel="noopener" aria-label="Instagram @ar_sneakers__ (nouvel onglet)" data-res="ig"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.4" cy="6.6" r="1.05" fill="currentColor" stroke="none"/></svg></a><a class="rond" href="https://www.tiktok.com/@ar_sneakers_" target="_blank" rel="noopener" aria-label="TikTok @ar_sneakers_ (nouvel onglet)" data-res="tt"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.6 3.2v11.6a3.6 3.6 0 1 1-3.6-3.6"/><path d="M13.6 3.2c.5 2.8 2.4 4.6 5.4 4.8"/></svg></a></div>
     <button class="burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false"><i></i><i></i><i></i></button>
   </nav>
@@ -952,7 +953,7 @@
 
     <section style="padding-top:0">
       <div class="wrap">
-        <div class="hero-grille" style="align-items:start">
+        <div class="hero-grille aa-grille" style="align-items:start">
           <div>
             <span class="sur">Avant / après</span>
             <h2>Fais glisser pour voir la différence</h2>
@@ -1641,8 +1642,8 @@
   }
 
 
-  // ---------- Thèmes : 1 = couleurs actuelles, 2 = couleurs échangées ----------
-  function appliquerTheme(t) { document.documentElement.classList.toggle('theme-2', t === 2); $('themeTxt').textContent = t === 2 ? 'Thème 1' : 'Thème 2'; try { localStorage.setItem('ar_theme', t); } catch (e) {} }
+  // ---------- Thèmes : 1 = sombre (fond bleu nuit), 2 = clair (fond beige) ----------
+  function appliquerTheme(t) { document.documentElement.classList.toggle('theme-2', t === 2); $('themeTxt').textContent = t === 2 ? 'Thème sombre' : 'Thème clair'; try { localStorage.setItem('ar_theme', t); } catch (e) {} }
   let theme = 1; try { theme = +localStorage.getItem('ar_theme') === 2 ? 2 : 1; } catch (e) {}
   appliquerTheme(theme);
   $('themeBtn').addEventListener('click', () => { theme = theme === 2 ? 1 : 2; appliquerTheme(theme); });
