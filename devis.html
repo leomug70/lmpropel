@@ -133,8 +133,8 @@ tr.tot td{font-weight:700;color:var(--ink);border-bottom:0;font-size:13.5px}
 
   <details id="dPresta"><summary>Mes infos (prestataire)</summary>
     <label for="pName">Nom</label><input type="text" id="pName" value="Léo Mugnier">
-    <label for="pAddr">Adresse</label><input type="text" id="pAddr">
-    <div class="row"><div><label for="pSiret">SIRET</label><input type="text" id="pSiret"></div><div><label for="pTel">Téléphone</label><input type="text" id="pTel" value="06 31 98 03 68"></div></div>
+    <label for="pAddr">Adresse</label><input type="text" id="pAddr" value="31 Rue de la Banque, 70000 Vesoul">
+    <div class="row"><div><label for="pSiret">SIREN / SIRET</label><input type="text" id="pSiret" value="932 111 206"></div><div><label for="pTel">Téléphone</label><input type="text" id="pTel" value="06 31 98 03 68"></div></div>
     <label for="pMail">E-mail</label><input type="text" id="pMail" value="Leomug70@gmail.com">
     <label for="pIban">IBAN</label><input type="text" id="pIban">
     <p class="hint">Gardé uniquement dans ce navigateur, jamais publié sur le site.</p>
@@ -242,7 +242,7 @@ function render() {
     <div style="margin-top:6px;color:#64748B">Création de sites web et automatisations</div></div>
     <div class="dn"><h2>Devis</h2><div>N° ${B(d.num)}</div></div></div>
   <div class="parties">
-    <div><h3>Prestataire</h3><strong>${B(p.pName)}, EI</strong> – LM Propel<br>${B(p.pAddr, 'Adresse à compléter')}<br>SIRET : ${B(p.pSiret, 'à compléter')}<br>${B(p.pMail)} · ${B(p.pTel)}</div>
+    <div><h3>Prestataire</h3><strong>${B(p.pName)}, EI</strong> – LM Propel<br>${B(p.pAddr, 'Adresse à compléter')}<br>${String(p.pSiret || '').replace(/\D/g, '').length === 14 ? 'SIRET' : 'SIREN'} : ${B(p.pSiret, 'à compléter')} – RCS Vesoul<br>${B(p.pMail)} · ${B(p.pTel)}</div>
     <div><h3>Client</h3><strong>${B(d.cName, 'Nom du client')}</strong><br>${d.cContact ? esc(d.cContact) + '<br>' : ''}${B(d.cAddr, 'Adresse')}<br>${d.cMail ? esc(d.cMail) + '<br>' : ''}${d.cSiren ? 'SIREN : ' + esc(d.cSiren) : ''}</div>
   </div>
   <div class="meta"><div><small>Date du devis</small>${frDate(d.date)}</div><div><small>Valable jusqu'au</small>${d.date ? frDate(addDays(d.date, +d.valid || 30)) : '…'}</div><div><small>Délai de réalisation</small>${B(d.delai)}</div></div>
