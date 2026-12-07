@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>LM Propel – Développement en cours</title>
+<title>LM Propel – Ouverture le 9 décembre à 20h</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Le nouveau site LM Propel arrive bientôt. Création de sites web, d'automatisations et d'animations de logo.">
 <link rel="canonical" href="https://lmpropel.fr/">
@@ -72,6 +72,14 @@ h1{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(30px,5
 .contact a{color:#FFFFFF;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.45);padding-bottom:2px}
 .contact a:hover{border-color:#FFFFFF}
 
+/* Compte à rebours jusqu'à l'ouverture */
+.count{margin:22px 0 0;display:flex;gap:clamp(8px,1.6vw,14px);opacity:0;animation:fade .6s ease 2.55s forwards}
+.cell{position:relative;min-width:clamp(62px,13vw,84px);padding:12px 6px 9px;border:1.5px solid rgba(255,255,255,.5);background:rgba(255,255,255,.06)}
+.cell::before{content:"";position:absolute;inset:3px;border:1px solid rgba(255,255,255,.16);pointer-events:none}
+.num{display:block;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(28px,5vw,40px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.unit{display:block;margin-top:7px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#DCE4FF}
+.cell.sec .num{color:#FF8A3D}
+.count.done{display:none}
 
 @keyframes pan{to{transform:translate(120px,-120px)}}
 @keyframes scan{0%{top:-2px}50%{top:100%}100%{top:-2px}}
@@ -86,6 +94,7 @@ h1{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(30px,5
 @keyframes bounce{0%,100%{transform:translateY(0)}45%{transform:translateY(-6px) scale(1.1)}70%{transform:translateY(0) scale(.92,1.08)}}
 @keyframes fade{to{opacity:1}}
 @keyframes caret{50%{opacity:0}}
+@media (max-height:720px){.draw{width:min(250px,60vw)}.count{margin-top:16px}}
 @media (max-height:600px){.draw{width:220px}.sub{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important}.scan{display:none}.c{stroke-dashoffset:0}.lbl{opacity:1}}
 </style>
@@ -126,10 +135,34 @@ h1{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(30px,5
   </g>
 </svg>
 <h1>LM Propel</h1>
-<p class="status">Développement en cours</p>
+<p class="status" id="status">Ouverture mercredi 9 décembre à 20h</p>
+<div class="count" id="count" role="timer" aria-label="Temps restant avant l'ouverture">
+  <div class="cell"><span class="num" data-u="d">00</span><span class="unit">jours</span></div>
+  <div class="cell"><span class="num" data-u="h">00</span><span class="unit">heures</span></div>
+  <div class="cell"><span class="num" data-u="m">00</span><span class="unit">min</span></div>
+  <div class="cell sec"><span class="num" data-u="s">00</span><span class="unit">sec</span></div>
+</div>
 <p class="contact"><a href="mailto:contact@lmpropel.fr">contact@lmpropel.fr</a></p>
 </main>
 
 
+<script>
+(function(){
+  // Mercredi 9 décembre 2026, 20h00 heure de Paris (UTC+1)
+  var target=Date.parse('2026-12-09T20:00:00+01:00');
+  var box=document.getElementById('count'),status=document.getElementById('status');
+  var el={};box.querySelectorAll('[data-u]').forEach(function(n){el[n.dataset.u]=n});
+  function pad(n){return n<10?'0'+n:''+n}
+  function tick(){
+    var t=Math.max(0,Math.floor((target-Date.now())/1000));
+    el.d.textContent=pad(Math.floor(t/86400));
+    el.h.textContent=pad(Math.floor(t%86400/3600));
+    el.m.textContent=pad(Math.floor(t%3600/60));
+    el.s.textContent=pad(t%60);
+    if(t===0){box.classList.add('done');status.textContent="C'est ouvert !";clearInterval(timer);}
+  }
+  var timer=setInterval(tick,1000);tick();
+})();
+</script>
 </body>
 </html>
