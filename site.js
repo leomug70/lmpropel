@@ -140,3 +140,32 @@
     });
   });
 })();
+
+// Boutique : la fiche produit s'ouvre au clic, la commande pré-remplit le formulaire de contact
+(function () {
+  document.querySelectorAll('[data-open]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var d = document.getElementById(b.dataset.open);
+      if (d && d.showModal) { d.showModal(); d.querySelector('.p-close').focus(); }
+    });
+  });
+  document.querySelectorAll('.p-dialog').forEach(function (d) {
+    d.querySelector('[data-close]').addEventListener('click', function () { d.close(); });
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+    var buy = d.querySelector('.p-buy');
+    var upd = function () {
+      var o = d.querySelector('input[type=radio]:checked');
+      var what = o ? o.value : buy.dataset.product;
+      var f = d.id === 'p-devis' ? 'devis' : 'logo';
+      buy.href = '/contact?formule=' + f + '&produit=' + encodeURIComponent(what);
+    };
+    d.addEventListener('change', upd); upd();
+  });
+})();
+
+// Formulaire de contact : une commande venue de la boutique est déjà écrite
+(function () {
+  var f = document.getElementById('devis');
+  var q = new URLSearchParams(location.search).get('produit');
+  if (f && q && !f.msg.value) f.msg.value = 'Je souhaite commander : ' + q + '.\n\n';
+})();
