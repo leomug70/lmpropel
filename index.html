@@ -1,159 +1,300 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-type="service" data-radius="soft" data-buttons="block" data-motion>
 <head>
 <meta charset="utf-8">
-<title>LM Propel – Création de sites web à Vesoul et partout en France</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Sites web, automatisations et logos pour clubs, associations, commerces et entreprises. Site vitrine dès 490 €, prix fixe, textes rédigés pour vous.">
-<link rel="canonical" href="https://lmpropel.fr/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LM Propel : sites web pour clubs, associations et commerces</title>
+<meta name="description" content="Un site vitrine à 490 €, textes rédigés pour vous et mise en ligne en 1 à 3 semaines, partout en France depuis Vesoul.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="LM Propel">
-<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="LM Propel : sites web pour clubs, associations et commerces">
+<meta property="og:description" content="Site vitrine à 490 €, prix fixe, textes rédigés pour vous.">
+<meta property="og:image" content="https://lmpropel.fr/share.jpg">
 <meta property="og:url" content="https://lmpropel.fr/">
-<meta property="og:title" content="LM Propel – Création de sites web à Vesoul et partout en France">
-<meta property="og:description" content="Sites web, automatisations et logos pour clubs, associations, commerces et entreprises. Site vitrine dès 490 €, prix fixe, textes rédigés pour vous.">
-<meta property="og:image" content="https://lmpropel.fr/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#2F5BEA">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://lmpropel.fr/">
+<meta name="site-kind" content="other">
+<meta name="page-type" content="service">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400..700&family=Red+Hat+Text:wght@400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/system.css">
+<link rel="stylesheet" href="/assets/motion/motion.css">
+<link rel="stylesheet" href="/assets/layout/layout.css">
+<style>
+:root {
+  --p-bg: #ffffff; --p-surface: #eef2fd; --p-ink: #0f1a3a; --p-muted: #5f6a81;
+  --p-accent: #2f5bea; --p-accent-ink: #ffffff; --p-action: #2f5bea; --p-action-ink: #ffffff;
+  --p-inv-bg: #2f5bea; --p-inv-surface: #3f68ee; --p-inv-ink: #ffffff; --p-inv-muted: #e6ecff;
+  --p-inv-accent: #ffffff; --p-inv-accent-ink: #2f5bea; --p-inv-action: #ff8a3d; --p-inv-action-ink: #0f1a3a;
+  --font-display: "Red Hat Display", system-ui, sans-serif;
+  --font-text: "Red Hat Text", system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: -0.025em;
+  --display-tracking-xl: -0.035em;
+}
+</style>
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <link rel="stylesheet" href="/site.css">
-<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<a class="skip" href="#contenu">Aller au contenu</a>
-<header class="top">
-<div class="wrap">
-<a class="brand" href="/" aria-label="LM Propel, accueil"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#2F5BEA"/><path d="M26 47 H15 V19 L28 34 L44 15 M34 15 H44 V25" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="47" cy="46" r="4.5" fill="#FF8A3D"/></svg>LM Propel</a>
-<button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Ouvrir le menu"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-<nav class="nav" id="nav" aria-label="Navigation principale">
-<a href="/offres">Offres</a>
-<a href="/realisations">Réalisations</a>
-<a href="/a-propos">À propos</a>
-<a href="/contact">Contact</a>
-<a class="btn btn-orange" href="/contact">Demander un devis</a>
-</nav>
-</div>
+<!-- type: service (site-kind other)
+     deal: hero split, nav nav-centre, close close-word (close-photo dealt: no photograph of the work outside the
+     screens, so the head row of close-word), footer footer-dark (footer-visit dealt: LM Propel has no door, dealt
+     again), rhythm dark-band (on the brand blue, the client's own colours), buttons block, mark: the client's logo
+     palette: the client's own (white, blue #2F5BEA, orange #FF8A3D, asked as 40/40/20), type red-hat
+     moment: word-highlight in #engagement (the lite kit has no assets/moments: built in site.js) -->
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Aller au contenu</a>
+    <a class="nav__logo" href="#top"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#2F5BEA"/><path d="M26 47 H15 V19 L28 34 L44 15 M34 15 H44 V25" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="47" cy="46" r="4.5" fill="#FF8A3D"/></svg>LM Propel</a>
+    <nav class="nav__links" aria-label="Navigation principale">
+      <div class="nav__item"><a class="nav__link" href="#services">Services</a></div>
+      <div class="nav__item"><a class="nav__link" href="#realisations">Réalisations</a></div>
+      <div class="nav__item"><a class="nav__link" href="#methode">Méthode</a></div>
+      <div class="nav__item"><a class="nav__link" href="#tarifs">Tarifs</a></div>
+      <div class="nav__item"><a class="nav__link" href="#questions">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="#devis">Demander un devis</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
 </header>
-<main id="contenu">
-<section class="hero blue">
-<svg class="traj" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="980" cy="300" r="250"/><circle cx="980" cy="300" r="380"/><path d="M560 660 L1260 -40"/></svg>
-<div class="wrap hero-in">
-<div>
-<h1><span class="split-line"><span>Le site qui</span></span><span class="split-line"><span>propulse votre</span></span><span class="split-line"><span>activité</span></span></h1>
-<p class="lead">Je crée des sites web pour les clubs, les associations, les commerces et les petites entreprises. Prix fixe, textes rédigés pour vous, rien de technique à gérer.</p>
-<div class="ctas">
-<a class="btn btn-orange" href="/contact">Demander un devis gratuit</a>
-<a class="btn btn-ghost" href="/offres">Voir les offres et tarifs</a>
-</div>
-</div>
-<div class="mark-box" aria-hidden="true"><span class="orbit"></span><svg class="mark" viewBox="0 0 64 64"><rect class="sq" width="64" height="64" rx="16" fill="#FFFFFF"/><path class="m" d="M26 47 H15 V19 L28 34 L44 15" fill="none" stroke="#2F5BEA" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path class="ar" d="M34 15 H44 V25" fill="none" stroke="#2F5BEA" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="pt" cx="47" cy="46" r="4.5" fill="#FF8A3D"/></svg></div>
-</div>
-</section>
 
-<section class="orange ticker" aria-label="Pour qui je travaille">
-<div class="ticker-in"><span>Clubs sportifs</span><span>Associations</span><span>Commerces</span><span>Artisans</span><span>Restaurants</span><span>Entreprises</span><span>Clubs sportifs</span><span>Associations</span><span>Commerces</span><span>Artisans</span><span>Restaurants</span><span>Entreprises</span><span>Clubs sportifs</span><span>Associations</span><span>Commerces</span><span>Artisans</span><span>Restaurants</span><span>Entreprises</span><span>Clubs sportifs</span><span>Associations</span><span>Commerces</span><span>Artisans</span><span>Restaurants</span><span>Entreprises</span></div>
-</section>
+<main id="top">
+  <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <p class="hero__kicker"><span class="dot" aria-hidden="true"></span>Création de sites web à Vesoul et partout en France</p>
+        <h1 id="hero-h">Sites web pour clubs, assos et commerces</h1>
+        <p class="hero__lead">J'écris les textes, je construis le site et je le mets en ligne en 1 à 3 semaines. Le site vitrine coûte 490 €, prix fixe.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="#devis">Demander un devis<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#tarifs">Voir les tarifs</a></div>
+      </div>
+      <div class="hero__media span-6 start-7">
+        <img src="/img/demo-club.jpg" alt="Page d'accueil du site FC Les Étoiles réalisé par LM Propel, sur fond vert, avec le bouton Inscrire mon enfant" style="--ly-pos: 30% 50%" fetchpriority="high" width="960" height="600" data-source="client" data-subject="site de démonstration réalisé par LM Propel">
+        <div class="ly-float">
+          <div class="ly-float__row"><span class="ly-live">Offre de lancement</span><span>2 places</span></div>
+          <div class="ly-float__title">−50 % sur la création du site</div>
+        </div>
+      </div>
+    </div></div>
+  </section>
 
-<section>
-<div class="wrap stats">
-<div><strong data-count="490" data-suffix=" €">490 €</strong>le site vitrine, à prix fixe</div>
-<div><strong data-count="3" data-suffix=" semaines">3 semaines</strong>au plus, du premier appel à la mise en ligne</div>
-<div><strong data-count="24" data-suffix=" h">24 h</strong>pour vous répondre, partout en France</div>
-</div>
-</section>
+  <section class="section" id="services" aria-labelledby="services-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5">
+          <div class="section-head"><h2 id="services-h">Services et prix fixes. <span class="muted">Connus avant de commencer.</span></h2></div>
+          <ul class="rows">
+            <li><span class="rows__name">Site vitrine</span><p>Jusqu'à 5 pages, textes rédigés, en ligne en 1 à 2 semaines</p><span class="rows__value">490 €</span></li>
+            <li><span class="rows__name">Site + Automatisation</span><p>Réservations ou inscriptions qui se rangent seules</p><span class="rows__value">690 €</span></li>
+            <li><span class="rows__name">Création de logo</span><p>Propositions, retouches, fichiers web et impression</p><span class="rows__value">150 €</span></li>
+            <li><span class="rows__name">Animation de logo</span><p>3 à 5 secondes en MP4 pour vos réseaux</p><span class="rows__value">dès 29 €</span></li>
+          </ul>
+          <p class="more"><a class="link" href="/tarifs">Toutes les options et le simulateur de prix</a></p>
+        </div>
+        <div class="frame frame--photo span-6 start-7 svc-photo">
+          <img class="frame__img" src="/img/boulangerie-produits.jpg" alt="Les produits et leurs prix sur le site Le Fournil Doré" width="960" height="600" data-source="client" data-subject="site de démonstration">
+        </div>
+      </div>
+    </div>
+  </section>
 
-<section class="sec">
-<div class="wrap">
-<div class="head"><h2>Ce que je fais pour vous</h2><p>Un seul interlocuteur pour votre site, vos automatisations et votre logo.</p></div>
-<div class="rows"><div><h3>Sites vitrines</h3><p>Un site clair, rapide et lisible sur téléphone pour présenter votre activité et recevoir des demandes.</p></div><div><h3>Automatisations</h3><p>Réservations en ligne, formulaires reliés à Google Sheets, e-mails automatiques : moins de tâches répétitives.</p></div><div><h3>Hébergement et suivi</h3><p>Nom de domaine, sécurité, sauvegardes et petites modifications : je m'occupe de faire tourner votre site.</p></div><div><h3>Logos</h3><p>Création de votre logo, ou animation de celui que vous avez déjà, livrée en MP4 pour vos réseaux.</p></div></div>
-</div>
-</section>
+  <section class="section ground-inverse" id="realisations" style="--hm: 2" aria-labelledby="work-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="work-h">Trois sites de démonstration. <span class="muted">Commande, inscription ou réservation : tout fonctionne.</span></h2></div>
+      <div class="grid work">
+        <a class="card card--open span-4" href="/DemoBoulangerie.dc.html">
+          <div class="panel panel--top"><img class="frame__img" src="/img/demo-boulangerie.jpg" alt="Le site Le Fournil Doré" width="960" height="600" loading="lazy" data-source="client" data-subject="site de démonstration"></div>
+          <h3>Boulangerie Le Fournil Doré</h3>
+          <p>Commande en ligne et retrait en boutique.</p>
+        </a>
+        <a class="card card--open span-4" href="/DemoClub.dc.html">
+          <div class="panel panel--top"><img class="frame__img" src="/img/club-mobile.jpg" alt="Le site FC Les Étoiles sur un téléphone" width="390" height="844" loading="lazy" style="object-position:50% 0" data-source="client" data-subject="site de démonstration"></div>
+          <h3>Club de foot FC Les Étoiles</h3>
+          <p>Matchs, équipes et inscription en ligne.</p>
+        </a>
+        <a class="card card--open span-4" href="/DemoCoiffure.dc.html">
+          <div class="panel panel--top"><img class="frame__img" src="/img/demo-coiffure.jpg" alt="Le site Atelier Lumière" width="960" height="600" loading="lazy" data-source="client" data-subject="site de démonstration"></div>
+          <h3>Salon Atelier Lumière</h3>
+          <p>Tarifs et rendez-vous en ligne.</p>
+        </a>
+      </div>
+    </div>
+  </section>
 
-<section class="sec blue">
-<div class="wrap">
-<div class="head"><h2>Vous êtes</h2></div>
-<div class="for">
-<div>
-<h3>Un club ou une association</h3>
-<p>Donnez envie de vous rejoindre et arrêtez de gérer les inscriptions à la main.</p>
-<ul><li>Équipes, matchs et actualités à jour</li><li>Inscriptions et paiements en ligne</li><li>Partenaires et sponsors mis en avant</li></ul>
-<a class="link" href="/offres">Voir les formules</a>
-</div>
-<div>
-<h3>Un commerce, un artisan ou une entreprise</h3>
-<p>Soyez trouvé sur Google et laissez vos clients réserver ou commander seuls.</p>
-<ul><li>Horaires, plan d'accès et bouton d'appel</li><li>Réservation ou prise de rendez-vous en ligne</li><li>Click &amp; collect ou petite boutique</li></ul>
-<a class="link" href="/offres">Voir les formules</a>
-</div>
-</div>
-</div>
-</section>
+  <section class="section" id="methode" style="--hm: 2" aria-labelledby="steps-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="steps-h">La méthode en 3 étapes. <span class="muted">Paiement en deux fois : 30 % au départ, le reste à la mise en ligne.</span></h2></div>
+      <div class="grid steps">
+        <article class="card card--open span-4">
+          <span class="step-num">1</span>
+          <h3>Décrivez votre projet</h3>
+          <p>Quelques lignes suffisent. On en parle ensuite au téléphone, gratuitement.</p>
+          <div class="panel"><img class="frame__img" src="/img/etape-demande.jpg" alt="Le formulaire de demande de devis" width="615" height="711" loading="lazy" style="object-position:50% 0" data-source="client" data-subject="formulaire du site"></div>
+        </article>
+        <article class="card card--open span-4">
+          <span class="step-num">2</span>
+          <h3>Validez le devis</h3>
+          <p>Un prix fixe, détaillé ligne par ligne, avant que je commence.</p>
+          <div class="panel"><img class="frame__img" src="/img/etape-devis.jpg" alt="Un devis LM Propel pour un site vitrine à 490 euros" width="960" height="793" loading="lazy" style="object-position:0 0" data-source="client" data-subject="devis LM Propel"></div>
+        </article>
+        <article class="card card--open span-4">
+          <span class="step-num">3</span>
+          <h3>Relisez, puis publiez</h3>
+          <p>Première version sous une semaine, trois séries de retouches, puis la mise en ligne.</p>
+          <div class="panel"><img class="frame__img" src="/img/etape-mobile.jpg" alt="Le site Atelier Lumière affiché sur un téléphone" width="390" height="844" loading="lazy" style="object-position:50% 0" data-source="client" data-subject="site sur téléphone"></div>
+        </article>
+      </div>
+    </div>
+  </section>
 
-<section class="sec">
-<div class="wrap">
-<div class="head"><h2>Comment se passe un projet</h2><p>De votre premier message à votre site en ligne.</p></div>
-<ol class="steps">
-<li><h3>On échange</h3><p>Un appel ou une visio gratuite pour comprendre votre activité et votre besoin.</p></li>
-<li><h3>Devis à prix fixe</h3><p>Vous savez exactement ce que vous payez. Acompte de 30 % à la signature.</p></li>
-<li><h3>Première version</h3><p>Sous une semaine environ. J'écris les textes et je mets vos photos en forme.</p></li>
-<li><h3>Retouches</h3><p>Trois séries de retouches pour ajuster les textes, les photos et les couleurs.</p></li>
-<li><h3>Mise en ligne</h3><p>Le site est publié, puis une heure de formation en visio pour le modifier vous-même.</p></li>
-</ol>
-<p class="note">Paiement en deux fois : 30 % à la signature, le solde à la mise en ligne. TVA non applicable.</p>
-</div>
-</section>
+  <section class="section ground-orange" id="engagement" aria-labelledby="statement-h" data-moment="word-highlight">
+    <div class="wrap">
+      <div class="section-head"><h2 id="statement-h">Mes engagements</h2></div>
+      <div class="grid grid--top">
+        <div class="span-6">
+          <p class="statement">Un prix fixe avant de commencer. Les textes écrits pour vous. Un nom de domaine à votre nom, même si on arrête un jour.</p>
+        </div>
+        <div class="span-6 start-7 big-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#fff"/><path d="M26 47 H15 V19 L28 34 L44 15 M34 15 H44 V25" fill="none" stroke="#2F5BEA" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="47" cy="46" r="4.5" fill="#FF8A3D"/></svg></div>
+      </div>
+    </div>
+  </section>
 
-<section class="sec" style="padding-top:0">
-<div class="wrap">
-<div class="head"><h2>Sites de démonstration</h2><p>Trois exemples complets pour des entreprises fictives. Testez la commande, l'inscription ou la réservation.</p></div>
-<div class="demos">
-<a class="demo" href="/DemoBoulangerie.dc.html"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="/img/demo-boulangerie.jpg" alt="Page d'accueil du site de démonstration Le Fournil Doré" width="960" height="600"></div><h3>Le Fournil Doré</h3><p>Boulangerie : commande en ligne avec retrait en boutique.</p></a>
-<a class="demo" href="/DemoClub.dc.html"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="/img/demo-club.jpg" alt="Page d'accueil du site de démonstration FC Les Étoiles" width="960" height="600"></div><h3>FC Les Étoiles</h3><p>Club de foot : matchs, équipes et inscription en ligne.</p></a>
-<a class="demo" href="/DemoCoiffure.dc.html"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="/img/demo-coiffure.jpg" alt="Page d'accueil du site de démonstration Atelier Lumière" width="960" height="600"></div><h3>Atelier Lumière</h3><p>Salon de coiffure : tarifs et prise de rendez-vous en ligne.</p></a>
-</div>
-</div>
-</section>
+  <section class="section" id="tarifs" style="--hm: 2" aria-labelledby="pricing-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="pricing-h">Hébergement et suivi. <span class="muted">Sans engagement, le premier mois compris dans le devis.</span></h2></div>
+      <div class="grid plans">
+        <div class="card card--plan span-4">
+          <h3>Sans abonnement</h3>
+          <p class="muted">Vous gardez la main.</p>
+          <p class="plan-price">0 €<small> par mois</small></p>
+          <ul class="incl">
+            <li>Le site vous est livré</li>
+            <li>Hébergement à votre charge</li>
+            <li>Modifications à 35 € de l'heure</li>
+          </ul>
+          <a class="btn btn--secondary" href="/tarifs">Voir le détail</a>
+        </div>
+        <div class="card card--plan span-4">
+          <h3>Essentiel</h3>
+          <p class="muted">Votre site tourne, je surveille.</p>
+          <p class="plan-price">29 €<small> par mois</small></p>
+          <ul class="incl">
+            <li>Hébergement, HTTPS et nom de domaine à votre nom</li>
+            <li>Sauvegardes, surveillance et corrections</li>
+            <li>Réponse sous 72 h ouvrées</li>
+          </ul>
+          <a class="btn btn--secondary" href="#devis">Choisir l'Essentiel</a>
+        </div>
+        <div class="card card--plan is-featured span-4">
+          <h3>Pro</h3>
+          <p class="muted">Votre site évolue avec vous.</p>
+          <p class="plan-price">49 €<small> par mois</small></p>
+          <ul class="incl">
+            <li>Tout l'Essentiel</li>
+            <li>Une heure de modifications par mois, reportée si elle n'est pas utilisée</li>
+            <li>Bilan des visites et point de 30 minutes chaque trimestre</li>
+            <li>Réponse sous 24 h ouvrées</li>
+          </ul>
+          <a class="btn btn--secondary" href="#devis">Choisir le Pro</a>
+        </div>
+      </div>
+    </div>
+  </section>
 
-<section class="sec-s orange">
-<div class="wrap launch">
-<div class="big">−50 %</div>
-<div>
-<h2>Offre de lancement</h2>
-<p>Moitié prix sur la création de votre site pour mes deux premiers clients, en échange d'un avis et de l'accord pour montrer votre site en exemple.</p>
-<p class="left">Places restantes : 2 sur 2</p>
-</div>
-<a class="btn btn-ink" href="/contact?formule=lancement">J'en profite</a>
-</div>
-</section>
+  <section class="section" id="questions" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5 stack-4">
+          <h2 id="faq-h">Questions fréquentes</h2>
+          <p class="muted">Une autre question ? Écrivez-moi, je réponds sous 24 h.</p>
+          <p><a class="link" href="#devis">Poser ma question</a></p>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>Qui crée mon site ?</h3><p>Moi, Léo Mugnier. Je viens du sport amateur et je travaille seul : vous parlez directement à la personne qui construit votre site.</p></div>
+          <div class="faq__item"><h3>Dois-je écrire les textes ?</h3><p>Non, la rédaction est incluse. Vous m'expliquez votre activité, j'écris et vous validez. Vous fournissez vos photos ; sinon je viens en prendre pour 80 €.</p></div>
+          <div class="faq__item"><h3>Combien de temps faut-il ?</h3><p>Une première version sous une semaine, puis la mise en ligne en 1 à 3 semaines selon la formule.</p></div>
+          <div class="faq__item"><h3>L'abonnement est-il obligatoire ?</h3><p>Non. Sans abonnement, le site vous est livré, l'hébergement est à votre charge et chaque modification coûte 35 € de l'heure. Vous pouvez arrêter un abonnement quand vous voulez.</p></div>
+          <div class="faq__item"><h3>Comment se passe le paiement ?</h3><p>30 % à la signature du devis, le solde à la mise en ligne, par virement. TVA non applicable.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="devis" style="--hm: 2" aria-labelledby="devis-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5 stack-4">
+          <h2 id="devis-h">Demande de devis</h2>
+          <p class="t-lead">Décrivez votre projet en quelques lignes. Je réponds sous 24 h avec une proposition à prix fixe.</p>
+          <ul class="incl next">
+            <li>Je vous rappelle pour un premier échange gratuit</li>
+            <li>Vous recevez un devis détaillé, à prix fixe</li>
+            <li>Rien n'est dû avant la signature</li>
+          </ul>
+          <p>Par e-mail : <a class="link" href="mailto:contact@lmpropel.fr">contact@lmpropel.fr</a></p>
+        </div>
+        <div class="span-6 start-7 form-box">
+          <form class="form" action="mailto:contact@lmpropel.fr" method="post" enctype="text/plain" data-endpoint="" novalidate>
+            <div class="field"><label for="f-name">Votre nom</label>
+              <input id="f-name" name="nom" type="text" autocomplete="name" required aria-describedby="f-name-err">
+              <p class="field__error" id="f-name-err" hidden>Écrivez votre nom.</p></div>
+            <div class="field"><label for="f-email">Votre e-mail</label>
+              <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="f-email-err">
+              <p class="field__error" id="f-email-err" hidden>Écrivez une adresse e-mail avec un @, par exemple nom@domaine.fr.</p></div>
+            <div class="field"><label for="f-tel">Votre téléphone (facultatif)</label>
+              <input id="f-tel" name="telephone" type="tel" autocomplete="tel"></div>
+            <div class="field"><label for="f-type">Vous êtes</label>
+              <select id="f-type" name="structure"><option>Un club ou une association</option><option>Un commerce ou un artisan</option><option>Une entreprise</option><option>Autre</option></select></div>
+            <div class="field"><label for="f-msg">Votre projet</label>
+              <textarea id="f-msg" name="projet" rows="4" required aria-describedby="f-msg-err"></textarea>
+              <p class="field__error" id="f-msg-err" hidden>Décrivez votre projet en quelques mots.</p></div>
+            <div class="btn-row"><button class="btn btn--primary" type="submit">Demander un devis</button></div>
+            <p class="form__status" role="status" data-form-status></p>
+            <p class="t-small">Le bouton ouvre votre messagerie avec la demande prête à envoyer. Réponse sous 24 h.</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
-<footer class="foot blue">
-<div class="wrap">
-<div class="foot-in">
-<div>
-<a class="brand" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#2F5BEA"/><path d="M26 47 H15 V19 L28 34 L44 15 M34 15 H44 V25" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="47" cy="46" r="4.5" fill="#FF8A3D"/></svg>LM Propel</a>
-<p>Sites web, automatisations et logos pour les clubs, les associations, les commerces et les entreprises. Basé à Vesoul, je travaille partout en France à distance.</p>
-</div>
-<div>
-<h4>Le site</h4>
-<ul><li><a href="/offres">Offres et tarifs</a></li><li><a href="/realisations">Réalisations</a></li><li><a href="/a-propos">À propos</a></li><li><a href="/contact">Contact</a></li></ul>
-</div>
-<div>
-<h4>Contact</h4>
-<ul><li><a href="mailto:contact@lmpropel.fr">contact@lmpropel.fr</a></li><li><a href="tel:+33631980368">06 31 98 03 68</a></li><li>Vesoul, Haute-Saône</li></ul>
-</div>
-<div>
-<h4>Informations</h4>
-<ul><li><a href="/mentions-legales">Mentions légales</a></li><li><a href="/cgv">Conditions de vente</a></li><li><a href="/confidentialite">Confidentialité</a></li></ul>
-</div>
-</div>
-<div class="foot-base"><span>Léo Mugnier EI, micro-entreprise. SIRET 932 111 206 00029. TVA non applicable, art. 293 B du CGI.</span><span>© 2026 LM Propel</span></div>
-</div>
+
+<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">Votre site en ligne en trois semaines</h2><p class="t-lead">Premier échange gratuit, réponse sous 24 h.</p></div>
+        <a class="btn btn--primary" href="#devis">Demander un devis<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">LM Propel</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#fff"/><path d="M26 47 H15 V19 L28 34 L44 15 M34 15 H44 V25" fill="none" stroke="#2F5BEA" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="47" cy="46" r="4.5" fill="#FF8A3D"/></svg>LM Propel</a>
+          <p class="footer__lede">Des sites web simples, à prix fixe.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Services</h3><ul><li><a href="#services">Ce que je fais</a></li><li><a href="/tarifs">Tarifs détaillés</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Réalisations</h3><ul><li><a href="#realisations">Sites à tester</a></li><li><a href="#methode">Méthode</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Questions</h3><ul><li><a href="#questions">Questions</a></li><li><a href="#tarifs">Abonnements</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Contact</h3><ul><li><a href="mailto:contact@lmpropel.fr">contact@lmpropel.fr</a></li><li><a href="/tarifs">Simulateur de prix</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 LM Propel &nbsp; <a href="/mentions-legales">Mentions légales</a> &nbsp; <a href="/cgv">Conditions de vente</a> &nbsp; <a href="/confidentialite">Confidentialité</a></span>
+        <div class="socials"></div>
+      </div>
+    </div>
+  </div>
 </footer>
+
+
+<script type="module" src="/assets/system.js"></script>
+<script type="module" src="/assets/motion/motion.js"></script>
 <script src="/site.js" defer></script>
 </body>
 </html>

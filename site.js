@@ -1,31 +1,42 @@
+// LM Propel : les deux moments faits à la main (bandeau défilant avec pause, phrase qui se colore)
+// et le simulateur de la page Tarifs. Le reste (menu, formulaire, survols, entrée) : system.js et motion.js.
 (function () {
-  // Menu mobile
-  var burger = document.querySelector('.burger'), nav = document.getElementById('nav');
-  if (burger && nav) {
-    burger.addEventListener('click', function () {
-      var open = nav.classList.toggle('open');
-      burger.setAttribute('aria-expanded', open);
-      burger.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
-    });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && nav.classList.contains('open')) { nav.classList.remove('open'); burger.setAttribute('aria-expanded', false); burger.focus(); }
-    });
-  }
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var eur = function (n) { return n.toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' €'; };
-
-  // Abonnements : au mois / à l'année
-  document.querySelectorAll('.period button').forEach(function (b) {
+  // Bandeau défilant : un bouton pause, obligatoire pour tout ce qui bouge plus de 5 s
+  document.querySelectorAll('.marquee').forEach(function (m) {
+    var b = m.querySelector('.marquee__pause');
+    if (!b) return;
     b.addEventListener('click', function () {
-      var p = b.dataset.period;
-      document.querySelectorAll('.period button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
-      document.querySelectorAll('[data-m]').forEach(function (el) { el.textContent = el.dataset[p]; });
+      var p = m.toggleAttribute('data-paused');
+      b.setAttribute('aria-pressed', p);
+      b.setAttribute('aria-label', p ? 'Relancer le défilement' : 'Mettre en pause le défilement');
+      b.innerHTML = p
+        ? '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 3l5 3-5 3z" fill="currentColor"/></svg>'
+        : '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 3v6M8 3v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
     });
   });
 
-  // Simulateur
+  // Phrase qui se colore mot à mot, liée au défilement de sa seule section
+  var st = document.querySelector('.statement');
+  if (st && !reduce) {
+    var words = st.textContent.trim().split(/\s+/);
+    st.setAttribute('aria-label', st.textContent.trim());
+    st.innerHTML = words.map(function (w) { return '<span class="w" aria-hidden="true">' + w + '</span>'; }).join(' ');
+    var spans = st.querySelectorAll('.w'), sec = st.closest('section');
+    var tick = function () {
+      var r = sec.getBoundingClientRect(), vh = window.innerHeight;
+      var p = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.9)));
+      var n = Math.round(p * spans.length);
+      spans.forEach(function (s, i) { s.classList.toggle('on', i < n); });
+    };
+    window.addEventListener('scroll', tick, { passive: true }); tick();
+  }
+
+  // Simulateur (page Tarifs)
   var sim = document.getElementById('sim');
   if (sim) {
+    var eur = function (n) { return n.toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' €'; };
     var pages = 0, out = document.getElementById('pages');
     sim.querySelectorAll('[data-step]').forEach(function (b) {
       b.addEventListener('click', function () { pages = Math.max(0, Math.min(20, pages + +b.dataset.step)); out.textContent = pages; calc(); });
@@ -37,84 +48,16 @@
       if (pages) lines.push([pages + (pages > 1 ? ' pages' : ' page') + ' en plus', pages * 50]);
       var site = +base.value + pages * 50, opts = 0;
       sim.querySelectorAll('[name=opt]:checked').forEach(function (o) { lines.push([o.dataset.name, +o.value]); opts += +o.value; });
-      var launch = document.getElementById('launch').checked, off = launch ? Math.round(site / 2) : 0;
+      var off = document.getElementById('launch').checked ? Math.round(site / 2) : 0;
       if (off) lines.push(['Offre de lancement', -off]);
       if (+sub.value) lines.push(['1er mois ' + sub.dataset.name, +sub.value]);
       var total = site - off + opts + +sub.value;
       document.getElementById('sum').textContent = eur(total);
-      document.getElementById('was').textContent = off ? 'au lieu de ' + eur(total + off) : '';
       lines.push(['Acompte à la signature (30 %)', Math.round(total * 30) / 100]);
       document.getElementById('lines').innerHTML = lines.map(function (l) {
         return '<dt>' + l[0] + '</dt><dd>' + (l[1] < 0 ? '−' + eur(-l[1]) : eur(l[1])) + '</dd>';
       }).join('');
-      var f = base.value === '690' ? 'automatisation' : 'vitrine';
-      var note = lines.slice(0, -1).map(function (l) { return l[0]; }).join(', ') + ' : estimation ' + eur(total);
-      document.getElementById('sim-cta').href = '/contact?formule=' + (launch ? 'lancement' : f) + '&estimation=' + encodeURIComponent(note);
     }
     calc();
-  }
-
-  // Formulaire de contact : prépare un e-mail dans la messagerie du visiteur
-  var form = document.getElementById('devis');
-  if (form) {
-    var q = new URLSearchParams(location.search);
-    if (q.get('formule')) form.formule.value = q.get('formule');
-    if (q.get('estimation')) form.msg.value = 'Mon estimation sur le site : ' + q.get('estimation') + '\n\n';
-    var done = document.getElementById('done');
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var ok = true;
-      [['nom', function (v) { return v.trim().length > 1; }], ['email', function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()); }], ['msg', function (v) { return v.trim().length > 4; }]].forEach(function (c) {
-        var el = form[c[0]], good = c[1](el.value);
-        el.closest('.field').classList.toggle('bad', !good);
-        el.setAttribute('aria-invalid', !good);
-        if (!good && ok) { el.focus(); ok = false; }
-      });
-      if (!ok) return;
-      var f = form.formule.options[form.formule.selectedIndex].text;
-      var body = 'Nom : ' + form.nom.value + '\nE-mail : ' + form.email.value + '\nTéléphone : ' + (form.tel.value || 'non indiqué') +
-        '\nVous êtes : ' + form.type.value + '\nCe qui m\'intéresse : ' + f + '\n\n' + form.msg.value;
-      location.href = 'mailto:contact@lmpropel.fr?subject=' + encodeURIComponent('Demande de devis – ' + form.nom.value) + '&body=' + encodeURIComponent(body);
-      form.hidden = true; done.classList.add('show'); done.focus();
-    });
-    document.getElementById('edit').addEventListener('click', function () { done.classList.remove('show'); form.hidden = false; form.nom.focus(); });
-  }
-})();
-
-// Animations : apparitions, compteurs, en-tête
-(function () {
-  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var top = document.querySelector('.top');
-  var onScroll = function () { top && top.classList.toggle('small', window.scrollY > 40); };
-  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
-
-  document.querySelectorAll('.steps li').forEach(function (li, i) { li.style.setProperty('--i', i); });
-  var groups = ['.rows > div', '.demo', '.plan', '.opt', '.faq details', '.for > div', '.case', '.subs > div', '.stats > div', '.facts-list', '.prose p', '.ways', '#devis', '.legal > *', '.table-wrap', '.sim > div'];
-  groups.forEach(function (sel) {
-    document.querySelectorAll(sel).forEach(function (el) {
-      var sib = Array.prototype.indexOf.call(el.parentNode.children, el);
-      el.classList.add('rv'); el.style.setProperty('--d', (Math.min(sib, 6) * 0.07) + 's');
-    });
-  });
-  var targets = document.querySelectorAll('.rv, .head, .steps, .launch, [data-count]');
-  if (reduce || !('IntersectionObserver' in window)) { targets.forEach(function (t) { t.classList.add('in'); }); return; }
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (!e.isIntersecting) return;
-      var el = e.target; el.classList.add('in'); io.unobserve(el);
-      if (el.dataset.count) count(el);
-    });
-  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
-  targets.forEach(function (t) { io.observe(t); });
-
-  function count(el) {
-    var end = +el.dataset.count, suf = el.dataset.suffix || '', t0 = null, dur = 1400;
-    function step(t) {
-      if (!t0) t0 = t;
-      var p = Math.min(1, (t - t0) / dur), v = Math.round(end * (1 - Math.pow(1 - p, 3)));
-      el.textContent = v.toLocaleString('fr-FR') + suf;
-      if (p < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
   }
 })();
