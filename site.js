@@ -15,10 +15,10 @@
   var eur = function (n) { return n.toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' €'; };
 
   // Abonnements : au mois / à l'année
-  document.querySelectorAll('.switch button').forEach(function (b) {
+  document.querySelectorAll('.period button').forEach(function (b) {
     b.addEventListener('click', function () {
       var p = b.dataset.period;
-      document.querySelectorAll('.switch button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+      document.querySelectorAll('.period button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
       document.querySelectorAll('[data-m]').forEach(function (el) { el.textContent = el.dataset[p]; });
     });
   });
