@@ -22,14 +22,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('lm-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 </head>
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
 <header class="top">
 <div class="wrap">
 <a class="brand" href="/" aria-label="LM Propel, accueil"><svg class="lm" viewBox="0 0 64 64" aria-hidden="true"><rect class="lm-sq" width="64" height="64" rx="16" fill="#2F5BEA"/><path class="lm-m" d="M26 47 H15 V19 L28 34 L44 15" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path class="lm-a" d="M34 15 H44 V25" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="lm-d" cx="47" cy="46" r="4.5" fill="#FF8A3D"/></svg>LM Propel</a>
+<div class="top-tools">
+<button class="theme-btn" type="button" aria-pressed="false" aria-label="Activer le thème sombre"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
 <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Ouvrir le menu"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div>
 <nav class="nav" id="nav" aria-label="Navigation principale">
 <a href="/offres" aria-current="page">Offres</a>
 <a href="/boutique">Boutique</a>
@@ -58,6 +61,7 @@
 <h3>Site vitrine</h3>
 <p>Un site clair et rapide pour qu'on vous trouve et qu'on vous contacte.</p>
 <p class="price">490 €</p>
+<p class="save">245 € avec l'offre de lancement, soit 245 € d'économie</p>
 <p class="delay">En ligne en 1 à 2 semaines</p>
 <ul class="list"><li>Jusqu'à 5 pages</li><li>Textes rédigés pour vous</li><li>Horaires, actualités, galerie, réseaux sociaux</li><li>Plan d'accès, bouton d'appel et formulaire</li><li>Adapté au téléphone</li><li>Une heure de formation en visio</li></ul>
 <a class="btn btn-blue" href="/contact?formule=vitrine">Demander un devis</a>
@@ -67,6 +71,7 @@
 <h3>Site + Automatisation</h3>
 <p>Votre site prend les rendez-vous et les demandes à votre place.</p>
 <p class="price">690 €</p>
+<p class="save">345 € avec l'offre de lancement, soit 345 € d'économie</p>
 <p class="delay">En ligne en 2 à 3 semaines</p>
 <ul class="list"><li>Tout le Site vitrine</li><li>Une automatisation au choix</li><li>Réservation, inscription ou formulaire relié à Google Sheets</li><li>E-mails de confirmation automatiques</li><li>Une heure de formation en visio</li></ul>
 <a class="btn btn-orange" href="/contact?formule=automatisation">Demander un devis</a>
@@ -77,6 +82,7 @@
 <p>Un logo créé pour vous, ou le vôtre qui prend vie pour vos réseaux.</p>
 <p class="price">150 €<small>la création</small></p>
 <p class="delay">Animation de logo dès 29 €</p>
+<p class="save">Packs d'animations : jusqu'à 111 € d'économie (−38 %)</p>
 <ul class="list"><li>Propositions, retouches et fichiers pour le web et l'impression</li><li>Animation de 3 à 5 secondes livrée en MP4</li><li>29 € l'animation, 89 € les quatre, 179 € les dix</li><li>Se commande seul ou avec un site</li></ul>
 <a class="btn btn-blue" href="/contact?formule=logo">Commander</a>
 </div>
@@ -104,6 +110,7 @@
 <tr><th scope="row">Formulaire relié à Google Sheets</th><td class="n">Non</td><td>Oui</td></tr>
 <tr><th scope="row">E-mails de confirmation automatiques</th><td class="n">Non</td><td>Oui</td></tr>
 <tr><th scope="row">Délai de mise en ligne</th><td>1 à 2 semaines</td><td>2 à 3 semaines</td></tr>
+<tr><th scope="row">Avec l'offre de lancement (−50 %)</th><td>245 €, soit 245 € d'économie</td><td>345 €, soit 345 € d'économie</td></tr>
 <tr><th scope="row">Prix</th><td>490 €</td><td>690 €</td></tr>
 </tbody></table></div>
 </div>
@@ -118,12 +125,14 @@
 <p class="who">Votre site tourne, je surveille</p>
 <h3>Essentiel</h3>
 <p class="price"><span data-m="29 €" data-y="290 €">29 €</span><small data-m="par mois" data-y="par an">par mois</small></p>
+<p class="save" data-m="À l'année : 290 € au lieu de 348 €, 58 € d'économie" data-y="Au lieu de 348 € (12 × 29 €) : vous économisez 58 €">À l'année : 290 € au lieu de 348 €, 58 € d'économie</p>
 <ul class="list"><li>Hébergement et HTTPS</li><li>Nom de domaine à votre nom</li><li>Mises à jour de sécurité et sauvegardes</li><li>Surveillance et corrections</li><li>Bilan mensuel par e-mail</li><li>Réponse sous 72 h (jours ouvrés)</li><li class="no">Une heure de modifications par mois</li><li class="no">Point de 30 minutes chaque trimestre</li></ul>
 </div>
 <div>
 <p class="who">Votre site évolue avec vous</p>
 <h3>Pro</h3>
 <p class="price"><span data-m="49 €" data-y="490 €">49 €</span><small data-m="par mois" data-y="par an">par mois</small></p>
+<p class="save" data-m="À l'année : 490 € au lieu de 588 €, 98 € d'économie" data-y="Au lieu de 588 € (12 × 49 €) : vous économisez 98 €">À l'année : 490 € au lieu de 588 €, 98 € d'économie</p>
 <ul class="list"><li>Tout l'Essentiel</li><li>Une heure de modifications par mois (photos, horaires, actualités), reportée si elle n'est pas utilisée</li><li>Bilan mensuel avec vos visites</li><li>Point de 30 minutes chaque trimestre</li><li>Réponse sous 24 h (jours ouvrés)</li></ul>
 </div>
 </div>
@@ -168,6 +177,7 @@
 <h3>Votre estimation</h3>
 <p class="sum" id="sum">519 €</p>
 <p class="was" id="was"></p>
+<p class="saved" id="saved"></p>
 <dl id="lines"></dl>
 <a class="btn btn-orange" id="sim-cta" href="/contact">Demander ce devis</a>
 <small>Le premier mois d'abonnement est compris dans le total, puis il est facturé chaque mois.</small>

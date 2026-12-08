@@ -22,14 +22,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('lm-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 </head>
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
 <header class="top">
 <div class="wrap">
 <a class="brand" href="/" aria-label="LM Propel, accueil"><svg class="lm" viewBox="0 0 64 64" aria-hidden="true"><rect class="lm-sq" width="64" height="64" rx="16" fill="#2F5BEA"/><path class="lm-m" d="M26 47 H15 V19 L28 34 L44 15" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path class="lm-a" d="M34 15 H44 V25" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="lm-d" cx="47" cy="46" r="4.5" fill="#FF8A3D"/></svg>LM Propel</a>
+<div class="top-tools">
+<button class="theme-btn" type="button" aria-pressed="false" aria-label="Activer le thème sombre"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
 <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Ouvrir le menu"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div>
 <nav class="nav" id="nav" aria-label="Navigation principale">
 <a href="/offres">Offres</a>
 <a href="/boutique" aria-current="page">Boutique</a>
@@ -41,20 +44,26 @@
 </div>
 </header>
 <main id="contenu">
-<section class="page-head blue">
+<section class="page-head blue shop-head">
 <svg class="traj" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="980" cy="300" r="250"/><circle cx="980" cy="300" r="380"/><path d="M560 660 L1260 -40"/></svg>
-<div class="wrap">
+<div class="wrap shop-hero">
+<div>
 <h1>La boutique</h1>
-<p class="lead">Des produits prêts à commander, sans avoir besoin d'un site. Cliquez sur un produit pour tout savoir.</p>
+<p class="lead">Des produits prêts à commander, avec ou sans site : votre logo animé, un logo créé pour vous, ou votre propre générateur de devis.</p>
+<ul class="shop-promise"><li>Prix fixe, affiché ici</li><li>Paiement après validation</li><li>Pas besoin d'avoir un site</li></ul>
+<a class="btn btn-orange" href="#produits">Voir les produits</a>
+</div>
+<div class="shop-stage" aria-hidden="true"><svg class="demo-logo a-pop" viewBox="0 0 64 64" aria-hidden="true"><rect class="lm-sq" width="64" height="64" rx="16" fill="#FFFFFF"/><path class="lm-m" d="M26 47 H15 V19 L28 34 L44 15" fill="none" stroke="#2F5BEA" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path class="lm-a" d="M34 15 H44 V25" fill="none" stroke="#2F5BEA" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="lm-d" cx="47" cy="46" r="4.5" fill="#FF8A3D"/></svg></div>
 </div>
 </section>
 
 <section class="sec" id="produits">
 <div class="wrap">
+<div class="head"><h2>Les produits</h2><p>Cliquez sur un produit pour voir ce qu'il contient, comment ça se passe et choisir votre formule.</p></div>
 <div class="shop">
 <button type="button" class="p-card" data-open="p-animation" aria-haspopup="dialog">
 <span class="p-tag">Le plus demandé</span><div class="p-visual blue"><svg class="demo-logo a-boost" viewBox="0 0 64 64" aria-hidden="true"><rect class="lm-sq" width="64" height="64" rx="16" fill="#FFFFFF"/><path class="lm-m" d="M26 47 H15 V19 L28 34 L44 15" fill="none" stroke="#2F5BEA" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path class="lm-a" d="M34 15 H44 V25" fill="none" stroke="#2F5BEA" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="lm-d" cx="47" cy="46" r="4.5" fill="#FF8A3D"/></svg></div>
-<span class="p-body"><span class="p-name">Animation de logo</span><span class="p-short">Votre logo actuel qui prend vie en 3 à 5 secondes.</span><span class="p-foot"><span class="p-price">dès 29 €</span><span class="p-see">Voir le produit</span></span></span>
+<span class="p-body"><span class="p-name">Animation de logo</span><span class="p-short">Votre logo actuel qui prend vie en 3 à 5 secondes.</span><span class="p-points"><span>Livrée en MP4, prête à publier</span><span>Jusqu'à −38 % en pack</span></span><span class="p-foot"><span class="p-price">dès 29 €</span><span class="p-see">Voir le produit</span></span></span>
 </button><button type="button" class="p-card" data-open="p-creation" aria-haspopup="dialog">
 <div class="p-visual orange"><svg class="sketch" viewBox="0 0 240 160" aria-hidden="true">
 <rect x="18" y="26" width="58" height="58" rx="14" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 6"/>
@@ -64,11 +73,40 @@
 <path class="pick" d="M104 119 h32" stroke="#2F5BEA" stroke-width="5" stroke-linecap="round"/>
 <circle cx="150" cy="104" r="6" fill="#0F1A3A"/>
 </svg></div>
-<span class="p-body"><span class="p-name">Création de logo</span><span class="p-short">Un logo créé pour votre activité, du croquis aux fichiers finaux.</span><span class="p-foot"><span class="p-price">150 €</span><span class="p-see">Voir le produit</span></span></span>
+<span class="p-body"><span class="p-name">Création de logo</span><span class="p-short">Un logo créé pour votre activité, du croquis aux fichiers finaux.</span><span class="p-points"><span>Plusieurs pistes au choix</span><span>Fichiers web et impression</span></span><span class="p-foot"><span class="p-price">150 €</span><span class="p-see">Voir le produit</span></span></span>
 </button><button type="button" class="p-card" data-open="p-devis" aria-haspopup="dialog">
 <div class="p-visual ink"><img src="/img/generateur-devis.jpg" alt="" width="960" height="793"></div>
-<span class="p-body"><span class="p-name">Générateur de devis</span><span class="p-short">Vos devis en PDF à votre nom, en un clic.</span><span class="p-foot"><span class="p-price">150 €</span><span class="p-see">Voir le produit</span></span></span>
+<span class="p-body"><span class="p-name">Générateur de devis</span><span class="p-short">Vos devis en PDF à votre nom, en un clic.</span><span class="p-points"><span>À votre nom et à vos tarifs</span><span>Payé une fois, sans abonnement</span></span><span class="p-foot"><span class="p-price">150 €</span><span class="p-see">Voir le produit</span></span></span>
 </button>
+</div>
+</div>
+</section>
+
+<section class="sec blue" id="economies">
+<div class="wrap">
+<div class="head"><h2>Les packs, en clair</h2><p>Plus vous prenez d'animations, moins chacune coûte. Pratique pour décliner votre logo : fond clair, fond sombre, format vertical pour les stories…</p></div>
+<div class="table-wrap save-table"><table>
+<thead><tr><th scope="col">Formule</th><th scope="col">Prix</th><th scope="col">Prix par animation</th><th scope="col">Au lieu de</th><th scope="col">Vous économisez</th></tr></thead>
+<tbody>
+<tr><th scope="row">1 animation</th><td>29 €</td><td>29 €</td><td>–</td><td>–</td></tr>
+<tr><th scope="row">Pack 4 animations</th><td>89 €</td><td>22,25 €</td><td><s>116 €</s></td><td><b>27 € (−23 %)</b></td></tr>
+<tr><th scope="row">Pack 10 animations</th><td>179 €</td><td>17,90 €</td><td><s>290 €</s></td><td><b>111 € (−38 %)</b></td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section class="sec" id="commander">
+<div class="wrap">
+<div class="head"><h2>Comment commander</h2><p>Pas de paiement en ligne : je valide votre commande avec vous avant toute chose.</p></div>
+<ol class="steps steps-3">
+<li><h3>Choisissez votre produit</h3><p>Ouvrez la fiche, choisissez la formule et cliquez sur « Commander ».</p></li>
+<li><h3>Envoyez votre demande</h3><p>Le formulaire est déjà rempli avec votre commande. Ajoutez votre logo ou vos idées.</p></li>
+<li><h3>Je vous réponds sous 24 h</h3><p>On valide ensemble, puis vous payez par virement. TVA non applicable.</p></li>
+</ol>
+<div class="faq shop-faq">
+<details><summary>Faut-il avoir un site LM Propel ?</summary><p>Non. Chaque produit se commande seul. Si vous avez aussi un projet de site, on peut tout regrouper dans un même devis.</p></details>
+<details><summary>Et si le résultat ne me plaît pas ?</summary><p>Une retouche est comprise pour une animation, et la création de logo comprend des retouches jusqu'à la version finale.</p></details>
+<details><summary>Le générateur de devis est-il un abonnement ?</summary><p>Non, il est payé une seule fois, 150 €. L'outil est à votre nom et à vos tarifs.</p></details>
 </div>
 </div>
 </section>
@@ -84,7 +122,7 @@
 <ul class="list"><li>Animation de 3 à 5 secondes</li><li>À partir de votre logo actuel (PNG ou SVG)</li><li>Livrée en MP4, prête à publier</li><li>Une retouche si le résultat ne vous plaît pas</li></ul>
 <h3>Comment ça se passe</h3>
 <ol class="p-steps"><li>Vous m'envoyez votre logo</li><li>Je vous propose l'animation</li><li>Vous recevez le MP4</li></ol>
-<fieldset class="p-opts"><legend>Choisissez votre formule</legend><label class="p-opt"><input type="radio" name="opt-animation" value="1 animation (29 €)" ><span><b>1 animation</b><small>Pour essayer</small></span><em>29 €</em></label><label class="p-opt"><input type="radio" name="opt-animation" value="Pack 4 animations (89 €)" checked><span><b>Pack 4 animations</b><small>Soit 22,25 € l'une</small></span><em>89 €</em></label><label class="p-opt"><input type="radio" name="opt-animation" value="Pack 10 animations (179 €)" ><span><b>Pack 10 animations</b><small>Soit 17,90 € l'une</small></span><em>179 €</em></label></fieldset>
+<fieldset class="p-opts"><legend>Choisissez votre formule</legend><label class="p-opt"><input type="radio" name="opt-animation" value="1 animation (29 €)" ><span><b>1 animation</b><small>Pour essayer</small></span><em>29 €</em></label><label class="p-opt"><input type="radio" name="opt-animation" value="Pack 4 animations (89 €)" checked><span><b>Pack 4 animations</b><small>22,25 € l'une, 27 € d'économie (−23 %)</small></span><em><s>116 €</s>89 €</em></label><label class="p-opt"><input type="radio" name="opt-animation" value="Pack 10 animations (179 €)" ><span><b>Pack 10 animations</b><small>17,90 € l'une, 111 € d'économie (−38 %)</small></span><em><s>290 €</s>179 €</em></label></fieldset>
 <a class="btn btn-orange p-buy" data-product="Animation de logo" href="/contact?formule=logo">Commander</a>
 <p class="p-note">Le bouton ouvre le formulaire de contact avec votre commande déjà indiquée. Paiement après validation, TVA non applicable.</p>
 </div>
@@ -107,7 +145,7 @@
 <ul class="list"><li>Plusieurs propositions pour choisir une direction</li><li>Des retouches jusqu'à la version finale</li><li>Les fichiers pour le web et pour l'impression</li><li>L'animation du logo en option, dès 29 €</li></ul>
 <h3>Comment ça se passe</h3>
 <ol class="p-steps"><li>On échange sur votre activité</li><li>Je vous propose plusieurs pistes</li><li>Vous recevez les fichiers finaux</li></ol>
-<fieldset class="p-opts"><legend>Prix</legend><label class="p-opt"><input type="radio" name="opt-creation" value="Création de logo (150 €)" checked><span><b>Création de logo</b><small>Prix fixe</small></span><em>150 €</em></label></fieldset>
+<fieldset class="p-opts"><legend>Prix</legend><label class="p-opt"><input type="radio" name="opt-creation" value="Création de logo (150 €)" checked><span><b>Création de logo</b><small>Prix fixe, retouches comprises</small></span><em>150 €</em></label></fieldset>
 <a class="btn btn-orange p-buy" data-product="Création de logo" href="/contact?formule=logo">Commander</a>
 <p class="p-note">Le bouton ouvre le formulaire de contact avec votre commande déjà indiquée. Paiement après validation, TVA non applicable.</p>
 </div>
@@ -123,7 +161,7 @@
 <ul class="list"><li>À votre nom, avec votre logo et vos tarifs</li><li>Devis en PDF en un clic</li><li>Numérotation automatique et historique</li><li>Rangement automatique dans votre Google Drive</li></ul>
 <h3>Comment ça se passe</h3>
 <ol class="p-steps"><li>Vous m'envoyez vos tarifs</li><li>Je prépare l'outil à votre nom</li><li>Vous faites vos devis en un clic</li></ol>
-<fieldset class="p-opts"><legend>Prix</legend><label class="p-opt"><input type="radio" name="opt-devis" value="Générateur de devis personnalisé (150 €)" checked><span><b>Générateur de devis personnalisé</b><small>Prix fixe</small></span><em>150 €</em></label></fieldset>
+<fieldset class="p-opts"><legend>Prix</legend><label class="p-opt"><input type="radio" name="opt-devis" value="Générateur de devis personnalisé (150 €)" checked><span><b>Générateur de devis personnalisé</b><small>Prix fixe, payé une seule fois</small></span><em>150 €</em></label></fieldset>
 <a class="btn btn-orange p-buy" data-product="Générateur de devis" href="/contact?formule=logo">Commander</a>
 <p class="p-note">Le bouton ouvre le formulaire de contact avec votre commande déjà indiquée. Paiement après validation, TVA non applicable.</p>
 </div>

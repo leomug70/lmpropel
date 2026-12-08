@@ -22,14 +22,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('lm-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 </head>
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
 <header class="top">
 <div class="wrap">
 <a class="brand" href="/" aria-label="LM Propel, accueil"><svg class="lm" viewBox="0 0 64 64" aria-hidden="true"><rect class="lm-sq" width="64" height="64" rx="16" fill="#2F5BEA"/><path class="lm-m" d="M26 47 H15 V19 L28 34 L44 15" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path class="lm-a" d="M34 15 H44 V25" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="lm-d" cx="47" cy="46" r="4.5" fill="#FF8A3D"/></svg>LM Propel</a>
+<div class="top-tools">
+<button class="theme-btn" type="button" aria-pressed="false" aria-label="Activer le thème sombre"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
 <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Ouvrir le menu"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div>
 <nav class="nav" id="nav" aria-label="Navigation principale">
 <a href="/offres">Offres</a>
 <a href="/boutique">Boutique</a>
@@ -79,6 +82,7 @@
 <div>
 <h2>Offre de lancement</h2>
 <p>Moitié prix sur la création de votre site pour mes deux premiers clients, en échange d'un avis et de l'accord pour montrer votre site en exemple.</p>
+<p class="deals"><span>Site vitrine : <b>245 €</b> <s>490 €</s>, 245 € économisés</span><span>Site + Automatisation : <b>345 €</b> <s>690 €</s>, 345 € économisés</span></p>
 <p class="left">Places restantes : 2 sur 2</p>
 </div>
 <a class="btn btn-ink" href="/contact?formule=lancement">J'en profite</a>

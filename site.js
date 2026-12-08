@@ -43,6 +43,7 @@
       var total = site - off + opts + +sub.value;
       document.getElementById('sum').textContent = eur(total);
       document.getElementById('was').textContent = off ? 'au lieu de ' + eur(total + off) : '';
+      var sv = document.getElementById('saved'); if (sv) sv.textContent = off ? 'Vous économisez ' + eur(off) + ' avec l\'offre de lancement' : '';
       lines.push(['Acompte à la signature (30 %)', Math.round(total * 30) / 100]);
       document.getElementById('lines').innerHTML = lines.map(function (l) {
         return '<dt>' + l[0] + '</dt><dd>' + (l[1] < 0 ? '−' + eur(-l[1]) : eur(l[1])) + '</dd>';
@@ -168,4 +169,22 @@
   var f = document.getElementById('devis');
   var q = new URLSearchParams(location.search).get('produit');
   if (f && q && !f.msg.value) f.msg.value = 'Je souhaite commander : ' + q + '.\n\n';
+})();
+
+// Thème sombre : un bouton dans l'en-tête, le choix est retenu sur cet appareil
+(function () {
+  var root = document.documentElement, btn = document.querySelector('.theme-btn');
+  if (!btn) return;
+  function sync() {
+    var dark = root.getAttribute('data-theme') === 'dark';
+    btn.setAttribute('aria-pressed', dark);
+    btn.setAttribute('aria-label', dark ? 'Activer le thème clair' : 'Activer le thème sombre');
+  }
+  btn.addEventListener('click', function () {
+    var dark = root.getAttribute('data-theme') !== 'dark';
+    if (dark) root.setAttribute('data-theme', 'dark'); else root.removeAttribute('data-theme');
+    try { localStorage.setItem('lm-theme', dark ? 'dark' : 'light'); } catch (e) {}
+    sync();
+  });
+  sync();
 })();
