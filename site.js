@@ -89,7 +89,7 @@
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
   document.querySelectorAll('.steps li').forEach(function (li, i) { li.style.setProperty('--i', i); });
-  var groups = ['.rows > div', '.demo', '.plan', '.opt', '.faq details', '.for > div', '.case', '.subs > div', '.stats > div', '.facts-list', '.prose p', '.ways', '#devis', '.legal > *', '.table-wrap', '.sim > div'];
+  var groups = ['.rows > div', '.demo', '.plan', '.opt', '.faq details', '.for > div', '.case', '.subs > div', '.stats > div', '.facts-list', '.prose p', '.ways', '#devis', '.legal > *', '.table-wrap', '.sim > div', '.anim', '.pack'];
   groups.forEach(function (sel) {
     document.querySelectorAll(sel).forEach(function (el) {
       var sib = Array.prototype.indexOf.call(el.parentNode.children, el);
@@ -117,4 +117,26 @@
     }
     requestAnimationFrame(step);
   }
+})();
+
+// « Vous êtes » : onglets accessibles (clic, flèches du clavier)
+(function () {
+  var list = document.querySelector('.for-tabs');
+  if (!list) return;
+  var tabs = Array.prototype.slice.call(list.querySelectorAll('[role=tab]'));
+  function show(t, focus) {
+    tabs.forEach(function (x) {
+      var on = x === t;
+      x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1;
+      document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focus) t.focus();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { show(t); });
+    t.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (d) { e.preventDefault(); show(tabs[(i + d + tabs.length) % tabs.length], true); }
+    });
+  });
 })();
