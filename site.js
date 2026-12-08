@@ -75,8 +75,23 @@
       var f = form.formule.options[form.formule.selectedIndex].text;
       var body = 'Nom : ' + form.nom.value + '\nE-mail : ' + form.email.value + '\nTéléphone : ' + (form.tel.value || 'non indiqué') +
         '\nVous êtes : ' + form.type.value + '\nCe qui m\'intéresse : ' + f + '\n\n' + form.msg.value;
-      location.href = 'mailto:contact@lmpropel.fr?subject=' + encodeURIComponent('Demande de devis – ' + form.nom.value) + '&body=' + encodeURIComponent(body);
-      form.hidden = true; done.classList.add('show'); done.focus();
+      var btn = form.querySelector('[type=submit]'), label = btn.textContent;
+      btn.disabled = true; btn.textContent = 'Envoi en cours…';
+      var mailto = 'mailto:contact@lmpropel.fr?subject=' + encodeURIComponent('Demande de devis – ' + form.nom.value) + '&body=' + encodeURIComponent(body);
+      fetch('https://formsubmit.co/ajax/contact@lmpropel.fr', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ _subject: 'Demande de devis – ' + form.nom.value + ' (' + f + ')', _template: 'table', _captcha: 'false', _replyto: form.email.value,
+          nom: form.nom.value, email: form.email.value, telephone: form.tel.value || 'non indiqué', structure: form.type.value, interet: f, message: form.msg.value })
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        if (!d || String(d.success) !== 'true') throw new Error('envoi');
+        done.querySelector('h3').textContent = 'Merci, votre demande est envoyée';
+        done.querySelector('p').innerHTML = 'Je vous réponds sous 24 h à <b></b>. Un souci ? Écrivez à <a href="mailto:contact@lmpropel.fr">contact@lmpropel.fr</a>.';
+        done.querySelector('p b').textContent = form.email.value;
+        form.hidden = true; done.classList.add('show'); done.focus();
+      }).catch(function () {
+        location.href = mailto;
+        form.hidden = true; done.classList.add('show'); done.focus();
+      }).then(function () { btn.disabled = false; btn.textContent = label; });
     });
     document.getElementById('edit').addEventListener('click', function () { done.classList.remove('show'); form.hidden = false; form.nom.focus(); });
   }
@@ -187,4 +202,36 @@
     sync();
   });
   sync();
+})();
+
+
+// Bandeau de l'offre de lancement : masquable, retenu pour la visite
+(function () {
+  var p = document.getElementById('promo');
+  if (!p) return;
+  try { if (sessionStorage.getItem('lm-promo') === 'off') p.hidden = true; } catch (e) {}
+  if (location.pathname.indexOf('/contact') === 0) p.hidden = true;
+  p.querySelector('.promo-x').addEventListener('click', function () {
+    p.hidden = true; try { sessionStorage.setItem('lm-promo', 'off'); } catch (e) {}
+  });
+})();
+
+// Conseils par e-mail (pied de page)
+(function () {
+  var f = document.getElementById('news');
+  if (!f) return;
+  var msg = f.querySelector('.news-msg');
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = f.email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { msg.textContent = 'Écrivez une adresse e-mail valide, par exemple nom@domaine.fr.'; f.email.focus(); return; }
+    msg.textContent = 'Inscription en cours…';
+    fetch('https://formsubmit.co/ajax/contact@lmpropel.fr', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ _subject: 'Nouvelle inscription aux conseils par e-mail', _captcha: 'false', email: v, page: location.pathname })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || String(d.success) !== 'true') throw new Error();
+      msg.textContent = 'C\'est noté : vous recevrez un conseil par mois.'; f.email.value = '';
+    }).catch(function () { msg.textContent = 'L\'inscription n\'a pas pu partir. Écrivez « conseils » à contact@lmpropel.fr.'; });
+  });
 })();
