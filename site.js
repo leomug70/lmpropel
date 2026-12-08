@@ -80,3 +80,41 @@
     document.getElementById('edit').addEventListener('click', function () { done.classList.remove('show'); form.hidden = false; form.nom.focus(); });
   }
 })();
+
+// Animations : apparitions, compteurs, en-tête
+(function () {
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var top = document.querySelector('.top');
+  var onScroll = function () { top && top.classList.toggle('small', window.scrollY > 40); };
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  document.querySelectorAll('.steps li').forEach(function (li, i) { li.style.setProperty('--i', i); });
+  var groups = ['.rows > div', '.demo', '.plan', '.opt', '.faq details', '.for > div', '.case', '.subs > div', '.stats > div', '.facts-list', '.prose p', '.ways', '#devis', '.legal > *', '.table-wrap', '.sim > div'];
+  groups.forEach(function (sel) {
+    document.querySelectorAll(sel).forEach(function (el) {
+      var sib = Array.prototype.indexOf.call(el.parentNode.children, el);
+      el.classList.add('rv'); el.style.setProperty('--d', (Math.min(sib, 6) * 0.07) + 's');
+    });
+  });
+  var targets = document.querySelectorAll('.rv, .head, .steps, .launch, [data-count]');
+  if (reduce || !('IntersectionObserver' in window)) { targets.forEach(function (t) { t.classList.add('in'); }); return; }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      var el = e.target; el.classList.add('in'); io.unobserve(el);
+      if (el.dataset.count) count(el);
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+  targets.forEach(function (t) { io.observe(t); });
+
+  function count(el) {
+    var end = +el.dataset.count, suf = el.dataset.suffix || '', t0 = null, dur = 1400;
+    function step(t) {
+      if (!t0) t0 = t;
+      var p = Math.min(1, (t - t0) / dur), v = Math.round(end * (1 - Math.pow(1 - p, 3)));
+      el.textContent = v.toLocaleString('fr-FR') + suf;
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+})();
