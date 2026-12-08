@@ -674,3 +674,15 @@ a.duo-card:hover{transform:translateY(-4px);box-shadow:0 24px 50px -26px rgba(15
 [data-theme=dark] .post .link,[data-theme=dark] .duo-card:not(.orange) .link{color:#8FA9FF}
 .foot-in > div{min-width:0}.news,.news-row{max-width:100%}@media (max-width:520px){.foot-in{grid-template-columns:minmax(0,1fr)}}
 .news{grid-template-columns:minmax(0,1fr)}
+
+/* Réalisation à la une */
+.feat{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(28px,5vw,64px);align-items:center}
+.feat-img{display:block}
+.feat-txt{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.feat-tag{font-size:15px;font-weight:600;color:var(--save)}
+.feat-txt .list{margin:0;flex:0;width:100%}
+@media (max-width:860px){.feat{grid-template-columns:1fr}}
+/* Réseaux */
+.socials{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:14px}
+.socials a{display:inline-flex;align-items:center;gap:8px}
+.socials svg{width:20px;height:20px}
