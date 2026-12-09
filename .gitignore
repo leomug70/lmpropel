@@ -1,1 +1,3 @@
 dist/
+build/__pycache__/
+build/.worker-test-*

@@ -1,0 +1,30 @@
+# Fabrication du site LM Propel
+
+Le site est en HTML statique. Les pages sont générées par ces scripts Python (aucune dépendance à installer).
+
+| Fichier | Rôle |
+| --- | --- |
+| `parts.py` | En-tête, pied de page, `<head>` commun, navigation, données Google |
+| `pages.py` | Accueil, Offres, Boutique, Réalisations, À propos, Contact, 404 ; lance ensuite `legal.py` et `conseils.py` |
+| `legal.py` | Mentions légales, CGV, confidentialité |
+| `conseils.py` | Page Conseils et articles |
+| `demos.py` | Les trois sites de démonstration |
+| `icons.json` | Logos des outils (Simple Icons) |
+| `worker.js` | Worker Cloudflare : sert le site, ouverture à l'heure prévue, formulaires (`/api/envoi`) |
+| `test-worker.mjs` | Tests du Worker |
+| `serve.py`, `shot.py` | Aperçu local et captures d'écran |
+
+## Régénérer le site
+
+```
+python3 build/pages.py     # toutes les pages du site
+python3 build/demos.py     # les démos
+node build/test-worker.mjs # tests du Worker
+```
+
+`site.css` et `site.js` sont modifiés directement à la racine.
+
+## Déployer le Worker
+
+`worker.js` contient deux marqueurs : `__BRANCH__` (branche GitHub servie) et `__PRIVATE__` (`true` pour dev.lmpropel.fr derrière Cloudflare Access, `false` pour lmpropel.fr).
+Le dossier `build/` n'est jamais servi aux visiteurs.
