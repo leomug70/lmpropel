@@ -799,3 +799,7 @@ picture{display:block}
 .vs-launch input{flex:none}
 @media (max-width:760px){.vs-tag{font-size:11px}}
 @media (max-width:760px){.vs-tag{font-size:12px;letter-spacing:-.01em}}
+
+/* Case « professionnel ou association » du formulaire */
+.field-check .check{display:flex;align-items:flex-start;gap:12px;cursor:pointer;font-weight:500;color:var(--ink);min-height:44px;padding-top:4px}
+.field-check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--blue)}

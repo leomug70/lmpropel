@@ -69,11 +69,12 @@ function lmSend(data) {
     if (q.get('formule')) form.formule.value = q.get('formule');
     if (q.get('estimation')) form.msg.value = 'Mon estimation sur le site : ' + q.get('estimation') + '\n\n';
     var done = document.getElementById('done'), started = Date.now();
+    form.addEventListener('change', function (e) { if (e.target.id === 'pro' && e.target.checked) { var fl = e.target.closest('.field'); fl.classList.remove('bad'); e.target.setAttribute('aria-invalid', 'false'); } });
     form.addEventListener('input', function (e) { var fl = e.target.closest('.field.bad'); if (fl) { fl.classList.remove('bad'); e.target.setAttribute('aria-invalid', 'false'); } });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var ok = true;
-      [['nom', function (v) { return v.trim().length > 1; }], ['email', function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()); }], ['msg', function (v) { return v.trim().length > 4; }]].forEach(function (c) {
+      [['nom', function (v) { return v.trim().length > 1; }], ['email', function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()); }], ['msg', function (v) { return v.trim().length > 4; }], ['pro', function () { return form.pro.checked; }]].forEach(function (c) {
         var el = form[c[0]], good = c[1](el.value);
         el.closest('.field').classList.toggle('bad', !good);
         el.setAttribute('aria-invalid', !good);
@@ -95,7 +96,7 @@ function lmSend(data) {
         }
         form.hidden = true; done.classList.add('show'); done.focus();
       }
-      lmSend({ kind: 'devis', site: form.site.value, t: Date.now() - started, nom: form.nom.value, email: form.email.value, telephone: form.tel.value, structure: form.type.value, interet: f, message: form.msg.value })
+      lmSend({ kind: 'devis', pro: form.pro.checked, site: form.site.value, t: Date.now() - started, nom: form.nom.value, email: form.email.value, telephone: form.tel.value, structure: form.type.value, interet: f, message: form.msg.value })
         .then(function (r) {
           if (r.ok) return sent(true);
           if (r.errors) {
