@@ -2,124 +2,131 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Démo – FC Les Étoiles</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ES Val de Durgeon · Club de football</title>
+<meta name="description" content="Club de football amateur : école de foot dès 5 ans, équipes jeunes et seniors, inscriptions en ligne.">
 <meta name="robots" content="noindex">
-<script src="./_runtime/react.js"></script>
-<script src="./_runtime/react-dom.js"></script>
-<script src="./_runtime/support.js"></script>
-<link rel="stylesheet" href="./assets/3a651c1ec16219c23ceb9ee704067a24.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 40'%3E%3Cpath d='M18 1 34 6v14c0 10-7 16-16 19C9 36 2 30 2 20V6z' fill='%230F5132'/%3E%3C/svg%3E">
+<link href="/gcss?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:var(--f-text);color:var(--ink);background:var(--bg);font-size:17px;line-height:1.6;overflow-x:clip}
+img{max-width:100%;display:block}a{color:inherit}
+.demo-bar{background:#111;color:#ddd;font:13px/1.4 system-ui,sans-serif;text-align:center;padding:8px 12px}.demo-bar a{color:#fff}
+.w{max-width:1160px;margin:0 auto;padding:0 clamp(18px,4vw,36px)}
+h1,h2,h3{font-family:var(--f-head);margin:0;line-height:1.08}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:var(--r);font-weight:600;text-decoration:none;border:2px solid transparent;cursor:pointer;font:inherit;font-weight:600;transition:transform .15s,background .2s}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:none}
+section{padding:clamp(56px,8vw,96px) 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.credit{font-size:13px;opacity:.7}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+:root{--bg:#fff;--ink:#0E1F17;--muted:#56665E;--acc:#F2C230;--green:#0F5132;--line:#E3E9E5;--r:8px;--f-head:'Barlow Condensed','Arial Narrow',sans-serif;--f-text:'Inter',system-ui,sans-serif}
+header{background:var(--green);color:#fff;position:sticky;top:0;z-index:10}
+header .w{display:flex;align-items:center;justify-content:space-between;height:66px;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--f-head);font-weight:800;font-size:24px;text-transform:uppercase;letter-spacing:.02em}
+.crest{width:36px;height:40px}
+nav{display:flex;gap:20px;align-items:center}nav a{text-decoration:none;font-weight:500}nav a:hover{color:var(--acc)}
+.b-y{background:var(--acc);color:#1B1400}.b-y:hover{background:#FFD447}.b-o{border-color:#fff;color:#fff}
+.hero{position:relative;padding:0;color:#fff;min-height:min(80vh,660px);display:grid;align-items:center}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,40,24,.9),rgba(6,40,24,.35) 65%,rgba(6,40,24,.1))}
+.hero .w{position:relative;z-index:1;width:100%}
+.hero .k{display:inline-block;background:var(--acc);color:#1B1400;font-weight:700;font-size:14px;padding:5px 12px;border-radius:4px;margin-bottom:16px}
+.hero h1{font-size:clamp(46px,7vw,92px);text-transform:uppercase;font-weight:800;max-width:11ch;line-height:.95}
+.hero p{max-width:30em;font-size:19px;margin:16px 0 26px;color:#E5F1EA}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;background:var(--green);color:#fff;border-radius:12px;padding:24px}
+.score .t{font-family:var(--f-head);font-size:24px;font-weight:700;text-transform:uppercase}.score .t:last-child{text-align:right}
+.score .n{font-family:var(--f-head);font-size:54px;font-weight:800;color:var(--acc)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.card{border:1px solid var(--line);border-radius:12px;padding:22px}
+h2{font-size:clamp(34px,4.4vw,54px);text-transform:uppercase;font-weight:800;margin-bottom:22px}
+table{width:100%;border-collapse:collapse;font-size:16px}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line)}th{font-size:13px;text-transform:uppercase;color:var(--muted);letter-spacing:.04em}
+.dom{font-weight:700;color:var(--green)}
+.teams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.team{border:1px solid var(--line);border-radius:12px;overflow:hidden}.team div{padding:18px}.team h3{font-size:28px;text-transform:uppercase}.team p{margin:4px 0;color:var(--muted);font-size:15px}
+.team img{aspect-ratio:16/9;object-fit:cover;width:100%}
+.ins{background:#F4F7F5}
+.prices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:28px}
+.price{background:#fff;border-radius:12px;padding:18px;border:1px solid var(--line)}.price b{display:block;font-family:var(--f-head);font-size:40px;color:var(--green)}
+form{background:#fff;border-radius:12px;padding:clamp(20px,3vw,32px);border:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:14px}
+form label{display:grid;gap:6px;font-weight:600;font-size:15px}form input,form select{font:inherit;padding:12px;border:1px solid #C9D3CD;border-radius:8px}
+form .full{grid-column:1/-1}
+.ok{grid-column:1/-1;background:#EAF5EE;border-radius:8px;padding:14px;display:none}.ok.on{display:block}
+.news{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.news article{border-top:4px solid var(--acc);padding-top:14px}.news small{color:var(--muted)}.news h3{font-size:26px;margin:6px 0}
+.spons{display:flex;flex-wrap:wrap;gap:12px}.spons span{border:1px solid var(--line);border-radius:8px;padding:14px 20px;font-weight:600;color:var(--muted)}
+footer{background:var(--ink);color:#CFDAD3;padding:40px 0}footer .w{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+@media (max-width:900px){.two,.teams,.news{grid-template-columns:1fr}.prices{grid-template-columns:1fr 1fr}nav a:not(.btn){display:none}form{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
-<x-dc>
-<helmet>
-<link href="/gcss?family=Barlow+Condensed:wght@600;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
-<style>body{margin:0}</style>
-</helmet>
-<div style="background: #FFFFFF; color: #1F2937; font-family: Inter, system-ui, sans-serif; font-size: 18px; line-height: 1.7; overflow-x: hidden">
-<a href="/realisations" style="display: block; background: #0F172A; color: #FFFFFF; text-align: center; font-size: 14px; font-weight: 600; padding: 10px 16px; text-decoration: none">Site de démonstration réalisé par LM Propel · club fictif · ← retour</a>
+<div class="demo-bar">Site de démonstration réalisé par <a href="/">LM Propel</a> · club fictif, coordonnées d'exemple · <a href="/realisations">← retour</a></div>
+<header><div class="w"><a class="logo" href="#"><svg class="crest" viewBox="0 0 36 40" aria-hidden="true"><path d="M18 1 34 6v14c0 10-7 16-16 19C9 36 2 30 2 20V6z" fill="#F2C230"/><path d="M18 5 30 9v11c0 8-5 13-12 15C11 33 6 28 6 20V9z" fill="#0F5132"/><path d="M10 22h16M18 12v20" stroke="#F2C230" stroke-width="3"/></svg>ES Val de Durgeon</a>
+<nav><a href="#matchs">Matchs</a><a href="#equipes">Équipes</a><a href="#actus">Actus</a><a class="btn b-y" href="#inscription">S'inscrire</a></nav></div></header>
+<section class="hero"><img src="https://images.unsplash.com/photo-1598880513655-d1c6d4b2dfbf?auto=format&fit=crop&w=1800&q=70" alt="Match de jeunes sur le terrain"><div class="w">
+<span class="k">Saison 2026 – 2027 · inscriptions ouvertes</span>
+<h1>Le foot, ensemble, depuis 1962.</h1>
+<p>280 licenciés, 14 équipes de U7 aux vétérans, et un club-house ouvert les soirs d'entraînement. Venez faire un essai, les deux premières séances sont gratuites.</p>
+<div class="ctas"><a class="btn b-y" href="#inscription">Inscrire mon enfant</a><a class="btn b-o" href="#matchs">Voir le calendrier</a></div></div></section>
 
-<section style="background: #064E3B; color: #FFFFFF; position: relative; overflow: hidden">
-<div aria-hidden="true" style="position: absolute; inset: 0; background-image: repeating-linear-gradient(90deg, rgba(255,255,255,0.04) 0 80px, transparent 80px 160px)"></div>
-<div aria-hidden="true" style="position: absolute; width: 420px; height: 420px; border: 3px solid rgba(255,255,255,0.12); border-radius: 50%; right: -120px; top: 40px"></div>
-<header style="position: relative; max-width: 1120px; margin: 0 auto; padding: 22px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
-<span style="display: flex; align-items: center; gap: 12px; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 30px; letter-spacing: 0.02em; text-transform: uppercase"><svg width="40" height="44" viewBox="0 0 40 44" aria-hidden="true"><path d="M20 2 L37 8 V22 C37 33 29 40 20 42 C11 40 3 33 3 22 V8 Z" fill="#FACC15"></path><path d="M20 12 l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="#064E3B"></path></svg>FC Les Étoiles</span>
-<nav style="display: flex; flex-wrap: wrap; gap: 8px 26px; font-size: 16px; font-weight: 500"><a href="#matchs" style="color: #FFFFFF; text-decoration: none">Matchs</a><a href="#equipes" style="color: #FFFFFF; text-decoration: none">Équipes</a><a href="#inscription" style="color: #FACC15; text-decoration: none; font-weight: 600">S'inscrire</a></nav>
-</header>
-<div style="position: relative; max-width: 1120px; margin: 0 auto; padding: clamp(40px, 8vw, 104px) 24px clamp(56px, 9vw, 120px)">
-<p class="reveal" style="color: #FACC15; font-weight: 600; font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase">Saison 2026 – 2027</p>
-<h1 class="reveal d1" style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; color: #FFFFFF; font-size: clamp(52px, 9vw, 112px); line-height: 0.95; text-transform: uppercase; margin-top: 14px; letter-spacing: 0">Un club,<br>une famille.</h1>
-<p class="reveal d2" style="margin-top: 22px; max-width: 520px; color: #D1FAE5">Du football pour tous, des U7 aux vétérans. Inscriptions ouvertes toute l'année.</p>
-<div class="reveal d3" style="display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px">
-<a class="btn shine full-sm" href="#inscription" style="background: #FACC15; color: #064E3B; font-weight: 700; padding: 16px 30px; border-radius: 10px; text-decoration: none">Inscrire mon enfant</a>
-<a class="btn full-sm" href="#matchs" style="border: 1.5px solid #FFFFFF; color: #FFFFFF; font-weight: 600; padding: 16px 30px; border-radius: 10px; text-decoration: none">Prochains matchs</a>
-</div>
-</div>
-</section>
+<section id="matchs"><div class="w two">
+<div><h2>Dernier résultat</h2>
+<div class="score"><span class="t">ES Val de Durgeon</span><span class="n">3 – 1</span><span class="t">AS Rioz</span></div>
+<p style="color:var(--muted)">Seniors A · District 1 · samedi 5 décembre. Buts : Mehdi B. (2), Lucas F.</p></div>
+<div><h2>Prochains matchs</h2>
+<table><thead><tr><th>Date</th><th>Équipe</th><th>Match</th></tr></thead><tbody>
+<tr><td>Sam. 12/12 · 14 h</td><td>U13</td><td><span class="dom">Domicile</span> contre FC Gray</td></tr>
+<tr><td>Sam. 12/12 · 15 h 30</td><td>U15</td><td>À Lure contre US Lure</td></tr>
+<tr><td>Dim. 13/12 · 15 h</td><td>Seniors A</td><td><span class="dom">Domicile</span> contre ASM Luxeuil</td></tr>
+<tr><td>Dim. 13/12 · 10 h</td><td>Vétérans</td><td>À Port-sur-Saône</td></tr>
+</tbody></table></div>
+</div></section>
 
-<section id="matchs" style="max-width: 1120px; margin: 0 auto; padding: clamp(64px, 9vw, 112px) 24px">
-<h2 class="sr" style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 52px); text-transform: uppercase; color: #064E3B">Prochains matchs</h2>
-<div style="margin-top: 36px; display: flex; flex-direction: column; gap: 14px">
-<sc-for list="{{matches}}" as="m" hint-placeholder-count="4">
-<div class="sr-zoom lift" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; border: 1px solid #E5E7EB; border-radius: 16px; padding: 18px 24px">
-<span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 22px; color: #064E3B; min-width: 90px">{{m.date}}</span>
-<span style="background: #ECFDF5; color: #065F46; font-size: 14px; font-weight: 600; padding: 4px 12px; border-radius: 999px">{{m.team}}</span>
-<span style="flex: 1 1 220px; font-weight: 600">{{m.vs}}</span>
-<span style="color: #4B5563; font-size: 16px">{{m.place}}</span>
-</div>
-</sc-for>
-</div>
-</section>
+<section id="equipes" style="padding-top:0"><div class="w">
+<h2>Nos équipes</h2>
+<div class="teams">
+<article class="team"><img src="https://images.unsplash.com/photo-1622659097509-4d56de14539e?auto=format&fit=crop&w=800&h=450&q=70" alt="Enfants à l'entraînement" loading="lazy"><div><h3>École de foot U7 – U11</h3><p>Mercredi 14 h – 15 h 30 · Samedi plateaux</p><p>Responsable : Sandrine M.</p></div></article>
+<article class="team"><img src="https://images.unsplash.com/photo-1600077063877-22118d6290eb?auto=format&fit=crop&w=800&h=450&q=70" alt="Match de jeunes" loading="lazy"><div><h3>U13 – U18</h3><p>Mardi et jeudi 18 h – 19 h 30</p><p>Responsable : Karim A.</p></div></article>
+<article class="team"><img src="https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=800&h=450&q=70" alt="Ballon sur la pelouse" loading="lazy"><div><h3>Seniors et vétérans</h3><p>Mercredi et vendredi 19 h 30 – 21 h</p><p>Responsable : Thierry B.</p></div></article>
+</div></div></section>
 
-<section id="equipes" style="background: #F0FDF4">
-<div style="max-width: 1120px; margin: 0 auto; padding: clamp(64px, 9vw, 112px) 24px">
-<h2 class="sr" style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 52px); text-transform: uppercase; color: #064E3B">Nos équipes</h2>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; margin-top: 36px">
-<sc-for list="{{teams}}" as="t" hint-placeholder-count="6">
-<div class="tilt sr-zoom" style="background: #FFFFFF; border-radius: 18px; padding: 26px; border-top: 6px solid {{t.color}}">
-<p style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 34px; color: #064E3B; line-height: 1">{{t.name}}</p>
-<p style="margin-top: 10px; color: #4B5563; font-size: 16px">{{t.info}}</p>
+<section id="inscription" class="ins"><div class="w">
+<h2>Inscription en ligne</h2>
+<div class="prices">
+<div class="price">U7 – U9<b>110 €</b>Short et chaussettes offerts</div>
+<div class="price">U10 – U13<b>130 €</b>Survêtement offert</div>
+<div class="price">U14 – U18<b>140 €</b>Survêtement offert</div>
+<div class="price">Seniors<b>160 €</b>Assurance comprise</div>
 </div>
-</sc-for>
-</div>
-</div>
-</section>
+<form id="f" novalidate>
+<label>Nom et prénom du joueur<input name="n" required autocomplete="name"></label>
+<label>Date de naissance<input name="d" required placeholder="JJ/MM/AAAA" inputmode="numeric"></label>
+<label>Catégorie<select name="c"><option>U7 – U9</option><option>U10 – U13</option><option>U14 – U18</option><option>Seniors</option></select></label>
+<label>E-mail des parents<input name="e" type="email" required autocomplete="email"></label>
+<label class="full"><span><input type="checkbox" name="pay"> Payer la cotisation en 3 fois</span></label>
+<button class="btn b-y full" type="submit">Envoyer l'inscription</button>
+<div class="ok" id="ok" role="status"></div>
+</form>
+<p style="color:var(--muted);font-size:15px;margin-top:12px">Pass'Sport accepté (50 € de réduction). Certificat médical à fournir au premier entraînement.</p>
+</div></section>
 
-<section id="inscription" style="max-width: 1120px; margin: 0 auto; padding: clamp(64px, 9vw, 112px) 24px; display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start">
-<div style="flex: 1 1 340px; min-width: 0">
-<h2 class="sr" style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 52px); text-transform: uppercase; color: #064E3B">Inscription en ligne</h2>
-<p class="sr" style="margin-top: 12px; color: #4B5563">Exemple d'automatisation : la demande arrive dans le tableau des licences du club, et le responsable de catégorie est prévenu par e-mail.</p>
-<div class="sr" style="margin-top: 24px; display: flex; flex-direction: column; gap: 10px">
-<p style="display: flex; justify-content: space-between; border-bottom: 1px solid #E5E7EB; padding: 10px 0"><span>Licence U7 à U13</span><strong>120 €</strong></p>
-<p style="display: flex; justify-content: space-between; border-bottom: 1px solid #E5E7EB; padding: 10px 0"><span>Licence U15 à U18</span><strong>140 €</strong></p>
-<p style="display: flex; justify-content: space-between; border-bottom: 1px solid #E5E7EB; padding: 10px 0"><span>Licence Seniors</span><strong>160 €</strong></p>
+<section id="actus"><div class="w">
+<h2>Actualités</h2>
+<div class="news">
+<article><small>8 décembre</small><h3>Tournoi de Noël des U9</h3><p>16 équipes attendues au gymnase le 19 décembre. Buvette et vente de crêpes au profit de l'école de foot.</p></article>
+<article><small>1er décembre</small><h3>Les U15 qualifiés en coupe</h3><p>Victoire 2 – 0 à Héricourt : prochain tour en janvier, à domicile.</p></article>
+<article><small>24 novembre</small><h3>On cherche des éducateurs</h3><p>Le club finance la formation. Contactez le bureau si vous avez un peu de temps le mercredi.</p></article>
 </div>
-</div>
-<div class="sr" style="flex: 1 1 380px; min-width: 0; background: #064E3B; color: #FFFFFF; border-radius: 22px; padding: 32px">
-<sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
-<div class="pop-big" style="text-align: center; padding: 30px 0"><p style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 40px; color: #FACC15; text-transform: uppercase">Bienvenue au club !</p><p style="margin-top: 8px; color: #D1FAE5">Demande enregistrée pour la catégorie {{cat}}. (démo)</p></div>
-</sc-if>
-<sc-if value="{{notDone}}" hint-placeholder-val="{{ true }}">
-<p style="font-weight: 600; font-size: 20px">Choisissez la catégorie</p>
-<div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px">
-<sc-for list="{{cats}}" as="c" hint-placeholder-count="5">
-<button type="button" onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="min-height: 46px; padding: 10px 18px; border-radius: 10px; border: 1.5px solid #FACC15; background: {{c.bg}}; color: {{c.fg}}; font-weight: 600; cursor: pointer">{{c.name}}</button>
-</sc-for>
-</div>
-<button class="btn shine" type="button" onClick="{{submit}}" style="margin-top: 26px; width: 100%; min-height: 54px; background: #FACC15; color: #064E3B; border: 0; border-radius: 10px; font-weight: 700; font-size: 17px; cursor: pointer">Envoyer la demande (démo)</button>
-</sc-if>
-</div>
-</section>
+<h2 style="font-size:28px;margin:48px 0 16px">Nos partenaires</h2>
+<div class="spons"><span>Garage Marchal</span><span>Boulangerie Bernardin</span><span>Crédit Mutuel Vesoul</span><span>Intermarché</span><span>Pizzeria Da Lino</span></div>
+</div></section>
 
-<footer style="background: #022C22; color: #A7F3D0; text-align: center; padding: 36px 24px 100px; font-size: 14px">FC Les Étoiles est un club fictif. Site de démonstration créé par <a href="/" style="color: #FACC15; font-weight: 600">LM Propel</a>.</footer>
-</div>
-</x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":3200}}'>
-class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { cat: 'U11', done: false }; }
-  renderVals() {
-    const cat = this.state.cat;
-    return {
-      matches: [
-        { date: 'Sam. 6 déc.', team: 'Seniors A', vs: 'FC Les Étoiles – AS Vallée', place: 'Stade municipal, 15 h' },
-        { date: 'Sam. 6 déc.', team: 'U15', vs: 'US Plateau – FC Les Étoiles', place: 'Extérieur, 14 h' },
-        { date: 'Dim. 7 déc.', team: 'U11', vs: 'Plateau U11', place: 'Gymnase, 10 h' },
-        { date: 'Dim. 7 déc.', team: 'Vétérans', vs: 'FC Les Étoiles – ES Rivière', place: 'Stade municipal, 10 h' }
-      ],
-      teams: [
-        { name: 'U7 – U9', info: 'Mercredi 14 h · Éveil et plaisir du jeu', color: '#FACC15' },
-        { name: 'U11 – U13', info: 'Mercredi et vendredi · Plateaux le samedi', color: '#34D399' },
-        { name: 'U15 – U18', info: 'Trois entraînements par semaine', color: '#60A5FA' },
-        { name: 'Seniors', info: 'Deux équipes engagées en championnat', color: '#F87171' },
-        { name: 'Féminines', info: 'Nouvelle section, tous niveaux', color: '#C084FC' },
-        { name: 'Vétérans', info: 'Dimanche matin, ambiance garantie', color: '#FB923C' }
-      ],
-      cat, done: this.state.done, notDone: !this.state.done,
-      cats: ['U7', 'U9', 'U11', 'U13', 'U15', 'Seniors'].map((n) => ({ name: n, on: n === cat, bg: n === cat ? '#FACC15' : 'transparent', fg: n === cat ? '#064E3B' : '#FFFFFF', pick: () => this.setState({ cat: n }) })),
-      submit: () => this.setState({ done: true })
-    };
-  }
-}
+<footer><div class="w"><span>ES Val de Durgeon · Stade municipal, chemin des Prés · 70000 Vesoul</span><span class="credit">Photos : Unsplash · Site réalisé par LM Propel</span></div></footer>
+<script>
+document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();var f=e.target,ok=document.getElementById('ok');
+if(!f.n.value||!f.e.value||!/@/.test(f.e.value)){ok.classList.add('on');ok.textContent='Complétez le nom du joueur et un e-mail valide.';return}
+ok.classList.add('on');ok.textContent='Inscription reçue pour '+f.n.value+' ('+f.c.value+'). Le responsable de catégorie vous écrit sous 48 h. (démonstration)';});
 </script>
-</body>
-</html>
+</body></html>

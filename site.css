@@ -686,3 +686,28 @@ a.duo-card:hover{transform:translateY(-4px);box-shadow:0 24px 50px -26px rgba(15
 .socials{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:14px}
 .socials a{display:inline-flex;align-items:center;gap:8px}
 .socials svg{width:20px;height:20px}
+
+/* Aperçus vivants des démos */
+.mini{position:relative;aspect-ratio:16/10;background:#333 center/cover no-repeat;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;color:#fff;overflow:hidden;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.mini:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.72))}
+.mini > *{position:relative}
+.mini span{font-size:13px;font-weight:600;opacity:.9}
+.mini b{font-size:20px;line-height:1.15;margin-top:4px;max-width:16ch}
+.mini-b b{font-family:Georgia,serif}
+.mini-c b{font-family:'Arial Narrow',Arial,sans-serif;font-weight:800;letter-spacing:.01em}
+.mini-c:before{background:linear-gradient(90deg,rgba(6,40,24,.85),rgba(6,40,24,.2))}
+.mini-s b{font-family:Georgia,serif;font-style:italic;font-weight:400}
+.demo:hover .mini{transform:scale(1.04)}
+/* Offres : vers la boutique */
+.plans-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:900px){.plans-2{grid-template-columns:1fr}}
+.to-shop{display:grid;grid-template-columns:1.2fr 1.5fr auto;gap:20px 32px;align-items:center;margin-top:24px;padding:24px 28px;border:2px dashed var(--line);border-radius:8px;text-decoration:none;color:var(--text);transition:border-color .2s,background .2s}
+.to-shop:hover{border-color:var(--blue);background:var(--card-2)}
+.to-shop-txt b{display:block;font-family:var(--display);font-size:20px;color:var(--ink)}
+.to-shop-txt span{color:var(--muted);font-size:16px}
+.to-shop-items{display:flex;flex-wrap:wrap;gap:8px}
+.to-shop-items span{background:var(--card-2);border-radius:999px;padding:6px 14px;font-size:15px;color:var(--ink)}
+.to-shop-items em{font-style:normal;font-weight:700;margin-left:4px}
+.to-shop-go{font-weight:600;color:var(--blue);white-space:nowrap}
+@media (max-width:900px){.to-shop{grid-template-columns:1fr}}
+[data-theme=dark] .to-shop-go{color:#8FA9FF}
