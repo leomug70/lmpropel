@@ -1,3 +1,10 @@
+// Envoi des formulaires : validation et anti-spam côté serveur (/api/envoi), puis transmission par e-mail.
+function lmSend(data) {
+  return fetch('/api/envoi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+    .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { d.status = r.status; d.ok = r.ok && d.ok; return d; }); })
+    .catch(function () { return { ok: false, status: 0 }; });
+}
+
 (function () {
   // Menu mobile
   var burger = document.querySelector('.burger'), nav = document.getElementById('nav');
@@ -61,7 +68,8 @@
     var q = new URLSearchParams(location.search);
     if (q.get('formule')) form.formule.value = q.get('formule');
     if (q.get('estimation')) form.msg.value = 'Mon estimation sur le site : ' + q.get('estimation') + '\n\n';
-    var done = document.getElementById('done');
+    var done = document.getElementById('done'), started = Date.now();
+    form.addEventListener('input', function (e) { var fl = e.target.closest('.field.bad'); if (fl) { fl.classList.remove('bad'); e.target.setAttribute('aria-invalid', 'false'); } });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var ok = true;
@@ -75,23 +83,35 @@
       var f = form.formule.options[form.formule.selectedIndex].text;
       var body = 'Nom : ' + form.nom.value + '\nE-mail : ' + form.email.value + '\nTéléphone : ' + (form.tel.value || 'non indiqué') +
         '\nVous êtes : ' + form.type.value + '\nCe qui m\'intéresse : ' + f + '\n\n' + form.msg.value;
-      var btn = form.querySelector('[type=submit]'), label = btn.textContent;
+      var btn = form.querySelector('[type=submit]'), label = btn.textContent, ferr = document.getElementById('form-err');
+      ferr.textContent = '';
       btn.disabled = true; btn.textContent = 'Envoi en cours…';
       var mailto = 'mailto:contact@lmpropel.fr?subject=' + encodeURIComponent('Demande de devis – ' + form.nom.value) + '&body=' + encodeURIComponent(body);
-      fetch('https://formsubmit.co/ajax/contact@lmpropel.fr', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ _subject: 'Demande de devis – ' + form.nom.value + ' (' + f + ')', _template: 'table', _captcha: 'false', _replyto: form.email.value,
-          nom: form.nom.value, email: form.email.value, telephone: form.tel.value || 'non indiqué', structure: form.type.value, interet: f, message: form.msg.value })
-      }).then(function (r) { return r.json(); }).then(function (d) {
-        if (!d || String(d.success) !== 'true') throw new Error('envoi');
-        done.querySelector('h3').textContent = 'Merci, votre demande est envoyée';
-        done.querySelector('p').innerHTML = 'Je vous réponds sous 24 h à <b></b>. Un souci ? Écrivez à <a href="mailto:contact@lmpropel.fr">contact@lmpropel.fr</a>.';
-        done.querySelector('p b').textContent = form.email.value;
+      function sent(real) {
+        if (real) {
+          done.querySelector('h3').textContent = 'Merci, votre demande est envoyée';
+          done.querySelector('p').innerHTML = 'Je vous réponds sous 24 h à <b></b>. Un souci ? Écrivez à <a href="mailto:contact@lmpropel.fr">contact@lmpropel.fr</a>.';
+          done.querySelector('p b').textContent = form.email.value;
+        }
         form.hidden = true; done.classList.add('show'); done.focus();
-      }).catch(function () {
-        location.href = mailto;
-        form.hidden = true; done.classList.add('show'); done.focus();
-      }).then(function () { btn.disabled = false; btn.textContent = label; });
+      }
+      lmSend({ kind: 'devis', site: form.site.value, t: Date.now() - started, nom: form.nom.value, email: form.email.value, telephone: form.tel.value, structure: form.type.value, interet: f, message: form.msg.value })
+        .then(function (r) {
+          if (r.ok) return sent(true);
+          if (r.errors) {
+            var first = null;
+            Object.keys(r.errors).forEach(function (k) {
+              var el = form[k]; if (!el) return;
+              var fl = el.closest('.field'); fl.classList.add('bad'); fl.querySelector('.err').textContent = r.errors[k];
+              el.setAttribute('aria-invalid', 'true'); if (!first) first = el;
+            });
+            if (first) first.focus();
+            return;
+          }
+          if (r.status === 429) { ferr.textContent = r.error; return; }
+          location.href = mailto; sent(false);
+        })
+        .then(function () { btn.disabled = false; btn.textContent = label; });
     });
     document.getElementById('edit').addEventListener('click', function () { done.classList.remove('show'); form.hidden = false; form.nom.focus(); });
   }
@@ -220,18 +240,15 @@
 (function () {
   var f = document.getElementById('news');
   if (!f) return;
-  var msg = f.querySelector('.news-msg');
+  var msg = f.querySelector('.news-msg'), started = Date.now();
   f.addEventListener('submit', function (e) {
     e.preventDefault();
     var v = f.email.value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { msg.textContent = 'Écrivez une adresse e-mail valide, par exemple nom@domaine.fr.'; f.email.focus(); return; }
     msg.textContent = 'Inscription en cours…';
-    fetch('https://formsubmit.co/ajax/contact@lmpropel.fr', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({ _subject: 'Nouvelle inscription aux conseils par e-mail', _captcha: 'false', email: v, page: location.pathname })
-    }).then(function (r) { return r.json(); }).then(function (d) {
-      if (!d || String(d.success) !== 'true') throw new Error();
-      msg.textContent = 'C\'est noté : vous recevrez un conseil par mois.'; f.email.value = '';
-    }).catch(function () { msg.textContent = 'L\'inscription n\'a pas pu partir. Écrivez « conseils » à contact@lmpropel.fr.'; });
+    lmSend({ kind: 'news', site: f.site.value, t: Date.now() - started, email: v, page: location.pathname }).then(function (r) {
+      if (r.ok) { msg.textContent = 'C\'est noté : vous recevrez un conseil par mois.'; f.email.value = ''; return; }
+      msg.textContent = (r.errors && r.errors.email) || r.error || 'L\'inscription n\'a pas pu partir. Écrivez « conseils » à contact@lmpropel.fr.';
+    });
   });
 })();

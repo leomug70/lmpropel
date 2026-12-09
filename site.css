@@ -4,7 +4,7 @@
 :root{
   --blue:#2F5BEA; --blue-dark:#2449C7; --orange:#FF8A3D; --orange-dark:#E8702A;
   --ink:#0F1A3A; --text:#33405F; --muted:#5E6A88; --rule:#DCE2F2; --white:#FFFFFF;
-  --on-blue:#DDE5FF; --card:#FFFFFF; --card-2:#F4F7FF; --field:#B5C0DE; --band:#2F5BEA; --save:#B4511A;
+  --on-blue:#F0F4FF; --card:#FFFFFF; --card-2:#F4F7FF; --field:#B5C0DE; --band:#2F5BEA; --save:#B4511A;
   --wrap:1140px;
   --display:'Space Grotesk',system-ui,sans-serif; --body:Inter,system-ui,sans-serif;
 }
@@ -156,8 +156,8 @@ p{margin:0}
 .list{list-style:none;margin:22px 0 28px;padding:0;flex:1;border-top:1px solid var(--rule)}
 .list li{padding:9px 0;border-bottom:1px solid var(--rule);font-size:16px}
 .plan.blue .list,.plan.blue .list li,.subs .list,.subs .list li{border-color:rgba(255,255,255,.28)}
-.list li.no{color:#9AA4C2;text-decoration:line-through;text-decoration-color:rgba(154,164,194,.6)}
-.subs .list li.no{color:rgba(221,229,255,.55)}
+.list li.no{color:#6B7591;text-decoration:line-through;text-decoration-color:rgba(154,164,194,.6)}
+.subs .list li.no{color:#E3E9FF;text-decoration-color:rgba(255,255,255,.7)}
 .plan .btn{align-self:flex-start}
 @media (max-width:900px){.plans{grid-template-columns:1fr}.plan + .plan{border-left:0;border-top:1px solid var(--rule)}}
 
@@ -166,7 +166,7 @@ table{border-collapse:collapse;width:100%;min-width:560px;font-size:16px}
 th,td{text-align:left;padding:14px 16px 14px 0;border-bottom:1px solid var(--rule);vertical-align:top}
 thead th{font-family:var(--display);color:var(--ink);font-size:17px;border-bottom:2px solid var(--ink)}
 tbody th{font-weight:500;color:var(--ink)}
-td.n{color:#A3ACC8}
+td.n{color:#5F6985}
 tbody tr:last-child th,tbody tr:last-child td{font-weight:700;color:var(--ink);border-bottom:0}
 
 .period{display:inline-flex;gap:4px;margin-bottom:32px}
@@ -558,7 +558,7 @@ form .row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 
 /* ===== Nouveaux éléments : économies, boutique ===== */
 .save{font-size:15px;color:var(--save);font-weight:600;margin-top:4px}
-.plan.blue .save,.subs .save{color:#FFD2B3}
+.plan.blue .save,.subs .save{color:#FFE6D5}
 .deals{display:flex;flex-wrap:wrap;gap:6px 24px;font-weight:600}
 .deals s,.p-opt s,.save-table s{opacity:.6;font-weight:400}
 .p-opt em s{font-size:15px;margin-right:8px;font-family:var(--body)}
@@ -592,13 +592,13 @@ form .row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 /* ===== Thème sombre ===== */
 [data-theme=dark]{color-scheme:dark;
   --white:#0B1229; --card:#131C39; --card-2:#1B2646; --field:#3A4775; --rule:#25315A;
-  --ink:#F2F5FF; --text:#C7D0EC; --muted:#98A4C7; --band:#1F3FB0; --orange-dark:#FF9C5A; --save:#FFAD75; --on-blue:#DCE4FF}
+  --ink:#F2F5FF; --text:#C7D0EC; --muted:#98A4C7; --band:#1F3FB0; --orange-dark:#FF9C5A; --save:#FFAD75; --on-blue:#EEF2FF}
 [data-theme=dark] .orange,[data-theme=dark] .btn-orange,[data-theme=dark] .p-tag,[data-theme=dark] .btn-ink{--ink:#0F1A3A;--text:#0F1A3A;--muted:#3D2A1A}
 [data-theme=dark] .btn-ink{background:#0F1A3A}
 [data-theme=dark] .btn-ink::before{background:var(--blue)}
 [data-theme=dark] .btn-blue::before{background:#0F1A3A}
 [data-theme=dark] .top.small,[data-theme=dark] .p-card:hover,[data-theme=dark] .for-pick,[data-theme=dark] .pack.best{box-shadow:0 24px 50px -24px rgba(0,0,0,.7)}
-[data-theme=dark] .list li.no{color:#5C6890}
+[data-theme=dark] .list li.no{color:#9AA5C9}
 [data-theme=dark] img{filter:brightness(.92)}
 [data-theme=dark] .plan.blue,[data-theme=dark] .total.blue,[data-theme=dark] .done.blue{background:var(--band)}
 [data-theme=dark] .p-dialog::backdrop{background:rgba(0,0,0,.7)}
@@ -711,3 +711,24 @@ a.duo-card:hover{transform:translateY(-4px);box-shadow:0 24px 50px -26px rgba(15
 .to-shop-go{font-weight:600;color:var(--blue);white-space:nowrap}
 @media (max-width:900px){.to-shop{grid-template-columns:1fr}}
 [data-theme=dark] .to-shop-go{color:#8FA9FF}
+
+/* Formulaires : champ piège invisible, erreur générale */
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.form-err{color:#B42318;font-weight:600;margin:0 0 12px}.form-err:empty{display:none}
+[data-theme=dark] .form-err,[data-theme=dark] .field .err{color:#FF8A80}
+picture{display:block}
+
+/* Accessibilité : zones tactiles de 44 px et liens lisibles en sombre */
+.promo a{display:inline-flex;align-items:center;min-height:44px}
+.socials a{min-height:44px}
+.page-head nav[aria-label] a{display:inline-flex;align-items:center;min-height:44px}
+.for .link{display:inline-flex;align-items:center;min-height:44px}
+.foot .brand,.top .brand{min-height:44px}
+[data-theme=dark] td.n{color:#9AA5C9}
+[data-theme=dark] .sec-s a:not(.btn){color:#8FA9FF}
+[data-theme=dark] .stepper button{color:#8FA9FF}
+[data-theme=dark] .subs .list li.no{color:#E3E9FF}
+.for-ctas a.link{display:inline-flex;align-items:center;min-height:44px}
+.btn-line{background:transparent;border-color:#fff;color:#fff!important}
+.btn-line:hover{background:#fff;color:var(--blue)!important}
+@media (max-width:520px){.news-row{flex-wrap:wrap}.news-row input{flex:1 1 100%}.news-row .btn{flex:1 1 100%}}
