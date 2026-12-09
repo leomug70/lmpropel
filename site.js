@@ -267,3 +267,54 @@ function lmSend(data) {
     });
   });
 })();
+
+// Thème de Noël : actif du 1er décembre au 6 janvier, s'éteint tout seul ensuite
+(function () {
+  var d = new Date(), m = d.getMonth(), day = d.getDate();
+  if (!(m === 11 || (m === 0 && day <= 6))) return;
+  var root = document.documentElement;
+  root.classList.add('noel');
+  var garland = document.querySelector('.garland');
+  if (garland) for (var i = 0; i < 48; i++) { var b = document.createElement('i'); b.style.animationDelay = (i % 7) * 0.4 + 's'; garland.appendChild(b); }
+  document.querySelectorAll('.xmas-wish').forEach(function (p) { p.hidden = false; });
+
+  var btn = document.querySelector('.snow-btn');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var off = false; try { off = localStorage.getItem('lm-snow') === 'off'; } catch (e) {}
+  if (reduce) return;
+  if (btn) btn.hidden = false;
+
+  var hero = document.querySelector('.hero, .page-head');
+  if (!hero) return;
+  var c = document.createElement('canvas'); c.className = 'snow'; c.setAttribute('aria-hidden', 'true');
+  hero.appendChild(c);
+  var ctx = c.getContext('2d'), flakes = [], w = 0, h = 0, raf = 0, visible = true;
+  function size() {
+    var r = hero.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = r.width; h = r.height; c.width = w * dpr; c.height = h * dpr; c.style.width = w + 'px'; c.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var n = Math.round(Math.min(70, w / 18));
+    flakes = []; for (var i = 0; i < n; i++) flakes.push({ x: Math.random() * w, y: Math.random() * h, r: 1 + Math.random() * 2.4, s: 0.3 + Math.random() * 0.8, d: Math.random() * 6.28 });
+  }
+  function tick() {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i]; f.y += f.s; f.d += 0.01; f.x += Math.sin(f.d) * 0.35;
+      if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
+    }
+    raf = requestAnimationFrame(tick);
+  }
+  function start() { if (!raf && !off && visible) { c.style.opacity = 1; tick(); } }
+  function stop() { cancelAnimationFrame(raf); raf = 0; }
+  function setOff(v) {
+    off = v; try { localStorage.setItem('lm-snow', v ? 'off' : 'on'); } catch (e) {}
+    if (btn) { btn.setAttribute('aria-pressed', String(!v)); btn.setAttribute('aria-label', v ? 'Faire tomber la neige' : 'Arrêter la neige'); btn.classList.toggle('is-off', v); }
+    if (v) { stop(); c.style.opacity = 0; } else start();
+  }
+  size(); setOff(off);
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; visible ? start() : stop(); }).observe(hero);
+  var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(size, 150); });
+  if (btn) btn.addEventListener('click', function () { setOff(!off); });
+})();

@@ -799,3 +799,20 @@ picture{display:block}
 .vs-launch input{flex:none}
 @media (max-width:760px){.vs-tag{font-size:11px}}
 @media (max-width:760px){.vs-tag{font-size:12px;letter-spacing:-.01em}}
+
+/* Thème de Noël (activé par site.js du 1er décembre au 6 janvier) */
+.garland,.snow-btn[hidden],.xmas-wish[hidden]{display:none}
+.noel .garland{display:flex;justify-content:space-between;position:absolute;left:0;right:0;bottom:-7px;height:14px;padding:0 6px;pointer-events:none;overflow:hidden;z-index:2;
+  background:radial-gradient(ellipse at 50% -40%,transparent 62%,rgba(15,26,58,.35) 64%,transparent 68%) 0 0/48px 14px repeat-x}
+.noel .garland i{width:7px;height:10px;border-radius:50% 50% 45% 45%;margin-top:3px;background:var(--orange);box-shadow:0 0 6px rgba(255,138,61,.7);animation:twinkle 2.8s ease-in-out infinite}
+.noel .garland i:nth-child(3n+2){background:#fff;box-shadow:0 0 6px rgba(255,255,255,.9);outline:1px solid rgba(15,26,58,.15)}
+.noel .garland i:nth-child(3n){background:var(--blue);box-shadow:0 0 6px rgba(47,91,234,.7)}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
+.noel .top{position:sticky}
+.snow{position:absolute;inset:0;pointer-events:none;z-index:1;transition:opacity .6s}
+.noel .hero .wrap,.noel .page-head .wrap{position:relative;z-index:2}
+.snow-btn.is-off{color:var(--muted)}
+.snow-btn svg{width:20px;height:20px}
+.xmas-wish{margin:24px 0 0;padding:14px 18px;border:1px dashed rgba(255,255,255,.45);border-radius:8px;color:#fff;font-weight:500}
+.noel .brand .lm{position:relative}
+@media (prefers-reduced-motion:reduce){.noel .garland i{animation:none}}
