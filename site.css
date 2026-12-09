@@ -732,3 +732,6 @@ picture{display:block}
 .btn-line{background:transparent;border-color:#fff;color:#fff!important}
 .btn-line:hover{background:#fff;color:var(--blue)!important}
 @media (max-width:520px){.news-row{flex-wrap:wrap}.news-row input{flex:1 1 100%}.news-row .btn{flex:1 1 100%}}
+.tool-ic{width:28px;height:28px;margin-bottom:10px;color:var(--ink)}
+.tools li{transition:border-color .2s,transform .2s}.tools li:hover{border-color:var(--blue);transform:translateY(-2px)}
+@media (prefers-reduced-motion:reduce){.tools li:hover{transform:none}}
