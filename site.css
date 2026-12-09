@@ -783,3 +783,4 @@ picture{display:block}
 .ck{width:18px;height:18px}.ck:after{left:5px;top:5px}
 }
 @media (max-width:760px){.vs th:first-child{width:31%}.vs-prices td{font-size:17px}.vs thead th[scope=col]{font-size:13px}.vs-who{display:none}}
+@media (max-width:760px){.vs-tag{white-space:normal;width:100%;line-height:1.1;top:3px}.vs td b{font-weight:600}}
