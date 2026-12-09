@@ -10,7 +10,8 @@
 <link href="/gcss?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:var(--f-text);color:var(--ink);background:var(--bg);font-size:17px;line-height:1.6;overflow-x:clip}
-img{max-width:100%;display:block}a{color:inherit}
+img{max-width:100%;display:block}
+nav a{display:inline-flex;align-items:center;min-height:44px}a{color:inherit}
 .demo-bar{background:#111;color:#ddd;font:13px/1.4 system-ui,sans-serif;text-align:center;padding:8px 12px}.demo-bar a{color:#fff}
 .w{max-width:1160px;margin:0 auto;padding:0 clamp(18px,4vw,36px)}
 h1,h2,h3{font-family:var(--f-head);margin:0;line-height:1.08}
@@ -40,7 +41,7 @@ nav{display:flex;gap:20px;align-items:center}nav a{text-decoration:none;font-wei
 .score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;background:var(--green);color:#fff;border-radius:12px;padding:24px}
 .score .t{font-family:var(--f-head);font-size:24px;font-weight:700;text-transform:uppercase}.score .t:last-child{text-align:right}
 .score .n{font-family:var(--f-head);font-size:54px;font-weight:800;color:var(--acc)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
 .card{border:1px solid var(--line);border-radius:12px;padding:22px}
 h2{font-size:clamp(34px,4.4vw,54px);text-transform:uppercase;font-weight:800;margin-bottom:22px}
 table{width:100%;border-collapse:collapse;font-size:16px}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line)}th{font-size:13px;text-transform:uppercase;color:var(--muted);letter-spacing:.04em}

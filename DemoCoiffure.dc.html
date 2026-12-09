@@ -10,7 +10,8 @@
 <link href="/gcss?family=Playfair+Display:ital,wght@0,500;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:var(--f-text);color:var(--ink);background:var(--bg);font-size:17px;line-height:1.6;overflow-x:clip}
-img{max-width:100%;display:block}a{color:inherit}
+img{max-width:100%;display:block}
+nav a{display:inline-flex;align-items:center;min-height:44px}a{color:inherit}
 .demo-bar{background:#111;color:#ddd;font:13px/1.4 system-ui,sans-serif;text-align:center;padding:8px 12px}.demo-bar a{color:#fff}
 .w{max-width:1160px;margin:0 auto;padding:0 clamp(18px,4vw,36px)}
 h1,h2,h3{font-family:var(--f-head);margin:0;line-height:1.08}
@@ -29,13 +30,13 @@ header .w{display:flex;align-items:center;justify-content:space-between;height:7
 nav{display:flex;gap:24px;align-items:center}nav a{text-decoration:none;font-size:15px;letter-spacing:.02em}
 .b-a{background:var(--ink);color:#fff}.b-a:hover{background:var(--acc)}
 .hero{padding-top:clamp(32px,5vw,64px)}
-.hero .w{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,64px);align-items:center}
+.hero .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
 .hero h1{font-size:clamp(40px,5.6vw,72px);font-weight:500}.hero h1 em{color:var(--acc)}
 .hero p{font-size:19px;color:var(--muted);margin:18px 0 26px;max-width:30em}
-.hero img{aspect-ratio:4/5;object-fit:cover;width:100%}
+.hero img{aspect-ratio:4/5;object-fit:cover;width:100%;height:auto}
 .stars{margin-top:18px;font-size:15px;color:var(--muted)}.stars b{color:#7D6227;letter-spacing:2px}
 h2{font-size:clamp(32px,4vw,48px);font-weight:500;margin-bottom:26px}
-.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px 56px}
+.menu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 56px}
 .menu h3{font-family:var(--f-text);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin:16px 0 4px}
 .row{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line)}.row small{display:block;color:var(--muted);font-size:14px}.row b{font-weight:600;white-space:nowrap}
 .team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
