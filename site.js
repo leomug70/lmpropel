@@ -252,3 +252,53 @@ function lmSend(data) {
     });
   });
 })();
+
+// Comparateur des offres (page Offres)
+(function () {
+  var form = document.getElementById('cmp');
+  if (!form) return;
+  var out = document.getElementById('cmp-cols');
+  var NEEDS = { resa: 'Réservation ou rendez-vous en ligne', insc: 'Inscriptions et paiements en ligne', sheets: 'Demandes rangées dans Google Sheets', mails: 'E-mails de confirmation automatiques' };
+  var OFFERS = [
+    { id: 'vitrine', name: 'Site vitrine', base: 490, launch: 245, delay: '1 à 2 semaines', plus: ['Jusqu\'à 5 pages, textes rédigés', 'Plan d\'accès, bouton d\'appel, formulaire'],
+      cover: function (n) { var o = []; if (n.resa) o.push(['Réservation en ligne', 150]); if (n.insc) o.push(['Inscriptions et paiements', 150]);
+        return { opts: o, missing: [n.sheets && 'sheets', n.mails && 'mails'].filter(Boolean) }; } },
+    { id: 'automatisation', name: 'Site + Automatisation', base: 690, launch: 345, delay: '2 à 3 semaines', plus: ['Tout le Site vitrine', 'Une automatisation au choix, e-mails automatiques'],
+      cover: function (n) { var o = []; if (n.resa && n.insc) o.push(['Deuxième automatisation', 150]); return { opts: o, missing: [] }; } },
+    { id: 'club', name: 'Pack Club et association', base: 690, launch: 345, delay: '2 à 3 semaines', club: true, plus: ['Équipes, calendrier, actualités, partenaires', 'Inscriptions et cotisations en ligne, rangées dans Google Sheets'],
+      cover: function (n) { var o = []; if (n.resa) o.push(['Réservation en ligne', 150]); return { opts: o, missing: [] }; } }
+  ];
+  var eur = function (n) { return n.toLocaleString('fr-FR') + ' €'; };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  function render() {
+    var n = {}; form.querySelectorAll('[name=need]').forEach(function (c) { n[c.value] = c.checked; });
+    var who = form.querySelector('[name=who]:checked').value;
+    var sub = +form.querySelector('[name=csub]:checked').value;
+    var launch = document.getElementById('cmp-launch').checked;
+    var list = OFFERS.filter(function (o) { return !o.club || who === 'club'; }).map(function (o) {
+      var c = o.cover(n), base = launch ? o.launch : o.base;
+      var total = base + c.opts.reduce(function (s, x) { return s + x[1]; }, 0);
+      return { o: o, c: c, base: base, total: total };
+    });
+    var full = list.filter(function (x) { return !x.c.missing.length; });
+    var pool = full.length ? full : list;
+    var best = pool.reduce(function (a, b) { return b.total < a.total || (b.total === a.total && b.o.club && who === 'club') ? b : a; });
+    var picked = Object.keys(NEEDS).filter(function (k) { return n[k]; });
+    out.className = 'cmp-cols n' + list.length;
+    out.innerHTML = list.map(function (x) {
+      var o = x.o, rec = x === best;
+      var rows = '<li><span>' + o.name + '</span><b>' + eur(x.base) + '</b></li>' + x.c.opts.map(function (p) { return '<li><span>' + esc(p[0]) + '</span><b>+ ' + eur(p[1]) + '</b></li>'; }).join('');
+      var cov = picked.length ? picked.map(function (k) { var no = x.c.missing.indexOf(k) > -1; return '<li class="' + (no ? 'no' : 'ok') + '">' + (no ? 'Pas disponible : ' : '') + NEEDS[k] + '</li>'; }).join('')
+        : o.plus.map(function (t) { return '<li class="ok">' + t + '</li>'; }).join('');
+      var note = 'Formule : ' + o.name + (launch ? ' (offre de lancement)' : '') + (picked.length ? ', besoins : ' + picked.map(function (k) { return NEEDS[k].toLowerCase(); }).join(', ') : '') + ', ' + eur(x.total) + ' de création' + (sub ? ', puis ' + sub + ' € par mois' : ', sans abonnement');
+      return '<article class="cmp-col' + (rec ? ' rec' : '') + '">' + (rec ? '<p class="cmp-badge">' + (full.length ? 'Le plus adapté' : 'Le plus proche') + '</p>' : '') +
+        '<h3>' + o.name + '</h3><p class="cmp-total">' + eur(x.total) + '<small>à payer une fois</small></p>' +
+        (launch ? '<p class="cmp-was">au lieu de ' + eur(x.total - x.base + o.base) + '</p>' : '') +
+        '<ul class="cmp-lines">' + rows + '</ul><ul class="cmp-cov">' + cov + '</ul>' +
+        '<p class="cmp-after">Ensuite : ' + (sub ? sub + ' € par mois' : 'sans abonnement, 35 € l\'heure par modification') + '<br>En ligne en ' + o.delay + '</p>' +
+        '<a class="btn ' + (rec ? 'btn-orange' : 'btn-ghost') + '" href="/contact?formule=' + (launch ? 'lancement' : o.id) + '&estimation=' + encodeURIComponent(note) + '">Demander ce devis</a></article>';
+    }).join('');
+  }
+  form.addEventListener('change', render);
+  render();
+})();

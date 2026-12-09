@@ -58,7 +58,7 @@
 <div class="wrap">
 <h1>Un prix fixe, connu avant de commencer</h1>
 <p class="lead">Deux formules de site, des options si besoin, et un abonnement sans engagement pour que votre site tourne tout seul.</p>
-<nav aria-label="Sur cette page"><a href="#formules">Formules</a><a href="#abonnements">Abonnements</a><a href="#options">Options</a><a href="#simulateur">Simulateur</a><a href="#faq">Questions</a></nav>
+<nav aria-label="Sur cette page"><a href="#formules">Formules</a><a href="#comparer">Comparer</a><a href="#abonnements">Abonnements</a><a href="#options">Options</a><a href="#simulateur">Simulateur</a><a href="#faq">Questions</a></nav>
 </div>
 </section>
 
@@ -101,10 +101,31 @@
 </div>
 </section>
 
-<section class="sec" style="padding-top:0">
+<section class="sec" id="comparer" style="padding-top:0">
 <div class="wrap">
-<div class="head"><h2>Site vitrine ou Site + Automatisation ?</h2></div>
-<div class="table-wrap"><table>
+<div class="head"><h2>Comparez les offres selon vos besoins</h2><p>Cochez ce qu'il vous faut : chaque formule affiche ce qu'elle couvre et ce qu'elle vous coûterait.</p></div>
+<form class="cmp" id="cmp" onsubmit="return false">
+<div class="cmp-needs">
+<fieldset><legend>Vous êtes</legend><div class="choices">
+<label class="choice"><input type="radio" name="who" value="pro" checked><span>Un commerce, un artisan ou une entreprise</span></label>
+<label class="choice"><input type="radio" name="who" value="club"><span>Un club ou une association</span></label>
+</div></fieldset>
+<fieldset><legend>Ce dont vous avez besoin</legend><div class="choices">
+<label class="choice"><input type="checkbox" name="need" value="resa"><span>Réservation ou prise de rendez-vous en ligne</span></label>
+<label class="choice"><input type="checkbox" name="need" value="insc"><span>Inscriptions et paiements en ligne</span></label>
+<label class="choice"><input type="checkbox" name="need" value="sheets"><span>Demandes rangées dans un tableau Google Sheets</span></label>
+<label class="choice"><input type="checkbox" name="need" value="mails"><span>E-mails de confirmation automatiques</span></label>
+</div></fieldset>
+<fieldset><legend>Après la mise en ligne</legend><div class="choices">
+<label class="choice"><input type="radio" name="csub" value="0"><span>Sans abonnement</span></label>
+<label class="choice"><input type="radio" name="csub" value="29" checked><span>Essentiel, 29 € par mois</span></label>
+<label class="choice"><input type="radio" name="csub" value="49"><span>Pro, 49 € par mois</span></label>
+</div></fieldset>
+<label class="choice"><input type="checkbox" id="cmp-launch"><span>Appliquer l'offre de lancement (−50 % sur la création)</span></label>
+</div>
+<div class="cmp-cols" id="cmp-cols" aria-live="polite"></div>
+</form>
+<noscript><div class="table-wrap"><table>
 <thead><tr><th scope="col"></th><th scope="col">Site vitrine</th><th scope="col">Site + Automatisation</th></tr></thead>
 <tbody>
 <tr><th scope="row">Nombre de pages</th><td>Jusqu'à 5</td><td>Jusqu'à 5</td></tr>
@@ -116,7 +137,7 @@
 <tr><th scope="row">Délai de mise en ligne</th><td>1 à 2 semaines</td><td>2 à 3 semaines</td></tr>
 <tr><th scope="row">Avec l'offre de lancement (−50 %)</th><td>245 €, soit 245 € d'économie</td><td>345 €, soit 345 € d'économie</td></tr>
 <tr><th scope="row">Prix</th><td>490 €</td><td>690 €</td></tr>
-</tbody></table></div>
+</tbody></table></div></noscript>
 </div>
 </section>
 
