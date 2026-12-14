@@ -33,7 +33,20 @@ async function tooMany(request) {
   return false;
 }
 
-async function envoi(request) {
+const esc = function (v) { return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+
+// E-mail envoyé par Cloudflare Email Sending (liaison EMAIL, expéditeur sur notif.lmpropel.fr).
+async function mail(env, subject, rows, replyTo) {
+  const text = rows.map(function (r) { return r[0] + ' : ' + r[1]; }).join('\n');
+  const html = '<table style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px">' + rows.map(function (r) {
+    return '<tr><th style="text-align:left;vertical-align:top;padding:6px 12px;border:1px solid #ddd;background:#f5f7fb">' + esc(r[0]) + '</th><td style="padding:6px 12px;border:1px solid #ddd;white-space:pre-wrap">' + esc(r[1]) + '</td></tr>';
+  }).join('') + '</table>';
+  const m = { from: { email: 'site@notif.lmpropel.fr', name: 'Site LM Propel' }, to: 'contact@lmpropel.fr', subject: subject, text: text, html: html };
+  if (replyTo) m.replyTo = replyTo;
+  await env.EMAIL.send(m);
+}
+
+async function envoi(request, env) {
   if (request.method !== 'POST') return json({ ok: false, error: 'Méthode non autorisée.' }, 405);
   let d;
   try { d = await request.json(); } catch (e) { return json({ ok: false, error: 'Requête illisible.' }, 400); }
@@ -41,23 +54,29 @@ async function envoi(request) {
   if (d.site || (typeof d.t === 'number' && d.t < 3000)) return json({ ok: true });
   const s = function (v, max) { return String(v == null ? '' : v).trim().slice(0, max); };
   const errors = {};
+  let subject, rows, replyTo = null;
   if (d.kind === 'news') {
     const email = s(d.email, 200);
     if (!EMAIL.test(email)) errors.email = 'Indiquez une adresse e-mail valide, par exemple nom@domaine.fr.';
+    subject = 'Nouvelle inscription aux conseils par e-mail';
+    rows = [['E-mail', email], ['Page', s(d.page, 200)]];
   } else if (d.kind === 'devis') {
     const nom = s(d.nom, 120), email = s(d.email, 200), msg = s(d.message, 5000);
     if (nom.length < 2) errors.nom = 'Indiquez votre nom.';
     if (!EMAIL.test(email)) errors.email = 'Indiquez une adresse e-mail valide, par exemple nom@domaine.fr.';
     if (msg.length < 5) errors.msg = 'Décrivez votre projet en quelques mots.';
     if (d.pro !== true) errors.pro = 'LM Propel travaille uniquement avec les professionnels et les associations.';
+    subject = 'Demande de devis – ' + nom.replace(/[\r\n]/g, ' ') + ' (' + s(d.interet, 80).replace(/[\r\n]/g, ' ') + ')';
+    rows = [['Nom', nom], ['E-mail', email], ['Téléphone', s(d.telephone, 40) || 'non indiqué'], ['Vous êtes', s(d.structure, 80)], ['Client', 'Professionnel ou association (confirmé)'], ['Ce qui l\'intéresse', s(d.interet, 80)], ['Projet', msg]];
+    replyTo = email;
   } else {
     return json({ ok: false, error: 'Formulaire inconnu.' }, 400);
   }
   if (Object.keys(errors).length) return json({ ok: false, errors: errors }, 422);
   if (await tooMany(request)) return json({ ok: false, error: 'Trop d\'envois depuis votre connexion. Réessayez dans une heure ou écrivez à contact@lmpropel.fr.' }, 429);
-  // FormSubmit refuse ou laisse en attente les envois venant des serveurs Cloudflare : le serveur vérifie
-  // le formulaire et compte les envois, puis c'est le navigateur du visiteur qui transmet à FormSubmit (site.js).
-  return json({ ok: true, relay: true });
+  try { await mail(env, subject, rows, replyTo); }
+  catch (e) { console.log('envoi e-mail échoué', e && e.code, e && e.message); return json({ ok: false, error: 'L\'envoi n\'a pas abouti.' }, 502); }
+  return json({ ok: true });
 }
 
 async function notFound() {
@@ -66,11 +85,11 @@ async function notFound() {
 }
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     if (PRIVATE && !request.headers.get('cf-access-jwt-assertion')) return new Response('Accès réservé.', { status: 403 });
     const url = new URL(request.url);
     if (url.hostname === 'www.lmpropel.fr') return Response.redirect('https://lmpropel.fr' + url.pathname + url.search, 301);
-    if (url.pathname === '/api/envoi') return envoi(request);
+    if (url.pathname === '/api/envoi') return envoi(request, env);
     if (url.pathname === '/fonts.css') return fontCss(FONTS);
     if (url.pathname === '/gcss') return fontCss(url.search.slice(1));
     if (url.pathname.startsWith('/gfonts/')) {

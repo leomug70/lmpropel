@@ -29,7 +29,9 @@ globalThis.fetch = async (u, o) => {
 };
 const realNow = Date.now;
 const at = iso => { Date.now = () => Date.parse(iso); };
-const get = async (w, path, init) => { fetched.length = 0; const r = await w.fetch(new Request('https://lmpropel.fr' + path, init)); return { status: r.status, body: await r.text(), h: r.headers, fetched: [...fetched] }; };
+const sent = [];
+const env = { EMAIL: { send: async m => { sent.push(m); return { messageId: 'x' }; } } };
+const get = async (w, path, init) => { fetched.length = 0; const r = await w.fetch(new Request('https://lmpropel.fr' + path, init), env); return { status: r.status, body: await r.text(), h: r.headers, fetched: [...fetched] }; };
 
 const prod = await load(false);
 const dev = await load(true);
@@ -81,9 +83,12 @@ check('devis sans case pro refusé', r.status === 422 && JSON.parse(r.body).erro
 r = await post({ kind: 'devis', pro: true, nom: 'Club', email: 'pas-un-mail', message: 'Un site', t: 9000 });
 check('e-mail invalide refusé', r.status === 422 && JSON.parse(r.body).errors.email, r.body);
 r = await post({ kind: 'devis', pro: true, nom: 'Club', email: 'a@b.fr', message: 'Un site', t: 9000 });
-check('devis valide : validé, transmis par le navigateur', r.status === 200 && JSON.parse(r.body).relay === true && !r.fetched.some(u => u.includes('formsubmit')), r);
+check('devis valide envoyé', r.status === 200 && JSON.parse(r.body).ok === true && sent.length === 1 && sent[0].replyTo === 'a@b.fr', r);
 r = await post({ kind: 'devis', pro: true, nom: 'Club', email: 'a@b.fr', message: 'Un site', t: 9000, site: 'spam' });
-check('champ piège : rien envoyé', r.status === 200 && !r.fetched.some(u => u.includes('formsubmit')), r);
+check('champ piège : rien envoyé', r.status === 200 && sent.length === 1, r);
+env.EMAIL.send = async () => { const e = new Error('x'); e.code = 'E_DELIVERY_FAILED'; throw e; };
+r = await post({ kind: 'devis', pro: true, nom: 'Club', email: 'a@b.fr', message: 'Un site', t: 9000 });
+check('échec d\'envoi : 502 (secours côté navigateur)', r.status === 502, r);
 
 Date.now = realNow;
 console.log(`${passes} tests réussis, ${fails} en échec`);
