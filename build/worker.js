@@ -75,7 +75,7 @@ async function envoi(request, env) {
   if (Object.keys(errors).length) return json({ ok: false, errors: errors }, 422);
   if (await tooMany(request)) return json({ ok: false, error: 'Trop d\'envois depuis votre connexion. Réessayez dans une heure ou écrivez à contact@lmpropel.fr.' }, 429);
   try { await mail(env, subject, rows, replyTo); }
-  catch (e) { console.log('envoi e-mail échoué', e && e.code, e && e.message); return json({ ok: false, error: 'L\'envoi n\'a pas abouti.' }, 502); }
+  catch (e) { console.log('envoi e-mail échoué', e && e.code, e && e.message); return json({ ok: false, error: 'L\'envoi n\'a pas abouti.', code: String((e && e.code) || 'inconnu') }, 502); }
   return json({ ok: true });
 }
 

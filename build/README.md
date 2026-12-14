@@ -28,3 +28,10 @@ node build/test-worker.mjs # tests du Worker
 
 `worker.js` contient deux marqueurs : `__BRANCH__` (branche GitHub servie) et `__PRIVATE__` (`true` pour dev.lmpropel.fr derrière Cloudflare Access, `false` pour lmpropel.fr).
 Le dossier `build/` n'est jamais servi aux visiteurs.
+
+## E-mails des formulaires
+
+`/api/envoi` vérifie le formulaire puis envoie l'e-mail à contact@lmpropel.fr avec Cloudflare Email Sending :
+expéditeur `site@notif.lmpropel.fr` (sous-domaine d'envoi `notif.lmpropel.fr`, DNS gérés par Cloudflare), réponse directe au visiteur (Reply-To).
+Le Worker a besoin de la liaison `send_email` nommée `EMAIL`, **sans** `destination_address` (avec, l'envoi échoue).
+En secours, si l'envoi échoue (502), `site.js` transmet la demande à FormSubmit depuis le navigateur.
