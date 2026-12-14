@@ -9,7 +9,7 @@ const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8'
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 const FONTS = 'family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap';
 const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/;
-const MAX_PER_HOUR = 5;
+const MAX_PER_HOUR = 10;
 
 function json(body, status) {
   return new Response(JSON.stringify(body), { status: status || 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
@@ -41,35 +41,23 @@ async function envoi(request) {
   if (d.site || (typeof d.t === 'number' && d.t < 3000)) return json({ ok: true });
   const s = function (v, max) { return String(v == null ? '' : v).trim().slice(0, max); };
   const errors = {};
-  let payload;
   if (d.kind === 'news') {
     const email = s(d.email, 200);
     if (!EMAIL.test(email)) errors.email = 'Indiquez une adresse e-mail valide, par exemple nom@domaine.fr.';
-    payload = { _subject: 'Nouvelle inscription aux conseils par e-mail', email: email, page: s(d.page, 200) };
   } else if (d.kind === 'devis') {
     const nom = s(d.nom, 120), email = s(d.email, 200), msg = s(d.message, 5000);
     if (nom.length < 2) errors.nom = 'Indiquez votre nom.';
     if (!EMAIL.test(email)) errors.email = 'Indiquez une adresse e-mail valide, par exemple nom@domaine.fr.';
     if (msg.length < 5) errors.msg = 'Décrivez votre projet en quelques mots.';
     if (d.pro !== true) errors.pro = 'LM Propel travaille uniquement avec les professionnels et les associations.';
-    payload = { _subject: 'Demande de devis – ' + nom + ' (' + s(d.interet, 80) + ')', _template: 'table', _replyto: email,
-      nom: nom, email: email, telephone: s(d.telephone, 40) || 'non indiqué', structure: s(d.structure, 80), client: 'Professionnel ou association (confirmé)', interet: s(d.interet, 80), message: msg };
   } else {
     return json({ ok: false, error: 'Formulaire inconnu.' }, 400);
   }
   if (Object.keys(errors).length) return json({ ok: false, errors: errors }, 422);
   if (await tooMany(request)) return json({ ok: false, error: 'Trop d\'envois depuis votre connexion. Réessayez dans une heure ou écrivez à contact@lmpropel.fr.' }, 429);
-  payload._captcha = 'false';
-  payload._honey = '';
-  const r = await fetch('https://formsubmit.co/ajax/contact@lmpropel.fr', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'Origin': 'https://lmpropel.fr', 'Referer': 'https://lmpropel.fr/contact' },
-    body: JSON.stringify(payload)
-  });
-  let out = {};
-  try { out = await r.json(); } catch (e) {}
-  if (!r.ok || String(out.success) !== 'true') return json({ ok: false, error: 'L\'envoi n\'a pas abouti.' }, 502);
-  return json({ ok: true });
+  // FormSubmit refuse ou laisse en attente les envois venant des serveurs Cloudflare : le serveur vérifie
+  // le formulaire et compte les envois, puis c'est le navigateur du visiteur qui transmet à FormSubmit (site.js).
+  return json({ ok: true, relay: true });
 }
 
 async function notFound() {

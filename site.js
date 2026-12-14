@@ -1,6 +1,6 @@
 // Envoi des formulaires : validation et anti-spam côté serveur (/api/envoi), puis transmission par e-mail.
-// FormSubmit refuse les envois venant des serveurs Cloudflare : si le serveur n'a pas pu transmettre (502),
-// le navigateur du visiteur envoie lui-même à FormSubmit. Chaque étape a un délai maximum : le bouton ne reste jamais bloqué.
+// FormSubmit refuse les envois venant des serveurs Cloudflare : le serveur vérifie le formulaire (relay: true),
+// puis le navigateur du visiteur envoie lui-même à FormSubmit. Si le serveur ne répond pas, le navigateur envoie quand même. Chaque étape a un délai maximum : le bouton ne reste jamais bloqué.
 function lmFetch(url, opts, ms) {
   var ctl = window.AbortController ? new AbortController() : null, timer;
   if (ctl) { opts.signal = ctl.signal; timer = setTimeout(function () { ctl.abort(); }, ms); }
@@ -20,7 +20,7 @@ function lmSend(data) {
   return lmFetch('/api/envoi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }, 15000)
     .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { d.status = r.status; d.ok = r.ok && d.ok; return d; }); })
     .catch(function () { return { ok: false, status: 0 }; })
-    .then(function (d) { return d.status === 502 ? lmRelay(data) : d; });
+    .then(function (d) { return (d.relay && d.ok) || d.status === 0 || d.status >= 500 ? lmRelay(data) : d; });
 }
 
 (function () {

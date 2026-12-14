@@ -81,7 +81,7 @@ check('devis sans case pro refusé', r.status === 422 && JSON.parse(r.body).erro
 r = await post({ kind: 'devis', pro: true, nom: 'Club', email: 'pas-un-mail', message: 'Un site', t: 9000 });
 check('e-mail invalide refusé', r.status === 422 && JSON.parse(r.body).errors.email, r.body);
 r = await post({ kind: 'devis', pro: true, nom: 'Club', email: 'a@b.fr', message: 'Un site', t: 9000 });
-check('devis valide envoyé', r.status === 200 && r.fetched.some(u => u.includes('formsubmit')), r);
+check('devis valide : validé, transmis par le navigateur', r.status === 200 && JSON.parse(r.body).relay === true && !r.fetched.some(u => u.includes('formsubmit')), r);
 r = await post({ kind: 'devis', pro: true, nom: 'Club', email: 'a@b.fr', message: 'Un site', t: 9000, site: 'spam' });
 check('champ piège : rien envoyé', r.status === 200 && !r.fetched.some(u => u.includes('formsubmit')), r);
 
