@@ -1,8 +1,26 @@
 // Envoi des formulaires : validation et anti-spam côté serveur (/api/envoi), puis transmission par e-mail.
-function lmSend(data) {
-  return fetch('/api/envoi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
-    .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { d.status = r.status; d.ok = r.ok && d.ok; return d; }); })
+// FormSubmit refuse les envois venant des serveurs Cloudflare : si le serveur n'a pas pu transmettre (502),
+// le navigateur du visiteur envoie lui-même à FormSubmit. Chaque étape a un délai maximum : le bouton ne reste jamais bloqué.
+function lmFetch(url, opts, ms) {
+  var ctl = window.AbortController ? new AbortController() : null, timer;
+  if (ctl) { opts.signal = ctl.signal; timer = setTimeout(function () { ctl.abort(); }, ms); }
+  return fetch(url, opts).then(function (r) { clearTimeout(timer); return r; }, function (e) { clearTimeout(timer); throw e; });
+}
+function lmRelay(d) {
+  var p;
+  if (d.kind === 'news') p = { _subject: 'Nouvelle inscription aux conseils par e-mail', email: d.email, page: d.page };
+  else p = { _subject: 'Demande de devis – ' + d.nom + ' (' + d.interet + ')', _template: 'table', _replyto: d.email,
+    nom: d.nom, email: d.email, telephone: d.telephone || 'non indiqué', structure: d.structure, client: 'Professionnel ou association (confirmé)', interet: d.interet, message: d.message };
+  p._captcha = 'false'; p._honey = '';
+  return lmFetch('https://formsubmit.co/ajax/contact@lmpropel.fr', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(p) }, 20000)
+    .then(function (r) { return r.json().catch(function () { return {}; }).then(function (o) { return { ok: r.ok && String(o.success) === 'true', status: r.status }; }); })
     .catch(function () { return { ok: false, status: 0 }; });
+}
+function lmSend(data) {
+  return lmFetch('/api/envoi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }, 15000)
+    .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { d.status = r.status; d.ok = r.ok && d.ok; return d; }); })
+    .catch(function () { return { ok: false, status: 0 }; })
+    .then(function (d) { return d.status === 502 ? lmRelay(data) : d; });
 }
 
 (function () {
