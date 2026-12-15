@@ -84,7 +84,7 @@ tr.tot td{font-weight:700;color:var(--ink);border-bottom:0;font-size:13.5px}
 @media(max-width:600px){.paper{padding:22px 18px;font-size:11.5px}.parties,.pay,.sign,.meta{grid-template-columns:1fr}}
 @media print{
   @page{size:A4;margin:12mm}
-  body{background:#fff}.top,.form{display:none!important}
+  body{background:#fff}.top,.form,.st{display:none!important}
   .wrap{display:block;padding:0}.paperbox{position:static}
   .paper{box-shadow:none;max-width:none;padding:0;border-radius:0}
   .blank{color:inherit}
@@ -99,7 +99,7 @@ tr.tot td{font-weight:700;color:var(--ink);border-bottom:0;font-size:13.5px}
   <button class="btn" type="button" id="bSave">Enregistrer</button>
   <button class="btn p" type="button" id="bPrint">Imprimer / PDF</button>
 </div>
-<div style="max-width:1400px;margin:10px auto 0;padding:0 18px"><p class="st" id="status" hidden role="status"></p></div>
+<div style="max-width:1400px;margin:10px auto 0;padding:0 18px;position:sticky;top:80px;z-index:20"><p class="st" id="status" hidden role="status"></p></div>
 <div class="wrap">
 <div class="form">
   <details open><summary>Client</summary>
@@ -219,7 +219,7 @@ function parseR(v, gross) {
 function compute(d) {
   const lines = [];
   const push = (name, desc, q, pu, rv, note) => { const gross = Math.round(q * pu * 100) / 100; const r = parseR(rv, gross); lines.push({ name, desc, q, pu, gross, rem: r, tot: Math.round((gross - (r ? r.amt : 0)) * 100) / 100, note }); };
-  CAT.forEach((c) => { const it = d.items[c.id]; if (!it.on) return;
+  CAT.forEach((c) => { const it = (d.items || {})[c.id]; if (!it || !it.on) return; // absente des devis enregistrés avant son ajout au catalogue
     push(c.name + (it.s ? ' : ' + it.s : ''), c.desc || '', c.qty ? it.q : 1, it.p, it.r, c.base && d.launch ? 'Offre de lancement' : ''); });
   const cp = parseFloat(String(d.custP).replace(',', '.'));
   if (d.custD && !isNaN(cp)) push(d.custD, '', 1, cp, d.custR, '');
@@ -274,12 +274,12 @@ function newDevis() {
   $('on_site').checked = true; render();
 }
 function save() {
-  const d = read(); if (!d.num) return;
+  const d = read(); if (!d.num) return Promise.resolve();
   const all = ls.get('lmp_devis', {}); const isNew = !all[d.num]; all[d.num] = d; ls.set('lmp_devis', all);
   const m = /^D-(\d{4})-(\d+)$/.exec(d.num);
   if (isNew && m) { const c = ls.get('lmp_counter', {}); c[m[1]] = Math.max(c[m[1]] || 0, +m[2]); ls.set('lmp_counter', c); }
   hist(); flash('Devis ' + d.num + ' enregistré');
-  if (cfg().auto) toDrive();
+  return cfg().auto ? toDrive() : Promise.resolve();
 }
 const FOLDER_ID = '1GEG8z0NRiq_YV4mtAzVKAIcRY35b7CDm';
 function cfg() { const c = ls.get('lmp_drive', {}); if (!c.key) { c.key = Array.from(crypto.getRandomValues(new Uint8Array(18)), (b) => b.toString(16).padStart(2, '0')).join(''); ls.set('lmp_drive', c); } return { url: c.url || '', auto: c.auto !== false, key: c.key }; }
@@ -369,7 +369,7 @@ function connecter() {
     const go = () => {
       client = client || google.accounts.oauth2.initTokenClient({client_id: GID, scope: 'https://www.googleapis.com/auth/drive', callback: () => {}});
       client.callback = (r) => { if (r.error) return ko(new Error('connexion Google refusée')); try { localStorage.setItem(TOK, JSON.stringify({t: r.access_token, exp: Date.now() + (Number(r.expires_in) || 3600) * 1000})); } catch (e) {} etatG(); ok(r.access_token); };
-      client.error_callback = () => ko(new Error('fenêtre Google fermée ou bloquée'));
+      client.error_callback = (e) => ko(new Error(e && e.type === 'popup_failed_to_open' ? 'fenêtre Google bloquée par le navigateur. Autorise les pop-ups pour ce site (icône à droite de la barre d\'adresse), puis reclique' : 'fenêtre Google fermée avant la fin'));
       client.requestAccessToken({prompt: ''});
     };
     if (window.google && google.accounts && google.accounts.oauth2) go(); else gis().then(go, ko);
@@ -393,29 +393,30 @@ async function envoyerOAuth(t, name, pdf) {
 
 async function toDrive() {
   const c = cfg();
-  // Priorité à la connexion Google directe ; l'ancien script ne sert que s'il est réglé et qu'aucune session Google n'existe.
+  // Toujours la connexion Google directe (fenêtre Google si la session a expiré) ; l'ancien script ne sert qu'en secours.
   let t = jeton(); let attente = null;
-  if (!t && !c.url) attente = connecter(); // lancé tout de suite, pendant le clic
-  if (t || attente) {
-    const d = read(); const name = (d.num || 'Devis') + ' – ' + (d.cName || 'client');
-    status('Envoi de ' + name + ' vers Google Drive…', 'wait');
-    try {
-      if (!t) t = await attente;
-      const pdf = await makePdf();
-      const j = await envoyerOAuth(t, name, pdf);
-      status('PDF « ' + j.name + ' » enregistré dans Drive.', 'ok', j.url);
-    } catch (e) { status("Échec de l'envoi vers Drive : " + e.message + '. Le devis reste enregistré ici.', 'err'); }
-    return;
-  }
+  if (!t) attente = connecter(); // lancé tout de suite, pendant le clic
   const d = read(); const name = (d.num || 'Devis') + ' – ' + (d.cName || 'client');
-  status('Envoi de ' + name + ' vers Google Drive…', 'wait');
+  status(t ? 'Envoi de ' + name + ' vers Google Drive…' : 'Session Google expirée : valide la fenêtre Google pour envoyer ' + name + '…', 'wait');
+  let pdf = '';
   try {
-    const pdf = await makePdf();
-    const r = await fetch(c.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: c.key, name, pdf }) });
-    const j = await r.json();
-    if (!j.ok) throw new Error(j.error || 'refusé');
+    if (!t) { t = await attente; status('Envoi de ' + name + ' vers Google Drive…', 'wait'); }
+    pdf = await makePdf();
+    const j = await envoyerOAuth(t, name, pdf);
     status('PDF « ' + j.name + ' » enregistré dans Drive.', 'ok', j.url);
-  } catch (e) { status("Échec de l'envoi vers Drive : " + e.message + '. Le devis reste enregistré ici.', 'err'); }
+  } catch (e) {
+    if (c.url) {
+      try {
+        pdf = pdf || await makePdf();
+        const r = await fetch(c.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: c.key, name, pdf }) });
+        const j = await r.json();
+        if (j.ok) { status('PDF « ' + j.name + ' » enregistré dans Drive.', 'ok', j.url); return; }
+      } catch (e2) {}
+    }
+    status("Pas envoyé vers Drive : " + e.message + '. Le devis reste enregistré ici.', 'err');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.style.marginLeft = '10px'; b.textContent = 'Renvoyer vers Drive';
+    b.addEventListener('click', () => toDrive()); $('status').appendChild(b);
+  }
 }
 function flash(t) { const b = $('bSave'); const o = b.textContent; b.textContent = t; setTimeout(() => { b.textContent = o; }, 1800); }
 
@@ -432,7 +433,8 @@ $('hist').addEventListener('click', (e) => {
 $('launch').addEventListener('change', () => { CAT.filter((c) => c.base).forEach((c) => { const el = $('r_' + c.id); if ($('launch').checked) { if (!el.value) el.value = '50'; } else if (el.value.trim() === '50') el.value = ''; }); render(); });
 $('bNew').addEventListener('click', newDevis);
 $('bSave').addEventListener('click', save);
-$('bPrint').addEventListener('click', () => { save(); const old = document.title; document.title = ($('num').value || 'Devis') + ' – ' + ($('cName').value || 'LM Propel'); window.print(); document.title = old; });
+// L'impression attend la fin de l'envoi : sinon elle bloque la fenêtre Google et le PDF ne part pas.
+$('bPrint').addEventListener('click', async () => { await save(); const old = document.title; document.title = ($('num').value || 'Devis') + ' – ' + ($('cName').value || 'LM Propel'); window.print(); document.title = old; });
 
 const pr = ls.get('lmp_presta', null); if (pr) PFIELDS.forEach((k) => { if (pr[k]) $(k).value = pr[k]; });
 if (!$('pSiret').value || !$('pAddr').value) $('dPresta').open = true;
@@ -443,7 +445,10 @@ const saveCfg = () => { const c = ls.get('lmp_drive', {}); c.url = $('gUrl').val
 $('gUrl').addEventListener('change', saveCfg); $('gKey').addEventListener('change', saveCfg); $('gAuto').addEventListener('change', saveCfg);
 $('bCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('gCode').value); $('bCopy').textContent = 'Code copié ✓'; } catch (e) { $('gCode').select(); $('bCopy').textContent = 'Sélectionné : Ctrl+C'; } setTimeout(() => { $('bCopy').textContent = 'Copier le code'; }, 2500); });
 $('bTest').addEventListener('click', () => { saveCfg(); toDrive(); });
-$('bGoogle').addEventListener('click', () => { connecter().then(() => status('Connecté à Google : les devis enregistrés partiront dans « 05 – Devis ».', 'ok')).catch((e) => status(e.message, 'err')); });
+$('bGoogle').addEventListener('click', () => {
+  $('gEtat').textContent = 'Valide la fenêtre Google qui vient de s\'ouvrir…';
+  connecter().then(() => status('Connecté à Google : les devis enregistrés partiront dans « 05 – Devis ».', 'ok')).catch((e) => { $('gEtat').textContent = 'Échec : ' + e.message + '.'; status('Échec : ' + e.message + '.', 'err'); });
+});
 etatG();
 }
 </script>
