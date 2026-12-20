@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formation prospecteur LM Propel</title>
+<meta name="claude:search" content="Formation interactive pour les prospecteurs de LM Propel, une agence de création de sites web. On suit un parcours de 8 modules courts (rôle, offres et prix, cibles, préparation, scripts, rendez-vous, objections, suivi et règles), avec un défi chronométré sur les prix, une chasse aux points faibles, des simulations d'appel et de rendez-vous à choix, des points d'expérience et des niveaux, puis un quiz final qui délivre une attestation. Bandeau bleu, accents orange, fiches mémo. Aussi : e-learning, onboarding commercial, parcours de formation vente.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1630);--ink:light-dark(#0d1b36,#eaf0ff);--mut:light-dark(#4a5a78,#a9b8d8);--blue:light-dark(#1849d6,#7a9cff);--deep:light-dark(#0b2f86,#0d2a6e);--org:#ff7a1a;--soft:light-dark(#eef3ff,#12254a);--line:light-dark(#d5def0,#2a4682);--bad:light-dark(#c8341b,#ff8a73)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,Inter,sans-serif;line-height:1.08;margin:0 0 .4em}
+h2{font-size:clamp(28px,4vw,40px)}h3{font-size:20px;margin-top:1.4em}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.btn{min-height:44px;padding:10px 20px;border-radius:999px;border:0;background:var(--org);color:#111;font-weight:600}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--deep);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(36px,5.4vw,52px);font-weight:800}
+.hero p{color:#d6e0ff;max-width:52ch}
+.bar{height:14px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;margin:22px 0 8px}
+.bar i{display:block;height:100%;width:0;background:var(--org);transition:width .4s}
+.cnt{font-weight:600;color:#fff}
+.path{list-style:none;margin:0;padding:0;position:relative}
+.path::before{content:"";position:absolute;left:21px;top:22px;bottom:22px;width:3px;background:rgba(255,255,255,.25)}
+.path li{position:relative;margin:0 0 6px}
+.path button{display:flex;align-items:center;gap:14px;width:100%;min-height:44px;padding:4px 10px 4px 0;background:none;border:0;color:#fff;text-align:left;border-radius:12px}
+.path button:hover{background:rgba(255,255,255,.08)}
+.path b{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--deep);border:3px solid rgba(255,255,255,.45);font-family:Manrope;font-size:17px}
+.path .done b{background:var(--org);border-color:var(--org);color:#111}
+.path .cur b{border-color:#fff;box-shadow:0 0 0 4px rgba(255,122,26,.45)}
+.path span{font-weight:600}.path small{display:block;color:#b9c8f5;font-size:13px;font-weight:400}
+</style>
+<header class="band hero">
+ <div class="wrap">
+  <div>
+   <h1>Formation prospecteur LM Propel</h1>
+   <p>8 modules courts pour savoir quoi dire, à qui, et quand. Au programme : un défi chronométré sur les prix, une chasse aux points faibles, des simulations d'appel et de rendez-vous où tes réponses font monter ou baisser l'intérêt du prospect. Gagne des points, monte de niveau, puis décroche ton attestation.</p>
+   <div class="bar" aria-hidden="true"><i id="pbar"></i></div>
+   <p class="cnt" id="pcnt">0 module validé sur 8</p>
+   <p class="cnt" id="xp" style="color:#ffd2b0">0 XP · niveau Débutant</p>
+   <p><button class="btn" id="go">Commencer</button></p>
+  </div>
+  <ol class="path" id="path" aria-label="Parcours de formation"></ol>
+ </div>
+</header>
+
+<style>
+.mod .wrap{max-width:860px}
+.kick{color:var(--org);font-weight:600;margin:0 0 6px}
+.why{font-size:19px;color:var(--mut);margin-top:0}
+.keys{padding:0;list-style:none;margin:0}
+.keys li{padding:12px 0 12px 30px;border-bottom:1px solid var(--line);position:relative}
+.keys li::before{content:"";position:absolute;left:4px;top:21px;width:10px;height:10px;border-radius:50%;background:var(--blue)}
+.keys b{color:var(--blue)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.card{min-height:96px;border-radius:14px;border:2px solid var(--line);background:var(--soft);padding:14px;text-align:left}
+.card strong{display:block;font-family:Manrope}
+.card em{display:block;font-style:normal;margin-top:6px;color:var(--mut);font-size:14px}
+.card.open{border-color:var(--org)}.card.open em{color:var(--ink);font-weight:600;font-size:17px}
+.script{background:var(--soft);border-left:4px solid var(--org);border-radius:0 14px 14px 0;padding:14px 18px;margin:10px 0}
+.script p{margin:.3em 0}
+.fun div{display:flex;align-items:center;gap:10px;margin:6px 0}
+.fun i{height:30px;background:var(--blue);border-radius:6px;flex:none}
+.fun span{font-weight:600}
+.note{font-size:13.5px;color:var(--mut)}
+.ex{margin-top:10px}
+.q{border:2px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.q>p{font-weight:600;margin:0 0 10px}
+.opt{display:block;width:100%;min-height:44px;text-align:left;padding:10px 14px;margin:6px 0;border-radius:12px;border:2px solid var(--line);background:var(--bg)}
+.opt:hover{border-color:var(--blue)}
+.opt.ok{border-color:var(--blue);background:var(--soft);font-weight:600}
+.opt.no{border-color:var(--bad);color:var(--bad)}
+.opt.pick{border-color:var(--org)}
+.fb{margin:8px 0 0;font-size:15px}.fb.ok{color:var(--blue)}.fb.no{color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row span{flex:1 1 220px}
+.row .opt{width:auto;margin:0}
+.ord{list-style:none;padding:0;margin:0 0 10px}
+.ord li{padding:10px 14px;margin:6px 0;border-radius:12px;background:var(--soft);border:2px solid var(--blue);font-weight:600}
+.ok-banner{margin:18px 0;padding:16px 18px;border-radius:16px;background:var(--org);color:#111;font-weight:600}
+.nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:26px}
+.ok-banner{animation:pop .45s ease-out}
+@keyframes pop{0%{transform:scale(.92);opacity:0}70%{transform:scale(1.03)}100%{transform:none;opacity:1}}
+.game{background:var(--soft);border-color:var(--org)}
+.tm{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:12px}
+.tm i{display:block;height:100%;background:var(--org);transition:width 1s linear}
+.spq{font-family:Manrope;font-size:clamp(22px,3vw,30px);font-weight:800;margin:6px 0 12px}
+.spo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.spo .opt{margin:0;text-align:center;font-weight:600;font-size:17px}
+.big{font-family:Manrope;font-size:34px;font-weight:800;color:var(--blue);margin:4px 0}
+.gcard{border:2px solid var(--line);border-radius:16px;padding:14px;background:var(--bg);display:flex;flex-wrap:wrap;gap:8px}
+.gh{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:4px}
+.spot{min-height:44px;padding:8px 14px;border-radius:999px;border:2px dashed var(--line);background:var(--soft)}
+.spot:hover{border-color:var(--blue)}
+.spot.f{border:2px solid var(--org);background:var(--org);color:#111;font-weight:600}
+.spot.x{border-style:solid;opacity:.6}
+.sh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;margin-bottom:12px}
+.sh span{font-size:14px;color:var(--mut)}
+.gauge{grid-column:1/-1;height:16px;border-radius:9px;background:var(--line);overflow:hidden}
+.gauge i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--org));transition:width .5s}
+.chat{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.chat div{max-width:85%;padding:10px 14px;border-radius:16px}
+.chat .them{align-self:flex-start;background:var(--soft);border-bottom-left-radius:4px}
+.chat .them::before{content:"Prospect";display:block;font-size:12px;color:var(--mut);font-weight:600}
+.chat .me{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:4px}
+.chat .tip{align-self:center;max-width:100%;font-size:14px;padding:4px 10px}
+.chat .g{color:var(--blue)}.chat .b{color:var(--bad)}
+.chat .end{align-self:stretch;max-width:100%;font-weight:600;text-align:center;padding:14px}
+.chat .w{background:var(--org);color:#111}.chat .l{border:2px solid var(--bad);color:var(--bad)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;background:var(--org);color:#111;font-weight:800;font-family:Manrope;padding:10px 20px;border-radius:999px;transition:.3s;pointer-events:none;z-index:9}
+.toast.on{transform:translate(-50%,0);opacity:1}
+</style>
+<main class="band mod" id="top"><div class="wrap" id="mod"></div></main>
+
+<style>
+.memo{background:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:18px}
+.box{background:var(--bg);border-radius:18px;padding:20px;border-top:6px solid var(--blue)}
+.box.o{border-top-color:var(--org)}
+.box h3{margin-top:0}
+.box table{width:100%;border-collapse:collapse;font-size:15px}
+.box td{padding:6px 0;border-bottom:1px solid var(--line)}
+.box td:last-child{text-align:right;font-weight:600;white-space:nowrap;padding-left:8px}
+.box ol,.box ul{padding-left:20px;margin:0}.box li{margin:6px 0}
+</style>
+<section class="band memo" id="memo">
+ <div class="wrap">
+  <h2>Fiches mémo à garder sous la main</h2>
+  <p class="why">L'essentiel de la formation sur une page, pour tes appels et tes rendez-vous.</p>
+  <div class="grid">
+   <div class="box"><h3>Les prix</h3>
+    <table><tbody>
+     <tr><td>Site vitrine</td><td>490 €</td></tr>
+     <tr><td>Pack Club et association</td><td>590 €</td></tr>
+     <tr><td>Site + automatisation</td><td>690 €</td></tr>
+     <tr><td>Création de logo</td><td>150 €</td></tr>
+     <tr><td>Animation de logo</td><td>voir LM Propel</td></tr>
+     <tr><td>Sur mesure</td><td>35 €/h</td></tr>
+     <tr><td>Abonnement Pro (24 h ouvrées)</td><td>49 €/mois</td></tr>
+     <tr><td>Abonnement Essentiel (72 h ouvrées)</td><td>voir LM Propel</td></tr>
+    </tbody></table>
+    <p class="note">Textes du site inclus. Domaine au nom du client. 1er mois d'abonnement compté dans le devis.</p>
+   </div>
+   <div class="box o"><h3>L'appel en 5 temps</h3>
+    <ol>
+     <li><b>Accroche</b> : qui tu es, LM Propel à Vesoul.</li>
+     <li><b>Raison</b> : le point faible repéré.</li>
+     <li><b>Question</b> : « Comment vos clients vous trouvent-ils ? »</li>
+     <li><b>Proposition</b> : 20 minutes pour montrer.</li>
+     <li><b>Choix fermé</b> : « Mardi matin ou jeudi après-midi ? »</li>
+    </ol>
+   </div>
+   <div class="box"><h3>Objections : EVQR</h3>
+    <ol>
+     <li><b>Écouter</b> sans couper.</li>
+     <li><b>Valider</b> : « Je comprends. »</li>
+     <li><b>Questionner</b> : trouver la vraie raison.</li>
+     <li><b>Répondre</b> avec un fait, puis proposer une date.</li>
+    </ol>
+    <p class="note">Jamais de remise, jamais de critique d'un concurrent.</p>
+   </div>
+   <div class="box o"><h3>Les règles</h3>
+    <ul>
+     <li>Pros et associations uniquement, jamais de particuliers.</li>
+     <li>Numéro professionnel, sujet lié au métier.</li>
+     <li>Toujours dire qui tu es et pourquoi tu appelles.</li>
+     <li>« Ne me recontactez plus » : c'est définitif, noté le jour même.</li>
+     <li>Chaque e-mail : ton identité et la mention STOP.</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.quiz .wrap{max-width:860px}
+.cert{margin-top:22px;border:3px solid var(--org);border-radius:22px;padding:clamp(20px,4vw,40px);text-align:center}
+.cert h3{font-size:clamp(24px,3.4vw,34px);margin:6px 0}
+.cert input{font:inherit;font-size:16px;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:min(100%,340px)}
+.cert .nm{font-family:Manrope;font-size:clamp(26px,4vw,38px);font-weight:800;color:var(--blue);min-height:1.2em}
+.score{font-family:Manrope;font-size:44px;font-weight:800;color:var(--blue);margin:10px 0 0}
+</style>
+<section class="band quiz" id="quiz">
+ <div class="wrap">
+  <p class="kick">Étape finale</p>
+  <h2>Quiz de validation</h2>
+  <p class="why">12 questions sur l'ensemble de la formation. Il faut 10 bonnes réponses pour obtenir ton attestation.</p>
+  <div id="fq"></div>
+  <p><button class="btn" id="fsub">Voir mon score</button> <button class="btn ghost" id="freset">Recommencer le quiz</button></p>
+  <div id="fres"></div>
+ </div>
+</section>
+
+<div class="toast" id="toast" aria-live="polite"></div>
+<footer class="band" style="padding-block:24px">
+ <div class="wrap note">Prix à jour au 18 décembre 2026. Les mentions « voir LM Propel » sont à confirmer auprès du gérant. Les objectifs hebdomadaires du module 8 sont des objectifs de départ proposés, à ajuster.</div>
+</footer>
+
+<script>
+{
+const M=[
+{id:"m1",t:"Ton rôle : tu ouvres les portes",why:"LM Propel crée le site, toi tu trouves les clients qui en ont besoin.",
+keys:["LM Propel, basée à Vesoul, crée des <b>sites web</b>, des <b>logos</b> (création et animation) et des <b>automatisations</b> pour les professionnels et les associations.",
+"Ton travail : <b>trouver</b> les bons prospects, les <b>contacter</b>, <b>comprendre</b> leur besoin, obtenir un <b>rendez-vous</b> ou une demande de devis.",
+"Tu ne fais <b>pas</b> de devis, pas de remise, tu ne signes rien et tu n'encaisses rien. Le devis est fait par LM Propel.",
+"Tu ne promets jamais un prix, un délai ou un résultat qui n'est pas dans l'offre. Pas de « première page Google garantie ».",
+"Si LM Propel ne peut pas aider quelqu'un, tu le dis. C'est cette honnêteté qui amène les recommandations."],
+ex:[{type:"sort",labels:["Je le fais","Je ne le fais pas"],items:[
+["Trouver des garages qui n'ont pas de site",0],["Accorder 10 % de remise pour conclure",1],["Fixer un rendez-vous de 20 minutes",0],["Promettre la première page Google",1],["Remplir la fiche prospect",0],["Encaisser un acompte",1],["Proposer un site à un particulier",1]]}]},
+
+{id:"m2",t:"Les offres et les prix",why:"Un prix donné avec hésitation fait perdre la confiance. Ces chiffres doivent sortir tout seuls.",
+cards:[["Site vitrine","490 €"],["Pack Club et association","590 €"],["Site + automatisation","690 €"],["Création de logo","150 €"],["Travaux sur mesure","35 € de l'heure"],["Abonnement Pro","49 €/mois, réponse en 24 h ouvrées"],["Abonnement Essentiel","Réponse en 72 h ouvrées. Prix : voir LM Propel"],["Animation de logo","Prix : voir LM Propel"]],
+keys:["Touche chaque carte pour révéler le prix, jusqu'à les connaître par cœur.",
+"Les <b>textes du site sont rédigés gratuitement</b> par LM Propel. C'est un argument fort : beaucoup bloquent sur « je ne sais pas quoi écrire ».",
+"Le <b>nom de domaine reste au nom du client</b> : il n'est jamais prisonnier.",
+"Le <b>premier mois d'abonnement</b> est compté dans le devis. L'heure de modifications non utilisée est reportée au mois suivant.",
+"Offre de lancement : <b>−50 % pour les 2 premiers clients</b>. Vérifie toujours avec LM Propel qu'elle est encore disponible avant d'en parler."],
+ex:[{type:"speed",title:"Défi éclair : 10 prix en 60 secondes. Il faut au moins 8 bonnes réponses.",time:60,need:8,qs:[
+["Site vitrine","490 €",["390 €","690 €"]],["Pack Club et association","590 €",["490 €","690 €"]],["Site + automatisation","690 €",["590 €","890 €"]],["Création de logo","150 €",["90 €","250 €"]],["Abonnement Pro","49 €/mois",["29 €/mois","79 €/mois"]],["Travaux sur mesure","35 €/h",["25 €/h","50 €/h"]],["Délai de réponse du Pro","24 h ouvrées",["72 h ouvrées","1 semaine"]],["Délai de réponse de l'Essentiel","72 h ouvrées",["24 h ouvrées","2 semaines"]],["Rédaction des textes du site","Incluse",["35 €/h","150 €"]],["Offre de lancement","−50 % pour 2 clients",["−20 % pour tous","−50 % pour 10 clients"]]]},
+{type:"qcm",qs:[
+["Un club de handball veut un site. Tu proposes :",["Le site vitrine à 490 €","Le Pack Club et association à 590 €","Le site + automatisation à 690 €"],1,"Le Pack Club et association est fait pour les clubs : adhérents, événements, partenaires."],
+["Un plombier perd des heures à répondre aux demandes de devis. Tu proposes :",["Une création de logo à 150 €","Le site + automatisation à 690 €","L'abonnement Essentiel seul"],1,"Son problème, c'est le temps perdu : l'automatisation y répond."],
+["Le client demande qui va écrire les textes du site.",["C'est inclus, LM Propel les rédige","Il faut payer 35 €/h en plus","Le client doit les fournir"],0,"La rédaction est incluse gratuitement dans tout site."],
+["Quelle est la différence entre Essentiel et Pro ?",["Le Pro répond en 24 h ouvrées, l'Essentiel en 72 h","Le Pro inclut un nouveau logo","Aucune, c'est le même prix"],0,"Le délai de réponse fait la différence."],
+["Le client demande une remise. Tu réponds :",["« OK pour 20 % si vous signez aujourd'hui »","« Je transmets votre demande, on revient vers vous avec le devis »","« Nos prix ne bougent jamais, c'est comme ça »"],1,"Tu ne négocies jamais : tu transmets, avec le sourire."]]}]},
+
+{id:"m3",t:"Les bonnes cibles",why:"Le meilleur prospect est un pro local qui a des clients, mais pas de site correct.",
+keys:["<b>Cibles</b> : artisans (plombier, électricien, paysagiste), commerces (boulangerie, fleuriste, coiffeur), services auto, restaurants, coachs sportifs, associations et clubs, entreprises qui viennent d'ouvrir.",
+"<b>Signaux d'achat</b> : pas de site ou seulement Facebook, site qui s'affiche mal sur téléphone, bons avis Google sans site, logo amateur, ouverture ou déménagement récent, inscriptions de club sur papier.",
+"<b>Hors cible</b> : les particuliers, les grandes enseignes nationales, et les professions à la communication encadrée (médecins, avocats, notaires) sans accord de LM Propel.",
+"Un prospect est <b>qualifié</b> quand tu connais ses 4 réponses <b>BEDI</b> : <b>B</b>esoin (quel problème ?), <b>E</b>njeu (ce que ça lui coûte), <b>D</b>écideur (qui décide ?), <b>I</b>ntention (pour quand ?).",
+"Un prospect qui répond « un jour » n'est pas perdu : il passe en relance dans 3 mois."],
+ex:[{type:"sort",labels:["Je prospecte","Je passe"],items:[
+["Un garage à Vesoul, 4,8 sur Google, aucun site",0],["Un particulier qui veut un blog de voyage",1],["Le club de judo qui gère ses inscriptions sur papier",0],["Une enseigne nationale de restauration rapide",1],["Une fleuriste qui vient d'ouvrir à Lure",0],["Un couvreur dont le site ne s'affiche pas sur téléphone",0]]},
+{type:"qcm",qs:[["Dans BEDI, que veut dire le D ?",["Date","Décideur","Devis"],1,"Ne fais jamais ton pitch à quelqu'un qui ne décide pas."]]}]},
+
+{id:"m4",t:"Préparer chaque contact",why:"5 minutes de préparation changent tout : tu ne fais plus du démarchage, tu parles de son entreprise.",
+keys:["<b>Où trouver des prospects</b> : Google Maps (« plombier Vesoul »), Pages Jaunes, annuaire-entreprises.data.gouv.fr pour les créations récentes et le nom du dirigeant, sites des mairies pour les associations, Facebook et Instagram, le terrain, le bouche-à-oreille.",
+"<b>L'audit express en 5 points</b> : 1) le site sur ton téléphone, 2) le bas de page (date, mentions légales), 3) le métier + la ville sur Google, 4) la fiche Google (avis, photos, horaires), 5) le logo et les réseaux.",
+"Note <b>1 à 3 points faibles concrets</b> : ce sont tes accroches pour l'appel.",
+"<b>La fiche prospect</b> : entreprise, ville, décideur, coordonnées pro, situation actuelle, besoin, enjeu, offre pressentie, échéance, prochaine étape, source du contact.",
+"Une fiche incomplète revient au prospecteur. <b>Pas de devis sans fiche complète.</b>"],
+ex:[{type:"spot",title:"Chasse aux points faibles : voici la fiche Google d'une boulangerie. Touche les 4 éléments qui feront tes accroches.",sub:"Boulangerie Durand · Lure",items:[
+["Boulangerie Durand",0,"Le nom est clair, rien à redire."],["4,6 étoiles · 120 avis",0,"C'est un point fort : utilise-le comme compliment pour ouvrir l'appel."],["Site web : non renseigné",1,"Pas de site : ses 120 clients satisfaits n'ont nulle part où l'envoyer."],["Itinéraire",0,"Rien à signaler ici."],["Horaires modifiés en 2021",1,"Des horaires anciens font douter : un site tenu à jour règle ça."],["3 photos, floues",1,"Peu de photos et de mauvaise qualité : rien ne donne envie d'entrer."],["Page Facebook active",0,"Bien pour les habitués, mais elle ne remplace pas un site sur Google."],["Logo pixelisé sur la vitrine",1,"Logo amateur : piste pour une création de logo à 150 €."]]},
+{type:"qcm",qs:[
+["Une boulangerie a 120 avis à 4,6 sur Google, une page Facebook, pas de site. Ta meilleure accroche :",["« Vous avez d'excellents avis, mais aucun site où envoyer tous ces clients »","« Votre page Facebook n'est pas très belle »","« Nous faisons des sites à partir de 490 € »"],0,"Un compliment vrai, puis le point faible : c'est l'accroche idéale."],
+["Où trouver le nom du dirigeant d'une entreprise récente ?",["Sur annuaire-entreprises.data.gouv.fr","En demandant à un concurrent","Nulle part, on appelle au hasard"],0,"Le site officiel donne le dirigeant et la date de création."],
+["Ta fiche prospect est remplie à moitié. Que se passe-t-il ?",["Le devis part quand même","Elle te revient : pas de devis sans fiche complète","On l'oublie"],1,"Une fiche complète, c'est un devis juste et rapide."]]}]},
+
+{id:"m5",t:"Les canaux et les scripts",why:"Terrain et téléphone donnent le plus de rendez-vous ; l'e-mail et les réseaux préparent ou relancent.",
+keys:["<b>Terrain</b> : commerces et ateliers, entre 10 h et 11 h 30 ou 14 h et 16 h. Le patron est occupé ? Laisse ta carte et demande quand rappeler.",
+"<b>Téléphone</b> : toujours le numéro professionnel. Un employé décroche ? Demande le nom du gérant et le bon moment pour le joindre.",
+"<b>E-mail</b> : 5 lignes maximum, un point faible, une seule question, ton identité et la mention STOP. Jamais le même e-mail copié à 50 personnes.",
+"<b>Réseaux</b> : on ouvre une conversation, on ne vend jamais dans le premier message.",
+"Le combo qui marche : un e-mail, puis un appel deux jours plus tard."],
+script:["Script téléphone","« Bonjour Monsieur Martin, [ton prénom] de LM Propel, à Vesoul. Vous avez deux minutes ? »","« En cherchant garage à Vesoul sur Google, j'ai vu vos 4,7 étoiles, c'est excellent. Par contre il n'y a pas de site, donc ceux qui veulent voir vos services partent ailleurs. »","« Aujourd'hui, comment vos nouveaux clients vous trouvent-ils ? »","« Je vous propose 20 minutes, chez vous ou en visio, pour vous montrer ce qu'on ferait. Ça ne vous engage à rien. »","« Plutôt mardi matin ou jeudi après-midi ? »"],
+ex:[{type:"sim",title:"Simulation d'appel : le Garage Martin",win:75,ends:["Rendez-vous obtenu : jeudi 14 h au garage. Bravo !","Il hésite. Tu n'as pas de rendez-vous ferme : il faudra relancer.","Il a raccroché poliment. Rejoue pour trouver les bonnes réponses."],nodes:{
+n0:{p:"Garage Martin, j'écoute.",c:[["« Bonjour, [ton prénom] de LM Propel, à Vesoul. Je vous appelle au sujet de votre visibilité sur Internet, vous avez deux minutes ? »",15,"n1","Clair et poli : tu dis qui tu es et tu demandes la permission."],["« Bonjour, vous voulez un site internet ? »",-20,"n1b","Trop direct : il ne sait même pas qui tu es."],["« Bonjour, je suis bien chez le responsable ? »",-5,"n1","Pas faux, mais tu ne t'es pas présenté."]]},
+n1:{p:"Euh… deux minutes alors. C'est pour quoi ?",c:[["« J'ai vu vos 4,7 étoiles sur Google, c'est excellent. Mais il n'y a pas de site : ceux qui veulent voir vos services partent ailleurs. »",20,"n2","Un compliment vrai, puis le point faible : parfait."],["« On fait des sites à 490 €, c'est une offre de lancement. »",-10,"n2","Le prix trop tôt : il n'a encore aucune raison d'acheter."],["« Votre page Facebook n'est pas très professionnelle. »",-20,"n2","Critiquer braque le prospect."]]},
+n1b:{p:"Non merci, j'ai pas le temps.",c:[["« Je comprends. Juste une chose : vous avez 4,7 étoiles sur Google mais aucun site où envoyer ces clients. Ça vous a déjà coûté des appels ? »",20,"n2","Tu rattrapes avec un fait qui le concerne."],["« D'accord, bonne journée. »",-40,"end","Tu as abandonné à la première objection."],["« Ça ne prendra que 30 minutes, promis ! »",-10,"n2","Ça ne répond pas à son manque de temps."]]},
+n2:{p:"Bah… mes clients me trouvent par le bouche-à-oreille, ça marche bien.",c:[["« Tant mieux, c'est la preuve que vous travaillez bien. Et les gens qui arrivent dans le coin, comment vous trouvent-ils ? »",20,"n3","Tu valides, puis une question ouverte : méthode EVQR."],["« Le bouche-à-oreille, c'est dépassé. »",-20,"n3","Tu le contredis : il se ferme."],["« Donc vous n'avez besoin de rien ? »",-15,"n3","Tu lui tends la porte de sortie."]]},
+n3:{p:"C'est vrai que des clients m'ont dit ne pas m'avoir trouvé sur Google… Ça coûte combien, votre truc ?",c:[["« Un site vitrine, c'est 490 €, textes rédigés par nous, et le nom de domaine reste à votre nom. Le mieux, c'est que je vous montre en 20 minutes : mardi matin ou jeudi après-midi ? »",25,"n4","Prix clair, deux arguments, puis un choix fermé."],["« Ça dépend, je ne peux pas vous dire. »",-15,"n4","Tu connais le prix : rester flou crée de la méfiance."],["« Je peux vous le faire à 300 € si vous signez aujourd'hui. »",-25,"n4","Jamais de remise inventée."]]},
+n4:{p:"Jeudi après-midi, ça peut aller. Mais envoyez-moi d'abord une doc.",c:[["« Avec plaisir, je vous l'envoie aujourd'hui. Je note jeudi 14 h chez vous, ça vous va ? »",20,"end","Tu envoies la doc ET tu verrouilles le rendez-vous."],["« Je vous l'envoie, et vous me rappelez si ça vous intéresse. »",-20,"end","Sans date, la doc finit à la poubelle."],["« On n'a pas de documentation. »",-10,"end","Tu pouvais proposer un résumé par e-mail."]]}}},
+{type:"order",title:"Remets les 5 temps de l'appel dans l'ordre. Touche l'étape qui vient en premier, puis la suivante.",steps:["Accroche : qui tu es, d'où tu viens","Raison de l'appel : le point faible repéré","Question ouverte : comment vos clients vous trouvent-ils ?","Proposition : 20 minutes pour vous montrer","Choix fermé : mardi matin ou jeudi après-midi ?"]},
+{type:"qcm",qs:[["Un employé décroche au téléphone. Tu :",["Fais ton pitch complet","Demandes le nom du gérant et quand le joindre","Raccroches sans rien dire"],1,"On ne pitche qu'au décideur."],
+["Ton premier message à un club sur Instagram :",["« Bonjour, site à 590 €, intéressé ? »","« J'aime vos photos du tournoi ! Vous avez un site, ou tout passe par votre page ? »","Un lien vers la boutique LM Propel"],1,"On ouvre la conversation, on vend seulement si la personne montre de l'intérêt."]]}]},
+
+{id:"m6",t:"Le rendez-vous qui donne envie",why:"Dans un bon rendez-vous, le client parle 70 % du temps. Plus il explique son problème, plus il veut le régler.",
+keys:["<b>20 minutes</b> : ouverture (2 min), découverte (10 min), reformulation (2 min), proposition (4 min), engagement (2 min).",
+"<b>Questions de découverte</b> : comment vos clients vous trouvent-ils ? Combien de demandes par semaine ? Quelles tâches vous prennent du temps ? Avez-vous déjà eu un site ? Qui d'autre décide ? Pour quand ?",
+"<b>Reformule</b> : « Si je résume, vous voulez… parce que… c'est bien ça ? »",
+"<b>Le pitch en 3 phrases</b> : le problème avec ses mots, la solution avec son prix, une preuve (une réalisation LM Propel sur ton téléphone).",
+"<b>Une seule offre</b>, pas de jargon, jamais de critique du prestataire précédent, et <b>jamais repartir sans date</b> pour la suite."],
+ex:[{type:"sim",title:"Simulation de rendez-vous : un plombier qui croule sous les devis",win:75,ends:["Devis demandé et nouveau rendez-vous fixé vendredi, avec sa femme. Bravo !","Il est intéressé, mais rien n'est fixé. Il faudra relancer.","Il ne donnera pas suite. Rejoue pour trouver les bonnes réponses."],nodes:{
+n0:{p:"Bon, je vous écoute. Qu'est-ce que vous proposez ?",c:[["« Avant de vous proposer quoi que ce soit, j'aimerais comprendre votre activité. Comment vos nouveaux clients vous trouvent-ils aujourd'hui ? »",20,"n1","Tu fais parler le client : il parlera 70 % du temps."],["« On a le site vitrine, le pack club, l'automatisation, les logos, les abonnements… »",-20,"n1","Toutes les offres d'un coup : il est perdu."],["« On optimise votre SEO et votre hébergement sur CDN. »",-20,"n1","Du jargon : il ne comprend pas ce qu'il y gagne."]]},
+n1:{p:"Surtout par le bouche-à-oreille. Et je perds un temps fou au téléphone pour les devis.",c:[["« Combien de demandes de devis par semaine, à peu près ? Et combien de temps ça vous prend ? »",20,"n2","Tu chiffres l'enjeu : c'est le E de BEDI."],["« Ah, tout le monde a ce problème. »",-10,"n2","Tu minimises son problème."],["« D'accord, je vous fais un site vitrine alors. »",-10,"n2","Trop vite : tu n'as pas compris le besoin."]]},
+n2:{p:"Une quinzaine par semaine. Facilement 4 ou 5 heures.",c:[["« Si je résume : vous voulez être trouvé sur Google et ne plus perdre 5 heures par semaine avec les devis. C'est bien ça ? »",20,"n3","La reformulation : il se sent compris."],["« 5 heures, ce n'est pas énorme. »",-20,"n3","C'est son problème, pas le tien."],["« Bon, ça fera 690 €. »",-10,"n3","Le prix avant la solution."]]},
+n3:{p:"Oui, c'est exactement ça.",c:[["« Le site + automatisation à 690 € : votre site, et un formulaire qui vous envoie des demandes de devis toutes prêtes. Je vous montre une réalisation ? »",20,"n4","Une seule offre, son prix, et une preuve."],["« Je vous propose le site vitrine, le logo, l'animation et l'abonnement Pro. »",-15,"n4","Trop de choses : tu dilues la décision."],["« Je vais réfléchir à ce qui vous irait et je vous rappelle. »",-15,"n4","Tu as toutes les infos : propose maintenant."]]},
+n4:{p:"Ça me plaît. Mais je dois en parler à ma femme, c'est elle qui gère la compta.",c:[["« Bien sûr. LM Propel prépare le devis et on se revoit vendredi tous les trois pour répondre à vos questions ? »",20,"end","Tu fais entrer la décideuse et tu fixes une date."],["« Vous ne pouvez pas décider seul ? »",-25,"end","Vexant, et ça ne fait pas avancer."],["« D'accord, rappelez-moi quand vous voulez. »",-15,"end","Sans date, le projet s'endort."]]}}},
+{type:"qcm",qs:[
+["Quelle question ouvre le mieux la découverte ?",["« Vous voulez un site ? »","« Comment vos nouveaux clients vous trouvent-ils aujourd'hui ? »","« Vous avez 490 € de budget ? »"],1,"Une question ouverte fait parler le client de son vrai problème."],
+["Combien d'offres présentes-tu pendant le rendez-vous ?",["Toutes, pour qu'il choisisse","Une seule, celle qui répond à son besoin","Aucune, on attend le devis"],1,"Trop de choix tue la décision."],
+["Le client dit « on verra ». Avant de partir, tu :",["Fixes une date pour la suite","Laisses ta carte et pars","Insistes jusqu'à la signature"],0,"Sans date, le projet s'endort."],
+["Quelle phrase évite le jargon ?",["« On optimise votre SEO on-page »","« Ceux qui cherchent garage à Vesoul vous trouveront »","« Hébergement sur CDN mondial »"],1,"Le client veut des clients, pas des mots techniques."]]}]},
+
+{id:"m7",t:"Les objections",why:"Une objection n'est pas un non : c'est une question. Réponds avec la méthode EVQR.",
+keys:["<b>É</b>couter sans couper.","<b>V</b>alider : « Je comprends, c'est normal de se poser la question. »","<b>Q</b>uestionner pour trouver la vraie raison.","<b>R</b>épondre avec un fait, puis reproposer une date.","Jamais de remise improvisée, jamais de critique d'un concurrent."],
+ex:[{type:"qcm",title:"Choisis la meilleure réponse à chaque objection.",qs:[
+["« C'est trop cher. »",["« On peut baisser, combien voulez-vous mettre ? »","« Je comprends. Combien vous rapporte un nouveau client ? Le site à 490 €, textes compris, est souvent remboursé par un ou deux clients. »","« Ce n'est pas cher, c'est vous qui ne voyez pas l'intérêt. »"],1,"Tu ramènes le prix à ce qu'il rapporte, sans baisser."],
+["« J'ai déjà une page Facebook. »",["« Facebook, c'est dépassé. »","« C'est très bien pour vos habitués. Mais quand quelqu'un cherche votre métier dans votre ville sur Google, qu'est-ce qu'il trouve ? »","« D'accord, au revoir. »"],1,"Tu valides, puis tu lui fais constater le manque."],
+["« Je n'ai pas le temps. »",["« Justement, on rédige les textes à votre place. Il me faut 20 minutes : mardi ou jeudi ? »","« Prenez le temps, c'est important. »","« Je vous rappelle dans 5 minutes. »"],0,"Tu enlèves l'effort et tu proposes un créneau."],
+["« Mon neveu peut me le faire. »",["« Il va vous faire un site amateur. »","« Très bien. Et dans un an, qui fait les mises à jour et répond quand ça ne marche plus ? »","« Alors je vous fais −50 %. »"],1,"Tu parles du suivi, là où LM Propel fait la différence."],
+["« Envoyez-moi une documentation. »",["« Je vous l'envoie. On se cale 10 minutes jeudi pour en parler ? »","« On n'a pas de documentation. »","Tu l'envoies et tu attends qu'il rappelle"],0,"Une doc sans rendez-vous finit à la poubelle."],
+["« Je dois en parler à mon associé. »",["« Vous ne pouvez pas décider seul ? »","« Bien sûr. On peut faire le rendez-vous à deux, ou je prépare le devis pour votre prochaine réunion : c'est quand ? »","« Je l'appelle directement. »"],1,"Tu fais entrer le décideur dans la boucle."],
+["« J'ai assez de clients. »",["« Tant mieux ! Est-ce qu'il y a des tâches qui vous prennent du temps, comme les devis ou les rendez-vous ? »","« Vous en aurez moins l'an prochain. »","« Tout le monde a besoin d'un site. »"],0,"Pas besoin de clients ? Peut-être besoin de temps : l'automatisation."],
+["« On a déjà un prestataire. »",["« Il travaille mal, c'est sûr. »","« Parfait. Vous êtes satisfait des délais quand vous demandez une modification ? Je vous laisse ma carte si un jour ça change. »","« Je vous fais moins cher que lui. »"],1,"Respect du concurrent, une question, et la porte reste ouverte."]]}]},
+
+{id:"m8",t:"Le suivi et les règles",why:"La plupart des ventes se font à la 2e ou 3e relance. Et une seule règle enfreinte peut coûter cher à LM Propel.",
+keys:["<b>Relances</b> : appel sans réponse, puis e-mail à J+2, rappel à J+5, dernier message à J+10. « Pas maintenant » : relance dans 3 mois, avec une date notée.",
+"<b>Note chaque contact le jour même</b>. Un prospect non noté est un prospect perdu.",
+"<b>Passation</b> : envoie la fiche prospect complète à LM Propel, puis suis le dossier jusqu'à la signature.",
+"<b>La loi</b> : depuis le 11 août 2026, appeler un particulier sans son accord préalable est interdit. On n'appelle donc que des pros, sur leur numéro pro, pour un sujet lié à leur métier, en disant qui on est et pourquoi on appelle.",
+"Quelqu'un dit « ne me recontactez plus » : c'est <b>définitif</b>, tu le notes. Chaque e-mail donne ton identité et un moyen simple de refuser (STOP). Pour une association, utilise son numéro ou son e-mail officiel, pas le portable perso d'un bénévole."],
+funnel:[["Contacts",40],["Conversations",12],["Rendez-vous",4],["Devis envoyés",2]],
+ex:[{type:"order",title:"Remets les relances dans l'ordre, du premier contact au dernier.",steps:["Appel sans réponse","E-mail à J+2","Rappel à J+5","Dernier message à J+10","« Pas maintenant » : relance notée dans 3 mois"]},
+{type:"sort",labels:["Vrai","Faux"],items:[
+["Je peux appeler un particulier pour lui proposer un site.",1],["Un gérant m'a dit « ne me rappelez plus ». Dans 3 mois, je retente.",1],["Dans un e-mail de prospection, je dis qui je suis et comment refuser les prochains messages.",0],["Un prospect dit « pas maintenant » : je note une relance dans 3 mois.",0],["Je peux attendre la fin de la semaine pour noter mes contacts.",1]]}]}
+];
+
+const F=[
+["Prix du site vitrine ?",["390 €","490 €","690 €"],1],
+["Prix du Pack Club et association ?",["590 €","490 €","150 €"],0],
+["Prix de la création de logo ?",["35 €","150 €","490 €"],1],
+["L'abonnement Pro, c'est :",["49 €/mois, réponse en 24 h ouvrées","49 €/mois, réponse en 72 h ouvrées","35 €/mois, sans délai"],0],
+["À qui LM Propel ne vend-elle pas ?",["Aux particuliers","Aux associations","Aux artisans"],0],
+["Que veut dire BEDI ?",["Besoin, Enjeu, Décideur, Intention","Budget, Envie, Date, Image","Bonjour, Écoute, Devis, Inscription"],0],
+["Combien de temps dure l'audit express avant un contact ?",["5 minutes","1 heure","On ne prépare pas"],0],
+["En rendez-vous, le client parle environ :",["70 % du temps","30 % du temps","10 % du temps"],0],
+["Première étape de la méthode EVQR face à une objection ?",["Répondre tout de suite","Écouter sans couper","Proposer une remise"],1],
+["À qui appartient le nom de domaine du client ?",["Au client","À LM Propel","Au prospecteur"],0],
+["Appel sans réponse. Ta prochaine action ?",["Un e-mail à J+2","Rappeler tous les jours","Abandonner"],0],
+["Qui établit le devis ?",["Le prospecteur","LM Propel","Le client"],1]
+];
+
+let S={done:{},cur:0,name:"",best:null,xp:0,seen:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem("lmp-formation")||"{}"))}catch(e){}
+S.seen=S.seen||{};S.xp=S.xp||0;
+const save=()=>{try{localStorage.setItem("lmp-formation",JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const LV=[[0,"Débutant"],[150,"Prospecteur"],[400,"Confirmé"],[700,"Expert"]];
+let tmr=null,tt=null;
+const toast=t=>{const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),1300)};
+const award=(key,n)=>{if(S.seen[key])return;S.seen[key]=1;S.xp+=n;save();toast("+"+n+" XP");progress()};
+const shuffle=(a,seed)=>{const r=a.slice();let s=seed;for(let i=r.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r};
+let fa={},fdone=false;
+
+function progress(){
+ const n=M.filter(m=>S.done[m.id]).length;
+ $("pbar").style.width=(n/M.length*100)+"%";
+ $("pcnt").textContent=n+(n>1?" modules validés":" module validé")+" sur "+M.length+(S.best!==null?" · quiz : "+S.best+"/12":"");
+ const lv=LV.filter(l=>S.xp>=l[0]).pop(),nx=LV.find(l=>l[0]>S.xp);
+ $("xp").textContent=S.xp+" XP · niveau "+lv[1]+(nx?" · encore "+(nx[0]-S.xp)+" XP pour "+nx[1]:" · niveau maximum");
+ $("go").textContent=n===0?"Commencer":n===M.length?"Passer le quiz final":"Continuer";
+ $("path").innerHTML=M.map((m,i)=>`<li><button data-go="${i}" class="${S.done[m.id]?"done":""} ${i===S.cur?"cur":""}"><b>${i+1}</b><span>${m.t}<small>${S.done[m.id]?"Validé":"10 min · exercice"}</small></span></button></li>`).join("")+
+ `<li><button data-go="quiz" class="${S.best>=10?"done":""}"><b>Q</b><span>Quiz final<small>${S.best>=10?"Attestation obtenue":"12 questions"}</small></span></button></li>`;
+}
+
+function show(i,scroll){
+ if(tmr){clearInterval(tmr);tmr=null}
+ S.cur=i;save();const m=M[i];
+ let h=`<p class="kick">Module ${i+1} sur ${M.length}</p><h2>${m.t}</h2><p class="why">${m.why}</p>`;
+ if(m.cards)h+=`<h3>Les cartes prix</h3><div class="cards">${m.cards.map(c=>`<button class="card"><strong>${c[0]}</strong><em data-a="${c[1]}">Touche pour voir</em></button>`).join("")}</div>`;
+ h+=`<h3>À retenir</h3><ul class="keys">${m.keys.map(k=>`<li>${k}</li>`).join("")}</ul>`;
+ if(m.script)h+=`<h3>${m.script[0]}</h3><div class="script">${m.script.slice(1).map(p=>`<p>${p}</p>`).join("")}</div>`;
+ if(m.funnel){const mx=m.funnel[0][1];h+=`<h3>Tes objectifs de départ, par semaine</h3><div class="fun">${m.funnel.map(f=>`<div><i style="width:${Math.max(4,f[1]/mx*60)}%"></i><span>${f[1]} ${f[0].toLowerCase()}</span></div>`).join("")}</div><p class="note">Objectifs proposés pour démarrer, à ajuster avec LM Propel.</p>`}
+ h+=`<h3>Exercice</h3><div class="ex" id="ex"></div><div id="okb"></div><div class="nav"><button class="btn ghost" id="prev" ${i===0?"disabled":""}>Module précédent</button><button class="btn" id="next">${i===M.length-1?"Aller au quiz final":"Module suivant"}</button></div>`;
+ $("mod").innerHTML=h;
+ buildEx(m);
+ progress();
+ if(scroll)$("top").scrollIntoView({behavior:"smooth"});
+}
+
+function buildEx(m){
+ const ex=$("ex");let total=0;const got=new Set();
+ const check=()=>{if(got.size===total){if(!S.done[m.id]){S.done[m.id]=true;save();progress()}$("okb").innerHTML=`<div class="ok-banner">Module validé. Bravo, tu peux passer au suivant.</div>`}};
+ ex.innerHTML=m.ex.map((b,bi)=>{
+  if(b.type==="qcm"){total+=b.qs.length;return (b.title?`<p>${b.title}</p>`:"")+b.qs.map((q,qi)=>`<div class="q"><p>${q[0]}</p>${q[1].map((o,oi)=>`<button class="opt" data-k="${bi}-${qi}" data-o="${oi}">${o}</button>`).join("")}<p class="fb" id="fb${bi}-${qi}"></p></div>`).join("")}
+  if(b.type==="sort"){total+=b.items.length;return `<div class="q">${b.items.map((it,ii)=>`<div class="row"><span>${it[0]}</span>${b.labels.map((l,li)=>`<button class="opt" data-k="${bi}-${ii}" data-o="${li}">${l}</button>`).join("")}</div><p class="fb" id="fb${bi}-${ii}"></p>`).join("")}</div>`}
+  if(b.type==="speed"){total+=1;return `<div class="q game" id="sp${bi}"><p>${b.title}</p><button class="btn" data-sp="${bi}">Lancer le défi</button></div>`}
+  if(b.type==="spot"){total+=1;return `<div class="q"><p>${b.title}</p><div class="gcard"><div class="gh"><strong>Fiche Google</strong><span class="note">${b.sub}</span></div>${b.items.map((it,ii)=>`<button class="spot" data-spot="${bi}" data-i="${ii}">${it[0]}</button>`).join("")}</div><p class="fb" id="fbs${bi}">0 point faible trouvé sur ${b.items.filter(x=>x[1]).length}</p></div>`}
+  if(b.type==="sim"){total+=1;return `<div class="q sim" id="sim${bi}"></div>`}
+  if(b.type==="order"){total+=1;const sh=shuffle(b.steps.map((s,k)=>k),7);return `<div class="q"><p>${b.title}</p><ol class="ord" id="ord${bi}"></ol>${sh.map(k=>`<button class="opt" data-ord="${bi}" data-o="${k}">${b.steps[k]}</button>`).join("")}<p class="fb" id="fbo${bi}"></p></div>`}
+ }).join("");
+ const pos={},wrong={},sim={},sp={},found={};
+ const simDraw=bi=>{
+  const b=m.ex[bi],s=sim[bi],el=$("sim"+bi);
+  let h=`<div class="sh"><strong>${b.title}</strong><span>Intérêt du prospect : ${s.g} %</span><div class="gauge"><i style="width:${s.g}%"></i></div></div><div class="chat">${s.log.map(l=>`<div class="${l[0]}">${l[1]}</div>`).join("")}`;
+  if(s.n==="end"){
+   const r=s.g>=b.win?0:s.g>=45?1:2;
+   h+=`<div class="end ${r===0?"w":"l"}">${b.ends[r]}</div></div><button class="btn ghost" data-simre="${bi}">Rejouer la simulation</button>`;
+   el.innerHTML=h;
+   if(r===0){award(m.id+":sim"+bi,40);got.add("s"+bi);check()}
+   return;
+  }
+  const nd=b.nodes[s.n];
+  el.innerHTML=h+`<div class="them">${nd.p}</div></div><p class="note">Que réponds-tu ?</p>${nd.c.map((c,ci)=>`<button class="opt" data-sim="${bi}" data-c="${ci}">${c[0]}</button>`).join("")}`;
+ };
+ const simGo=bi=>{sim[bi]={g:40,n:"n0",log:[]};simDraw(bi)};
+ const spDraw=bi=>{
+  const b=m.ex[bi],s=sp[bi],q=b.qs[s.q[s.i]];
+  s.cur=shuffle([q[1],...q[2]],Math.floor(Math.random()*233280));
+  $("sp"+bi).innerHTML=`<div class="tm"><i style="width:${s.t/b.time*100}%"></i></div><p class="note">Question ${s.i+1} sur ${b.qs.length} · ${s.t} s · score ${s.ok} · série ${s.st}</p><p class="spq">${q[0]}</p><div class="spo">${s.cur.map((o,oi)=>`<button class="opt" data-spa="${bi}" data-o="${oi}">${o}</button>`).join("")}</div>`;
+ };
+ const spEnd=bi=>{
+  clearInterval(tmr);tmr=null;const b=m.ex[bi],s=sp[bi],win=s.ok>=b.need;
+  $("sp"+bi).innerHTML=`<p class="big">${s.ok}/${b.qs.length}</p><p>${win?"Défi réussi ! Les prix sont dans ta tête.":"Il faut "+b.need+" bonnes réponses. Revois les cartes prix et retente."}</p><button class="btn ${win?"ghost":""}" data-sp="${bi}">${win?"Rejouer pour battre ton score":"Retenter le défi"}</button>`;
+  if(win){award(m.id+":sp"+bi,30);got.add("p"+bi);check()}
+ };
+ m.ex.forEach((b,bi)=>{if(b.type==="sim")simGo(bi)});
+ ex.onclick=e=>{
+  const t=e.target.closest("button");if(!t)return;
+  const d=t.dataset;
+  if(d.sp!==undefined){const bi=+d.sp,b=m.ex[bi];sp[bi]={q:shuffle(b.qs.map((x,k)=>k),Math.floor(Math.random()*233280)),i:0,ok:0,st:0,t:b.time};spDraw(bi);if(tmr)clearInterval(tmr);tmr=setInterval(()=>{const s=sp[bi];s.t--;if(s.t<=0){spEnd(bi);return}const bar=document.querySelector("#sp"+bi+" .tm i");if(bar)bar.style.width=(s.t/b.time*100)+"%"},1000);return}
+  if(d.spa!==undefined){const bi=+d.spa,b=m.ex[bi],s=sp[bi],q=b.qs[s.q[s.i]];if(s.cur[+d.o]===q[1]){s.ok++;s.st++;if(s.st>=3)toast("Série de "+s.st+" !")}else{s.st=0;toast("Raté : "+q[1])}s.i++;s.i>=b.qs.length?spEnd(bi):spDraw(bi);return}
+  if(d.spot!==undefined){const bi=+d.spot,b=m.ex[bi],it=b.items[+d.i],fb=$("fbs"+bi),tot=b.items.filter(x=>x[1]).length;found[bi]=found[bi]||new Set();
+   if(it[1]){if(!found[bi].has(+d.i)){found[bi].add(+d.i);t.classList.add("f");award(m.id+":spot"+bi+"-"+d.i,10)}fb.className="fb ok";fb.textContent=`Bien vu (${found[bi].size}/${tot}). ${it[2]}`;if(found[bi].size===tot){fb.textContent+=" Tous les points faibles sont trouvés !";got.add("t"+bi);check()}}
+   else{t.classList.add("x");fb.className="fb no";fb.textContent="Pas un point faible. "+it[2]}
+   return}
+  if(d.sim!==undefined){const bi=+d.sim,b=m.ex[bi],s=sim[bi],nd=b.nodes[s.n],c=nd.c[+d.c];s.g=Math.max(0,Math.min(100,s.g+c[1]));s.log.push(["them",nd.p],["me",c[0]],["tip "+(c[1]>0?"g":"b"),(c[1]>0?"Bon réflexe : ":"Attention : ")+c[3]]);s.n=c[2];simDraw(bi);return}
+  if(d.simre!==undefined){simGo(+d.simre);return}
+  if(t.dataset.ord!==undefined){
+   const bi=+t.dataset.ord,b=m.ex[bi],k=+t.dataset.o,p=pos[bi]||0,fb=$("fbo"+bi);
+   if(k===p){pos[bi]=p+1;const li=document.createElement("li");li.textContent=(p+1)+". "+b.steps[k];$("ord"+bi).appendChild(li);t.remove();fb.className="fb ok";fb.textContent=p+1===b.steps.length?"Parfait, c'est le bon ordre.":"Bien. Et ensuite ?";if(p+1===b.steps.length){got.add("o"+bi);check()}}
+   else{fb.className="fb no";fb.textContent="Pas encore : quelle étape vient juste après ?"}
+   return;
+  }
+  const key=t.dataset.k;if(!key||got.has(key))return;
+  const [bi,qi]=key.split("-").map(Number),b=m.ex[bi],o=+t.dataset.o,fb=$("fb"+key);
+  const good=b.type==="qcm"?b.qs[qi][2]:b.items[qi][1];
+  if(o===good){t.classList.add("ok");got.add(key);award(m.id+":"+key,wrong[key]?5:10);fb.className="fb ok";fb.textContent=b.type==="qcm"?"Bonne réponse. "+b.qs[qi][3]:"Bonne réponse.";ex.querySelectorAll(`[data-k="${key}"]`).forEach(x=>x!==t&&x.classList.remove("no"));check()}
+  else{wrong[key]=1;t.classList.add("no");fb.className="fb no";fb.textContent="Pas tout à fait. Relis l'encadré « À retenir » et réessaie."}
+ };
+ if(S.done[m.id])$("okb").innerHTML=`<div class="ok-banner">Module déjà validé. Tu peux refaire l'exercice pour réviser.</div>`;
+ document.querySelectorAll(".card").forEach(c=>c.onclick=()=>{const em=c.querySelector("em");const o=c.classList.toggle("open");em.textContent=o?em.dataset.a:"Touche pour voir"});
+ $("prev").onclick=()=>show(S.cur-1,true);
+ $("next").onclick=()=>S.cur<M.length-1?show(S.cur+1,true):$("quiz").scrollIntoView({behavior:"smooth"});
+}
+
+function quiz(){
+ $("fq").innerHTML=F.map((q,qi)=>`<div class="q"><p>${qi+1}. ${q[0]}</p>${q[1].map((o,oi)=>`<button class="opt ${fa[qi]===oi?"pick":""} ${fdone&&oi===q[2]?"ok":""} ${fdone&&fa[qi]===oi&&oi!==q[2]?"no":""}" data-fq="${qi}" data-o="${oi}">${o}</button>`).join("")}</div>`).join("");
+}
+$("fq").onclick=e=>{const t=e.target.closest("button");if(!t||fdone)return;fa[+t.dataset.fq]=+t.dataset.o;quiz()};
+$("fsub").onclick=()=>{
+ const n=Object.keys(fa).length;
+ if(n<F.length){$("fres").innerHTML=`<p class="fb no">Il reste ${F.length-n} question${F.length-n>1?"s":""} sans réponse.</p>`;return}
+ fdone=true;const sc=F.filter((q,i)=>fa[i]===q[2]).length;S.best=Math.max(S.best||0,sc);save();quiz();progress();
+ $("fres").innerHTML=`<p class="score">${sc}/12</p>`+(sc>=10?cert():`<p>Il faut 10 bonnes réponses. Les bonnes réponses sont en bleu : relis les modules concernés, puis recommence.</p>`);
+ if(sc>=10){bindCert();award("quiz",100)}
+};
+$("freset").onclick=()=>{fa={};fdone=false;$("fres").innerHTML="";quiz()};
+function cert(){const d=new Date();const ds=d.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
+ return `<div class="cert"><p class="kick">Attestation</p><h3>Prospecteur formé LM Propel</h3><p class="nm" id="cname"></p><p>a suivi les 8 modules et réussi le quiz de validation, le ${ds}.</p><p><label for="nmi">Ton prénom et ton nom</label><br><input id="nmi" autocomplete="name"></p><p class="note">Fais une capture d'écran de cette attestation et envoie-la à LM Propel.</p></div>`}
+function bindCert(){const i=$("nmi");i.value=S.name||"";$("cname").textContent=S.name||"";i.oninput=()=>{S.name=i.value;$("cname").textContent=i.value;save()}}
+
+$("path").onclick=e=>{const t=e.target.closest("button");if(!t)return;t.dataset.go==="quiz"?$("quiz").scrollIntoView({behavior:"smooth"}):show(+t.dataset.go,true)};
+$("go").onclick=()=>{const n=M.findIndex(m=>!S.done[m.id]);n<0?$("quiz").scrollIntoView({behavior:"smooth"}):show(n,true)};
+
+const start=d=>{if(d&&d.done)Object.assign(S,d);show(Math.min(S.cur||0,M.length-1),false);quiz()};
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
