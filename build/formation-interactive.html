@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Formation prospecteur LM Propel</title>
-<meta name="claude:search" content="Formation interactive pour les prospecteurs de LM Propel, une agence de création de sites web. On suit un parcours de 8 modules courts (rôle, offres et prix, cibles, préparation, scripts, rendez-vous, objections, suivi et règles), avec un défi chronométré sur les prix, une chasse aux points faibles, des simulations d'appel et de rendez-vous à choix, des points d'expérience et des niveaux, puis un quiz final qui délivre une attestation. Bandeau bleu, accents orange, fiches mémo. Aussi : e-learning, onboarding commercial, parcours de formation vente.">
+<meta name="claude:search" content="Formation interactive pour les prospecteurs de LM Propel, une agence de création de sites web. On suit un parcours de 9 modules courts (rôle, offres et prix, cibles, préparation, scripts, rendez-vous, objections, suivi et règles), avec un défi chronométré sur les prix, une chasse aux points faibles, des simulations d'appel et de rendez-vous à choix, des points d'expérience et des niveaux, puis un quiz final qui délivre une attestation. Bandeau bleu, accents orange, fiches mémo. Aussi : e-learning, onboarding commercial, parcours de formation vente.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -50,7 +50,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--org);outline-of
  <div class="wrap">
   <div>
    <h1>Formation prospecteur LM Propel</h1>
-   <p>8 modules courts pour savoir quoi dire, à qui, et quand. Au programme : un défi chronométré sur les prix, une chasse aux points faibles, des simulations d'appel et de rendez-vous où tes réponses font monter ou baisser l'intérêt du prospect. Gagne des points, monte de niveau, puis décroche ton attestation.</p>
+   <p>9 modules courts pour savoir quoi dire, à qui, et quand. Au programme : un défi chronométré sur les prix, une chasse aux points faibles, des simulations d'appel et de rendez-vous où tes réponses font monter ou baisser l'intérêt du prospect. Gagne des points, monte de niveau, puis décroche ton attestation.</p>
    <div class="bar" aria-hidden="true"><i id="pbar"></i></div>
    <p class="cnt" id="pcnt">0 module validé sur 8</p>
    <p class="cnt" id="xp" style="color:#ffd2b0">0 XP · niveau Débutant</p>
@@ -150,7 +150,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--org);outline-of
      <tr><td>Pack Club et association</td><td>590 €</td></tr>
      <tr><td>Site + automatisation</td><td>690 €</td></tr>
      <tr><td>Création de logo</td><td>150 €</td></tr>
-     <tr><td>Animation de logo</td><td>voir LM Propel</td></tr>
+     <tr><td>Identité</td><td>290 €</td></tr>
+     <tr><td>Identité complète</td><td>450 €</td></tr>
+     <tr><td>Identité, logo existant</td><td>140 €</td></tr>
+     <tr><td>Pack Site + Identité</td><td>720 €</td></tr>
+     <tr><td>Animation de logo</td><td>dès 29 €</td></tr>
      <tr><td>Sur mesure</td><td>35 €/h</td></tr>
      <tr><td>Abonnement Pro (24 h ouvrées)</td><td>49 €/mois</td></tr>
      <tr><td>Abonnement Essentiel (72 h ouvrées)</td><td>voir LM Propel</td></tr>
@@ -209,14 +213,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--org);outline-of
 
 <div class="toast" id="toast" aria-live="polite"></div>
 <footer class="band" style="padding-block:24px">
- <div class="wrap note">Prix à jour au 18 décembre 2026. Les mentions « voir LM Propel » sont à confirmer auprès du gérant. Les objectifs hebdomadaires du module 8 sont des objectifs de départ proposés, à ajuster.</div>
+ <div class="wrap note">Prix à jour au 28 décembre 2026. Les mentions « voir LM Propel » sont à confirmer auprès du gérant. Les objectifs hebdomadaires du module 9 sont des objectifs de départ proposés, à ajuster.</div>
 </footer>
 
 <script>
 {
 const M=[
 {id:"m1",t:"Ton rôle : tu ouvres les portes",why:"LM Propel crée le site, toi tu trouves les clients qui en ont besoin.",
-keys:["LM Propel, basée à Vesoul, crée des <b>sites web</b>, des <b>logos</b> (création et animation) et des <b>automatisations</b> pour les professionnels et les associations.",
+keys:["LM Propel, basée à Vesoul, crée des <b>sites web</b>, des <b>logos</b> (création et animation), des <b>identités visuelles</b> (branding) et des <b>automatisations</b> pour les professionnels et les associations.",
 "Ton travail : <b>trouver</b> les bons prospects, les <b>contacter</b>, <b>comprendre</b> leur besoin, obtenir un <b>rendez-vous</b> ou une demande de devis.",
 "Tu ne fais <b>pas</b> de devis, pas de remise, tu ne signes rien et tu n'encaisses rien. Le devis est fait par LM Propel.",
 "Tu ne promets jamais un prix, un délai ou un résultat qui n'est pas dans l'offre. Pas de « première page Google garantie ».",
@@ -225,7 +229,7 @@ ex:[{type:"sort",labels:["Je le fais","Je ne le fais pas"],items:[
 ["Trouver des garages qui n'ont pas de site",0],["Accorder 10 % de remise pour conclure",1],["Fixer un rendez-vous de 20 minutes",0],["Promettre la première page Google",1],["Remplir la fiche prospect",0],["Encaisser un acompte",1],["Proposer un site à un particulier",1]]}]},
 
 {id:"m2",t:"Les offres et les prix",why:"Un prix donné avec hésitation fait perdre la confiance. Ces chiffres doivent sortir tout seuls.",
-cards:[["Site vitrine","490 €"],["Pack Club et association","590 €"],["Site + automatisation","690 €"],["Création de logo","150 €"],["Travaux sur mesure","35 € de l'heure"],["Abonnement Pro","49 €/mois, réponse en 24 h ouvrées"],["Abonnement Essentiel","Réponse en 72 h ouvrées. Prix : voir LM Propel"],["Animation de logo","Prix : voir LM Propel"]],
+cards:[["Site vitrine","490 €"],["Pack Club et association","590 €"],["Site + automatisation","690 €"],["Création de logo","150 €"],["Travaux sur mesure","35 € de l'heure"],["Abonnement Pro","49 €/mois, réponse en 24 h ouvrées"],["Abonnement Essentiel","Réponse en 72 h ouvrées. Prix : voir LM Propel"],["Animation de logo","Dès 29 €"],["Identité (logo, couleurs, polices, visuels)","290 €"],["Pack Site + Identité","720 €"]],
 keys:["Touche chaque carte pour révéler le prix, jusqu'à les connaître par cœur.",
 "Les <b>textes du site sont rédigés gratuitement</b> par LM Propel. C'est un argument fort : beaucoup bloquent sur « je ne sais pas quoi écrire ».",
 "Le <b>nom de domaine reste au nom du client</b> : il n'est jamais prisonnier.",
@@ -239,6 +243,26 @@ ex:[{type:"speed",title:"Défi éclair : 10 prix en 60 secondes. Il faut au moin
 ["Le client demande qui va écrire les textes du site.",["C'est inclus, LM Propel les rédige","Il faut payer 35 €/h en plus","Le client doit les fournir"],0,"La rédaction est incluse gratuitement dans tout site."],
 ["Quelle est la différence entre Essentiel et Pro ?",["Le Pro répond en 24 h ouvrées, l'Essentiel en 72 h","Le Pro inclut un nouveau logo","Aucune, c'est le même prix"],0,"Le délai de réponse fait la différence."],
 ["Le client demande une remise. Tu réponds :",["« OK pour 20 % si vous signez aujourd'hui »","« Je transmets votre demande, on revient vers vous avec le devis »","« Nos prix ne bougent jamais, c'est comme ça »"],1,"Tu ne négocies jamais : tu transmets, avec le sourire."]]}]},
+
+{id:"mb",t:"L'offre branding",why:"Un client peut avoir besoin d'une image avant d'avoir besoin d'un site. C'est une deuxième porte d'entrée.",
+cards:[["Logo","150 €"],["Identité","290 €, logo compris"],["Identité complète","450 €, logo compris"],["Identité avec un logo déjà existant","140 €"],["Pack Site + Identité","720 € au lieu de 780 €"],["Animation de logo","Dès 29 €"]],
+keys:["Le <b>branding</b>, c'est l'image de l'entreprise : le logo, les couleurs, les polices et les visuels, les mêmes partout. Avec un client, dis plutôt « <b>votre image</b> ».",
+"<b>Logo</b> : plusieurs propositions, 2 séries de retouches, fichiers web et impression.",
+"<b>Identité</b> : le logo, ses versions (couleur, noir, blanc, icône), les couleurs, les polices, une mini-charte en PDF, la photo de profil et la bannière des réseaux.",
+"<b>Identité complète</b> : toute l'Identité, plus la carte de visite prête à imprimer, la signature e-mail, le papier à en-tête et 4 modèles de publications.",
+"<b>Quand en parler</b> : l'entreprise vient d'ouvrir, change de nom ou de propriétaire, a un logo flou, ou des visuels différents sur la vitrine, les réseaux et les cartes.",
+"<b>À dire clairement</b> : l'impression n'est pas comprise, et au-delà de 2 séries de retouches, c'est 35 € de l'heure après accord.",
+"L'offre de lancement à −50 % ne s'applique <b>pas</b> au branding ni au Pack Site + Identité.",
+"Pour montrer un exemple : <b>lmpropel.fr/branding</b>."],
+script:["L'accroche branding","« Votre logo, vos couleurs et vos visuels sont-ils les mêmes sur votre vitrine, vos réseaux et vos cartes ? »","« LM Propel crée tout l'ensemble à prix fixe : 290 € avec le logo, 140 € si vous en avez déjà un. »","« Et avec un site internet, c'est 720 € au lieu de 780 €. »","« Je vous propose 20 minutes avec Léo pour en parler. Quel jour vous arrange ? »"],
+ex:[{type:"sort",labels:["Je parle branding","Je parle d'autre chose"],items:[
+["Une fleuriste qui ouvre le mois prochain, sans logo",0],["Un garage avec un beau logo, les mêmes couleurs partout, mais aucun site",1],["Un restaurant repris par un nouveau patron, qui change de nom",0],["Un plombier qui perd 5 heures par semaine avec les devis",1],["Un club dont le logo est flou et différent sur chaque affiche",0]]},
+{type:"qcm",qs:[
+["Un coiffeur a déjà un logo qu'il aime, mais ni couleurs ni visuels pour ses réseaux. Tu proposes :",["L'Identité à partir de son logo, à 140 €","L'Identité à 290 €","Une création de logo à 150 €"],0,"Son logo reste, on construit l'image autour. Inutile de lui vendre un nouveau logo."],
+["Une entreprise qui se lance n'a ni logo ni site. Tu proposes :",["Une animation de logo","Le Pack Site + Identité à 720 €","L'Identité et le site, chacun à part"],1,"Un seul projet, un seul prix, et 60 € d'économie."],
+["Le client demande si les cartes de visite sont imprimées et livrées.",["« Oui, tout est compris »","« Non, vous recevez un fichier prêt à imprimer et vous choisissez votre imprimeur »","« Je ne sais pas »"],1,"L'impression n'est jamais comprise : mieux vaut le dire tout de suite."],
+["Son logo te semble dépassé. Tu dis :",["« Votre logo fait vieux »","« Vos visuels changent d'un support à l'autre. C'est voulu ? »","« Tous vos concurrents font mieux »"],1,"On ne critique jamais : on pose une question sur ce qu'on a vu."],
+["Peut-il avoir l'Identité à −50 % ?",["Oui, comme les sites","Non, l'offre de lancement concerne seulement les sites","Oui, s'il signe aujourd'hui"],1,"Et pour toute demande de remise, tu transmets à Léo."]]}]},
 
 {id:"m3",t:"Les bonnes cibles",why:"Le meilleur prospect est un pro local qui a des clients, mais pas de site correct.",
 keys:["<b>Cibles</b> : artisans (plombier, électricien, paysagiste), commerces (boulangerie, fleuriste, coiffeur), services auto, restaurants, coachs sportifs, associations et clubs, entreprises qui viennent d'ouvrir.",
@@ -326,7 +350,7 @@ ex:[{type:"order",title:"Remets les relances dans l'ordre, du premier contact au
 const F=[
 ["Prix du site vitrine ?",["390 €","490 €","690 €"],1],
 ["Prix du Pack Club et association ?",["590 €","490 €","150 €"],0],
-["Prix de la création de logo ?",["35 €","150 €","490 €"],1],
+["Prix de l'Identité, logo compris ?",["150 €","290 €","720 €"],1],
 ["L'abonnement Pro, c'est :",["49 €/mois, réponse en 24 h ouvrées","49 €/mois, réponse en 72 h ouvrées","35 €/mois, sans délai"],0],
 ["À qui LM Propel ne vend-elle pas ?",["Aux particuliers","Aux associations","Aux artisans"],0],
 ["Que veut dire BEDI ?",["Besoin, Enjeu, Décideur, Intention","Budget, Envie, Date, Image","Bonjour, Écoute, Devis, Inscription"],0],
@@ -455,7 +479,7 @@ $("fsub").onclick=()=>{
 };
 $("freset").onclick=()=>{fa={};fdone=false;$("fres").innerHTML="";quiz()};
 function cert(){const d=new Date();const ds=d.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
- return `<div class="cert"><p class="kick">Attestation</p><h3>Prospecteur formé LM Propel</h3><p class="nm" id="cname"></p><p>a suivi les 8 modules et réussi le quiz de validation, le ${ds}.</p><p><label for="nmi">Ton prénom et ton nom</label><br><input id="nmi" autocomplete="name"></p><p class="note">Fais une capture d'écran de cette attestation et envoie-la à LM Propel.</p></div>`}
+ return `<div class="cert"><p class="kick">Attestation</p><h3>Prospecteur formé LM Propel</h3><p class="nm" id="cname"></p><p>a suivi les 9 modules et réussi le quiz de validation, le ${ds}.</p><p><label for="nmi">Ton prénom et ton nom</label><br><input id="nmi" autocomplete="name"></p><p class="note">Fais une capture d'écran de cette attestation et envoie-la à LM Propel.</p></div>`}
 function bindCert(){const i=$("nmi");i.value=S.name||"";$("cname").textContent=S.name||"";i.oninput=()=>{S.name=i.value;$("cname").textContent=i.value;save()}}
 
 $("path").onclick=e=>{const t=e.target.closest("button");if(!t)return;t.dataset.go==="quiz"?$("quiz").scrollIntoView({behavior:"smooth"}):show(+t.dataset.go,true)};
