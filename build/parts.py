@@ -1,12 +1,12 @@
 LOGO = '<svg class="lm" viewBox="0 0 64 64" aria-hidden="true"><rect class="lm-sq" width="64" height="64" rx="16" fill="#2F5BEA"/><path class="lm-m" d="M26 47 H15 V19 L28 34 L44 15" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path class="lm-a" d="M34 15 H44 V25" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="lm-d" cx="47" cy="46" r="4.5" fill="#FF8A3D"/></svg>'
 
-NAV = [("offres", "Offres", "offres.html"), ("boutique", "Boutique", "boutique.html"), ("realisations", "Réalisations", "realisations.html"),
+NAV = [("offres", "Offres", "offres.html"), ("branding", "Branding", "branding.html"), ("boutique", "Boutique", "boutique.html"), ("realisations", "Réalisations", "realisations.html"),
        ("apropos", "À propos", "a-propos.html"), ("contact", "Contact", "contact.html")]
 
 
-OG = {"index.html": "accueil", "offres.html": "offres", "boutique.html": "boutique", "realisations.html": "realisations", "a-propos.html": "a-propos", "contact.html": "contact", "conseils.html": "conseils"}
+OG = {"index.html": "accueil", "offres.html": "offres", "branding.html": "branding", "boutique.html": "boutique", "realisations.html": "realisations", "a-propos.html": "a-propos", "contact.html": "contact", "conseils.html": "conseils"}
 
-LD = '''<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"LM Propel","url":"https://lmpropel.fr/","logo":"https://lmpropel.fr/favicon.svg","image":"https://lmpropel.fr/og/accueil.png","description":"Création de sites web, automatisations et logos pour clubs, associations, commerces et entreprises à Vesoul et partout en France.","email":"contact@lmpropel.fr","telephone":"+33631980368","priceRange":"29 € - 690 €","address":{"@type":"PostalAddress","addressLocality":"Vesoul","postalCode":"70000","addressRegion":"Haute-Saône","addressCountry":"FR"},"areaServed":[{"@type":"City","name":"Vesoul"},{"@type":"AdministrativeArea","name":"Haute-Saône"},{"@type":"AdministrativeArea","name":"Bourgogne-Franche-Comté"},{"@type":"Country","name":"France"}],"founder":{"@type":"Person","name":"Léo Mugnier"},"sameAs":["https://www.facebook.com/profile.php?id=61597146698478","https://www.instagram.com/lm_propel/","https://www.linkedin.com/company/147074815/"]}</script>'''
+LD = '''<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"LM Propel","url":"https://lmpropel.fr/","logo":"https://lmpropel.fr/favicon.svg","image":"https://lmpropel.fr/og/accueil.png","description":"Création de sites web, automatisations, logos et identités visuelles pour clubs, associations, commerces et entreprises à Vesoul et partout en France.","email":"contact@lmpropel.fr","telephone":"+33631980368","priceRange":"29 € - 720 €","address":{"@type":"PostalAddress","addressLocality":"Vesoul","postalCode":"70000","addressRegion":"Haute-Saône","addressCountry":"FR"},"areaServed":[{"@type":"City","name":"Vesoul"},{"@type":"AdministrativeArea","name":"Haute-Saône"},{"@type":"AdministrativeArea","name":"Bourgogne-Franche-Comté"},{"@type":"Country","name":"France"}],"founder":{"@type":"Person","name":"Léo Mugnier"},"sameAs":["https://www.facebook.com/profile.php?id=61597146698478","https://www.instagram.com/lm_propel/","https://www.linkedin.com/company/147074815/"]}</script>'''
 
 
 def head(title, desc, path, noindex=False, extra=""):
@@ -82,12 +82,12 @@ FOOTER = f'''</main>
 <div class="foot-in">
 <div>
 <a class="brand" href="/">{LOGO}LM Propel</a>
-<p>Sites web, automatisations et logos pour les clubs, les associations, les commerces et les entreprises. Basé à Vesoul, en Haute-Saône : Vesoul, Lure, Luxeuil, Gray, Besançon et partout en France à distance.</p>
+<p>Sites web, automatisations, logos et identités visuelles pour les clubs, les associations, les commerces et les entreprises. Basé à Vesoul, en Haute-Saône : Vesoul, Lure, Luxeuil, Gray, Besançon et partout en France à distance.</p>
 <form class="news" id="news" novalidate><label for="news-mail">Un conseil par mois pour votre site, dans votre boîte mail</label><div class="news-row"><input id="news-mail" name="email" type="email" autocomplete="email" placeholder="votre@e-mail.fr" required aria-describedby="news-msg"><button class="btn btn-line" type="submit">S'inscrire aux conseils</button></div><div class="hp" aria-hidden="true"><label for="news-site">Ne pas remplir ce champ</label><input id="news-site" name="site" tabindex="-1" autocomplete="off"></div><p class="news-msg" id="news-msg" role="status" aria-live="polite"></p></form>
 </div>
 <div>
 <h2 class="foot-h">Le site</h2>
-<ul><li><a href="/offres">Offres et tarifs</a></li><li><a href="/boutique">Boutique</a></li><li><a href="/realisations">Réalisations</a></li><li><a href="/a-propos">À propos</a></li><li><a href="/conseils">Conseils</a></li><li><a href="/contact">Contact</a></li></ul>
+<ul><li><a href="/offres">Offres et tarifs</a></li><li><a href="/branding">Branding</a></li><li><a href="/boutique">Boutique</a></li><li><a href="/realisations">Réalisations</a></li><li><a href="/a-propos">À propos</a></li><li><a href="/conseils">Conseils</a></li><li><a href="/contact">Contact</a></li></ul>
 </div>
 <div>
 <h2 class="foot-h">Contact</h2>

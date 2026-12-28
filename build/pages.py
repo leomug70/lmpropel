@@ -64,7 +64,7 @@ PROFILES = [
      "Site + Automatisation", "690 €", "Le générateur de devis à votre nom en option, 150 €.", "automatisation"),
     ("logo", "Juste un logo", "Pas besoin de site : un logo créé pour vous, ou le vôtre animé pour vos réseaux.",
      ["Création de logo, fichiers web et impression", "Animation de 3 à 5 secondes en MP4", "Prête à publier sur vos réseaux"],
-     "Animation de logo", "dès 29 €", "Création de logo : 150 €.", "logo"),
+     "Animation de logo", "dès 29 €", "Création de logo : 150 €. Identité visuelle avec couleurs, polices et visuels : 290 €.", "logo"),
 ]
 
 
@@ -74,7 +74,7 @@ def for_tabs():
         for i, (k, t, *_r) in enumerate(PROFILES))
     pans = []
     for i, (k, t, intro, needs, f, price, note, fv) in enumerate(PROFILES):
-        more = '/boutique' if k == 'logo' else ('/offres#club' if k == 'club' else '/offres')
+        more = '/branding' if k == 'logo' else ('/offres#club' if k == 'club' else '/offres')
         pans.append(f'''<div class="for-pan" role="tabpanel" id="pan-{k}" aria-labelledby="tab-{k}"{"" if i == 0 else " hidden"}>
 <div class="for-need"><p class="for-intro">{intro}</p><ul>{"".join(f"<li>{n}</li>" for n in needs)}</ul></div>
 <div class="for-pick"><p class="for-label">La formule qui vous va</p><h3>{f}</h3><p class="for-price">{price}</p><p class="for-note">{note}</p>
@@ -120,12 +120,12 @@ home = f'''<section class="hero blue">
 
 <section class="sec">
 <div class="wrap">
-<div class="head"><h2>Ce que je fais pour vous</h2><p>Un seul interlocuteur pour votre site, vos automatisations et votre logo.</p></div>
+<div class="head"><h2>Ce que je fais pour vous</h2><p>Un seul interlocuteur pour votre site, vos automatisations et votre image.</p></div>
 {rows([
     ("Sites vitrines", "Un site clair, rapide et lisible sur téléphone pour présenter votre activité et recevoir des demandes."),
     ("Automatisations", "Réservations en ligne, formulaires reliés à Google Sheets, e-mails automatiques : moins de tâches répétitives."),
     ("Hébergement et suivi", "Nom de domaine, sécurité, sauvegardes et petites modifications : je m'occupe de faire tourner votre site."),
-    ("Logos", "Création de votre logo, ou animation de celui que vous avez déjà, livrée en MP4 pour vos réseaux."),
+    ("Logo et branding", "Création ou animation de votre logo, couleurs, polices, visuels pour vos réseaux et carte de visite. <a class=\"link\" href=\"/branding\">Voir les formules</a>"),
 ])}
 </div>
 </section>
@@ -209,7 +209,7 @@ FAQ = [
     ("L'abonnement est-il obligatoire ?", "Non. Sans abonnement, le site vous est livré et l'hébergement est à votre charge ; les modifications sont alors facturées 35 € de l'heure. Avec l'Essentiel ou le Pro, je m'occupe de tout."),
     ("Quelle différence entre Essentiel et Pro ?", "L'Essentiel fait tourner votre site en sécurité (hébergement, sauvegardes, surveillance) avec une réponse sous 72 h ouvrées. Le Pro ajoute une heure de modifications par mois, un bilan avec vos visites, un point trimestriel et une réponse sous 24 h ouvrées."),
     ("Que se passe-t-il si j'arrête l'abonnement ?", "Vous arrêtez quand vous voulez. Le nom de domaine est à votre nom et vous récupérez les fichiers de votre site."),
-    ("Pouvez-vous créer ou animer mon logo sans refaire de site ?", "Oui. La création de logo coûte 150 €. L'animation se commande seule : 29 € l'animation, 89 € les quatre, 179 € les dix, livrées en MP4."),
+    ("Pouvez-vous créer ou animer mon logo sans refaire de site ?", "Oui. La création de logo coûte 150 €, et 290 € avec vos couleurs, vos polices, une mini-charte et les visuels de vos réseaux. L'animation se commande seule : 29 € l'animation, 89 € les quatre, 179 € les dix, livrées en MP4."),
     ("Comment se passe le paiement ?", "Un acompte de 30 % à la signature du devis, le solde à la mise en ligne, par virement. TVA non applicable."),
     ("Travaillez-vous à distance ?", "Oui. Je suis basé à Vesoul et je travaille partout en France par téléphone, visio et e-mail."),
 ]
@@ -263,6 +263,11 @@ offres = f'''<section class="page-head blue">
 <span class="to-shop-txt"><b>Un logo ou un générateur de devis ?</b><span>Ils se commandent à part, avec ou sans site, dans la boutique.</span></span>
 <span class="to-shop-items"><span>Animation de logo <em>dès 29 €</em></span><span>Création de logo <em>150 €</em></span><span>Générateur de devis <em>150 €</em></span></span>
 <span class="to-shop-go">Voir la boutique</span>
+</a>
+<a class="to-shop" href="/branding">
+<span class="to-shop-txt"><b>Une image à créer en même temps ?</b><span>Logo, couleurs, polices et visuels pour vos réseaux.</span></span>
+<span class="to-shop-items"><span>Identité <em>290 €</em></span><span>Identité complète <em>450 €</em></span><span>Pack Site + Identité <em>720 €</em></span></span>
+<span class="to-shop-go">Voir le branding</span>
 </a>
 </div>
 </section>
@@ -562,7 +567,7 @@ contact = f'''<section class="page-head blue">
 <div class="field"><label for="type">Vous êtes</label><select id="type" name="type"><option>Un club ou une association</option><option>Un commerce ou un artisan</option><option>Une entreprise</option><option>Un indépendant ou une profession libérale</option></select></div>
 </div>
 <div class="field"><label for="formule">Ce qui vous intéresse</label><select id="formule" name="formule">
-<option value="">Je ne sais pas encore</option><option value="vitrine">Site vitrine</option><option value="automatisation">Site + Automatisation</option><option value="logo">Logo (création ou animation)</option><option value="lancement">L'offre de lancement à −50 %</option><option value="club">Le Pack Club et association</option><option value="audit">Un audit gratuit de mon site</option><option value="devis">Le générateur de devis</option></select></div>
+<option value="">Je ne sais pas encore</option><option value="vitrine">Site vitrine</option><option value="automatisation">Site + Automatisation</option><option value="logo">Logo (création ou animation)</option><option value="branding">Branding (identité visuelle)</option><option value="lancement">L'offre de lancement à −50 %</option><option value="club">Le Pack Club et association</option><option value="audit">Un audit gratuit de mon site</option><option value="devis">Le générateur de devis</option></select></div>
 <div class="field"><label for="msg">Votre projet en quelques mots *</label><textarea id="msg" name="msg" required aria-describedby="msg-err"></textarea><p class="err" id="msg-err">Décrivez votre projet en quelques mots.</p></div>
 <div class="field field-check"><label class="check"><input id="pro" name="pro" type="checkbox" required aria-describedby="pro-err"><span>Je fais cette demande pour une entreprise, un commerce, un club ou une association *</span></label><p class="err" id="pro-err">LM Propel travaille uniquement avec les professionnels et les associations.</p></div>
 <div class="hp" aria-hidden="true"><label for="site-web">Ne pas remplir ce champ</label><input id="site-web" name="site" tabindex="-1" autocomplete="off"></div>
@@ -610,9 +615,9 @@ PRODUCTS = [
          short="Un logo créé pour votre activité, du croquis aux fichiers finaux.",
          visual=f'<div class="p-visual orange">{SKETCH}</div>',
          big=f'<div class="p-visual orange big">{SKETCH}</div>',
-         desc="Vous partez de zéro ou votre logo actuel ne vous ressemble plus. On échange sur votre activité et vos goûts, je vous propose plusieurs pistes, puis on affine ensemble jusqu'à la version finale.",
-         incl=["Plusieurs propositions pour choisir une direction", "Des retouches jusqu'à la version finale", "Les fichiers pour le web et pour l'impression", "L'animation du logo en option, dès 29 €"],
-         opts=[("Création de logo", "150 €", "Prix fixe, retouches comprises", "")],
+         desc="Vous partez de zéro ou votre logo actuel ne vous ressemble plus. On échange sur votre activité et vos goûts, je vous propose plusieurs pistes, puis on affine ensemble celle que vous retenez.",
+         incl=["Plusieurs propositions pour choisir une direction", "Deux séries de retouches", "Les fichiers pour le web et pour l'impression", "L'animation du logo en option, dès 29 €"],
+         opts=[("Création de logo", "150 €", "Prix fixe, deux séries de retouches comprises", "")],
          points=["Plusieurs pistes au choix", "Fichiers web et impression"],
          steps=["On échange sur votre activité", "Je vous propose plusieurs pistes", "Vous recevez les fichiers finaux"], delay="Premières pistes sous 1 semaine, fichiers finaux sous 2 semaines environ"),
     dict(id="devis", name="Générateur de devis", tag="", price="150 €",
@@ -681,6 +686,11 @@ shop = f'''<section class="page-head blue shop-head">
 <div class="shop">
 {"".join(product_card(pr) for pr in PRODUCTS)}
 </div>
+<a class="to-shop" href="/branding">
+<span class="to-shop-txt"><b>Besoin de plus qu'un logo ?</b><span>Couleurs, polices, mini-charte, réseaux et carte de visite.</span></span>
+<span class="to-shop-items"><span>Identité <em>290 €</em></span><span>Identité complète <em>450 €</em></span></span>
+<span class="to-shop-go">Voir le branding</span>
+</a>
 </div>
 </section>
 
@@ -707,7 +717,7 @@ shop = f'''<section class="page-head blue shop-head">
 </ol>
 <div class="faq shop-faq">
 <details><summary>Faut-il avoir un site LM Propel ?</summary><p>Non. Chaque produit se commande seul. Si vous avez aussi un projet de site, on peut tout regrouper dans un même devis.</p></details>
-<details><summary>Et si le résultat ne me plaît pas ?</summary><p>Une retouche est comprise pour une animation, et la création de logo comprend des retouches jusqu'à la version finale.</p></details>
+<details><summary>Et si le résultat ne me plaît pas ?</summary><p>Une retouche est comprise pour une animation, et la création de logo comprend deux séries de retouches.</p></details>
 <details><summary>Le générateur de devis est-il un abonnement ?</summary><p>Non, il est payé une seule fois, 150 €. L'outil est à votre nom et à vos tarifs.</p></details>
 </div>
 </div>
@@ -718,6 +728,10 @@ shop = f'''<section class="page-head blue shop-head">
 {CTA}'''
 write("boutique.html", page("boutique.html", "Boutique : logos et générateur de devis – LM Propel",
       "Animation de logo dès 29 €, création de logo 150 € et générateur de devis à votre nom 150 €, à commander en ligne.", "boutique", shop, extra='<script type="application/ld+json">' + _json.dumps({"@context": "https://schema.org", "@graph": [{"@type": "Product", "name": pr["name"], "description": pr["short"], "brand": {"@type": "Brand", "name": "LM Propel"}, "offers": [{"@type": "Offer", "name": o[0], "price": o[1].replace(" €", "").replace(",", "."), "priceCurrency": "EUR", "availability": "https://schema.org/InStock", "url": "https://lmpropel.fr/boutique"} for o in pr["opts"]]} for pr in PRODUCTS]}, ensure_ascii=False) + "</script>"))
+
+# ---------------- Branding ----------------
+import branding  # noqa: E402
+branding.build(write, TRAJ, ul)
 
 # ---------------- Pages légales ----------------
 import legal  # noqa: E402,F401

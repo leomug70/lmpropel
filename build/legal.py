@@ -62,22 +62,23 @@ legal("confidentialite.html", "Politique de confidentialité", "Politique de con
 <p>Si vous estimez que vos droits ne sont pas respectés, vous pouvez déposer une réclamation auprès de la CNIL (<a href="https://www.cnil.fr">cnil.fr</a>).</p>''',
       "Comment LM Propel utilise les informations que vous envoyez, et vos droits.")
 
-legal("cgv.html", "Conditions générales de vente", "Conditions générales de vente", "9 décembre 2026", '''
+legal("cgv.html", "Conditions générales de vente", "Conditions générales de vente", "28 décembre 2026", '''
 <h2>1. Objet</h2>
-<p>Les présentes conditions s'appliquent à toutes les prestations de LM Propel (Léo Mugnier, entrepreneur individuel, 31 Rue de la Banque, 70000 Vesoul, RCS Vesoul 932 111 206) : création de sites web, automatisations, création et animation de logos, générateur de devis, hébergement et suivi.</p>
+<p>Les présentes conditions s'appliquent à toutes les prestations de LM Propel (Léo Mugnier, entrepreneur individuel, 31 Rue de la Banque, 70000 Vesoul, RCS Vesoul 932 111 206) : création de sites web, automatisations, création et animation de logos, identité visuelle (branding), générateur de devis, hébergement et suivi.</p>
 <p>Les prestations et les produits de la boutique sont réservés aux professionnels (entreprises, commerçants, artisans, professions libérales) et aux associations et clubs, pour les besoins de leur activité. LM Propel ne vend pas aux consommateurs, c'est-à-dire aux particuliers qui commandent pour leurs besoins personnels. En passant commande, le client confirme agir dans ce cadre.</p>
 <h2>2. Devis et commande</h2>
 <p>Chaque prestation fait l'objet d'un devis gratuit, valable 30 jours. La commande est ferme à la signature du devis et au versement de l'acompte. Le devis mentionne le nom de la structure cliente et, s'il existe, son numéro SIRET ou RNA.</p>
 <h2>3. Prix</h2>
 <p>Les prix sont indiqués en euros. TVA non applicable, article 293 B du CGI. Le prix du devis signé est ferme : aucun supplément sans nouvel accord écrit.</p>
 <h2>4. Paiement</h2>
-<p>Acompte de 30 % à la signature, solde à la mise en ligne, par virement. Tout retard de paiement entraîne des pénalités égales à trois fois le taux d'intérêt légal et une indemnité forfaitaire de 40 € pour frais de recouvrement.</p>
+<p>Acompte de 30 % à la signature, solde à la mise en ligne du site ou, sans site, à la livraison des fichiers, par virement. Tout retard de paiement entraîne des pénalités égales à trois fois le taux d'intérêt légal et une indemnité forfaitaire de 40 € pour frais de recouvrement.</p>
 <h2>5. Réalisation et délais</h2>
-<p>Une première version est présentée sous 1 semaine environ après réception des informations et des photos. La rédaction des textes du site est incluse. Les délais annoncés sont indicatifs et dépendent de la rapidité des échanges. Trois séries de retouches sont incluses ; les modifications supplémentaires sont facturées 35 € de l'heure, après accord. Chaque site comprend une formation en ligne d'1 h (prise en main du site et questions/réponses), à utiliser dans les 3 mois suivant la mise en ligne.</p>
+<p>Une première version est présentée sous 1 semaine environ après réception des informations et des photos. La rédaction des textes du site est incluse. Les délais annoncés sont indicatifs et dépendent de la rapidité des échanges. Sont incluses : trois séries de retouches pour un site, deux pour une création de logo ou une identité visuelle, une pour une animation de logo ; les modifications supplémentaires sont facturées 35 € de l'heure, après accord. Chaque site comprend une formation en ligne d'1 h (prise en main du site et questions/réponses), à utiliser dans les 3 mois suivant la mise en ligne. L'impression des supports (cartes de visite, papier à en-tête, flyers) n'est pas comprise.</p>
 <h2>6. Contenus fournis par le client</h2>
 <p>Le client garantit disposer des droits sur les photos, logos et documents qu'il fournit, et valide les textes rédigés avant la mise en ligne. LM Propel ne peut être tenu responsable du contenu fourni par le client.</p>
-<h2>7. Propriété du site</h2>
+<h2>7. Propriété du site et des créations graphiques</h2>
 <p>Après paiement complet, le site et ses contenus appartiennent au client. Sauf refus écrit du client, LM Propel peut présenter le site comme référence.</p>
+<p>Logo et identité visuelle : après paiement complet, LM Propel cède au client, à titre exclusif, les droits de reproduction, de représentation et d'adaptation sur le logo retenu et sur les éléments livrés, sur tous supports (web, imprimé, vidéo, enseigne, véhicule, textile), pour tous les usages liés à son activité, dans le monde entier et pour toute la durée légale de protection des droits d'auteur. Le prix de cette cession est compris dans le devis. Les pistes non retenues restent la propriété de LM Propel. Les polices restent soumises à la licence de leur éditeur. Sauf refus écrit du client, LM Propel peut présenter ces créations comme références.</p>
 <h2>8. Abonnement hébergement et suivi</h2>
 <p>Formules Essentiel (29 € par mois ou 290 € par an) et Pro (49 € par mois ou 490 € par an). Le premier mois est compris dans le devis de création. Sans durée minimale : l'abonnement mensuel est résiliable à tout moment avec un préavis d'un mois ; l'abonnement annuel court jusqu'à la fin de l'année payée. Les délais de réponse s'entendent en jours ouvrés. Le nom de domaine est enregistré au nom du client. À la fin de l'abonnement, LM Propel remet au client les fichiers du site et l'aide à transférer son nom de domaine.</p>
 <h2>9. Responsabilité</h2>

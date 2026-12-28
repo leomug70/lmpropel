@@ -6,6 +6,7 @@ Le site est en HTML statique. Les pages sont générées par ces scripts Python 
 | --- | --- |
 | `parts.py` | En-tête, pied de page, `<head>` commun, navigation, données Google |
 | `pages.py` | Accueil, Offres, Boutique, Réalisations, À propos, Contact, 404 ; lance ensuite `legal.py` et `conseils.py` |
+| `branding.py` | Page Branding (lancée par `pages.py`) |
 | `legal.py` | Mentions légales, CGV, confidentialité |
 | `conseils.py` | Page Conseils et articles |
 | `demos.py` | Les trois sites de démonstration |
